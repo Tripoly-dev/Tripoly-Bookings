@@ -67,6 +67,10 @@
   .sc .rev{font-family:var(--serif);font-weight:340;font-size:38px;line-height:1}
   .sc .rev small{font-size:17px;color:var(--muted)}
   .sc .revl{color:var(--muted);font-size:12.5px;margin-top:4px}
+  .tgtbar{margin-top:18px}
+  .tgtbar .top2{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;color:var(--muted);margin-bottom:6px}
+  .ttrack{height:7px;border-radius:3px;background:var(--track)}.tfill{height:100%;border-radius:3px}
+  .sc.fit .tfill{background:var(--fit)}.sc.git .tfill{background:var(--git)}
   .scrow{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:20px;border-top:1px solid var(--hair-soft);padding-top:16px}
   .scm{border-right:1px solid var(--hair-soft);padding-right:12px}
   .scm:last-child{border-right:0}
@@ -150,6 +154,7 @@
         <div class="scm"><div class="k">Pax</div><div class="vv tnum"><span id="fPax" class="pv" data-mtd="—" data-qtd="—" data-ytd="—">—</span></div><div class="k pv" id="fBk" data-mtd="" data-qtd="" data-ytd="" style="margin-top:3px"></div></div>
         <div class="scm"><div class="k">Enquiry→booking</div><div class="vv tnum"><span id="fConv" class="pv" data-mtd="—" data-qtd="—" data-ytd="—">—</span></div><div class="k pv" id="fConvS" data-mtd="" data-qtd="" data-ytd="" style="margin-top:3px">conversion</div></div>
       </div>
+      <div class="tgtbar"><div class="top2"><span>vs target · <span class="pv" id="fTgtS" data-mtd="" data-qtd="" data-ytd=""></span></span><span class="pv tnum" id="fTgt" data-mtd="—" data-qtd="—" data-ytd="—">—</span></div><div class="ttrack"><div class="tfill pvw" id="fTgtW" data-mtd="0" data-qtd="0" data-ytd="0" style="width:0%"></div></div></div>
     </div>
     <!-- GIT -->
     <div class="sc git">
@@ -161,6 +166,7 @@
         <div class="scm"><div class="k">Pax</div><div class="vv tnum"><span id="gPax" class="pv" data-mtd="—" data-qtd="—" data-ytd="—">—</span></div><div class="k pv" id="gBk" data-mtd="" data-qtd="" data-ytd="" style="margin-top:3px"></div></div>
         <div class="scm"><div class="k">Enquiry→booking</div><div class="vv tnum"><span id="gConv" class="pv" data-mtd="—" data-qtd="—" data-ytd="—">—</span></div><div class="k pv" id="gConvS" data-mtd="" data-qtd="" data-ytd="" style="margin-top:3px">conversion</div></div>
       </div>
+      <div class="tgtbar"><div class="top2"><span>vs target · <span class="pv" id="gTgtS" data-mtd="" data-qtd="" data-ytd=""></span></span><span class="pv tnum" id="gTgt" data-mtd="—" data-qtd="—" data-ytd="—">—</span></div><div class="ttrack"><div class="tfill pvw" id="gTgtW" data-mtd="0" data-qtd="0" data-ytd="0" style="width:0%"></div></div></div>
     </div>
   </section>
 
@@ -222,6 +228,13 @@
       var ln=f.lowCount+g.lowCount, lr=f.lowRev+g.lowRev, pc=f.patCount+g.patCount;
       put('lkN',k,pc?num(ln):'—'); put('lkNs',k,pc?('of '+num(pc)+' bookings with margin data'):''); put('lkR',k,pc?inr(lr):'—');
       put('gPat',k,g.patCount?inr(g.pat):'—'); put('gPatP',k,g.patBase?((g.pat/g.patBase*100).toFixed(1)+'% margin'):'Pending');
+    });
+    ['mtd','qtd','ytd'].forEach(function(k){
+      var T=(d.targets||{})[k]||{};
+      [['f','fit'],['g','git']].forEach(function(x){
+        var t=T[x[1]]||{}, has=t.target>0, pc=has?Math.round(t.achieved/t.target*100):null;
+        put(x[0]+'Tgt',k,has?pc+'%':'—'); put(x[0]+'TgtS',k,has?(num(t.achieved)+' of '+num(t.target)+' pax'):'no target set'); put(x[0]+'TgtW',k,has?Math.min(pc,100):0);
+      });
     });
     DATA=d; renderDest(); var on=document.querySelector('.perb.on'); if(on) on.click();
   }
