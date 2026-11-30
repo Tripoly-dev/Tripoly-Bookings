@@ -9,15 +9,15 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,340;9..144,460;9..144,600&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#F1F3F1;--raise:#E7EBE8;--ink:#15262B;--ink-2:#34494F;--muted:#5E7176;--faint:#93A2A4;
-    --hair:rgba(21,38,43,.15);--hair-soft:rgba(21,38,43,.07);--track:rgba(21,38,43,.09);
+    --bg:#FFFFFF;--raise:#EDF3FA;--ink:#0E1A2B;--ink-2:#26384D;--muted:#44566B;--faint:#66778B;
+    --hair:rgba(14,26,43,.20);--hair-soft:rgba(14,26,43,.09);--track:rgba(14,26,43,.11);
     --ac:#2E6E93;--acd:#21567A;--good:#2E9E5B;--warn:#BE851A;--bad:#CB3B30;
     --redwash:rgba(203,59,48,.07);--amberwash:rgba(190,133,26,.07);
     --spot1:rgba(46,110,147,.07);--spot2:rgba(46,158,91,.05);
     --serif:"Fraunces",Georgia,serif;--sans:"Hanken Grotesk",system-ui,sans-serif;
   }
   :root[data-theme="dark"]{
-    --bg:#0D171C;--raise:#13242B;--ink:#ECE4D4;--ink-2:#C9D2CE;--muted:#8DA1A6;--faint:#5E747A;
+    --bg:#0D171C;--raise:#13242B;--ink:#ECE4D4;--ink-2:#C9D2CE;--muted:#AEBEC8;--faint:#8499A6;
     --hair:rgba(236,228,212,.11);--hair-soft:rgba(236,228,212,.06);--track:rgba(236,228,212,.08);
     --ac:#7FB2D1;--acd:#4E7E99;--good:#5CB97F;--warn:#E3A944;--bad:#E05C50;
     --redwash:rgba(224,92,80,.09);--amberwash:rgba(227,169,68,.08);
@@ -37,45 +37,45 @@
   .seg{border:0;background:transparent;color:var(--muted);width:32px;height:26px;border-radius:999px;cursor:pointer;display:grid;place-items:center;transition:.18s}
   .seg.active{background:var(--raise);color:var(--ink)}.seg svg{width:15px;height:15px}
 
-  .back{display:inline-flex;gap:8px;color:var(--muted);font-size:13px;margin:24px 0 4px;text-decoration:none}.back:hover{color:var(--ink)}
+  .back{display:inline-flex;gap:8px;color:var(--ink-2);font-size:14px;font-weight:500;margin:4px 0;text-decoration:none}.back:hover{color:var(--ink)}
   .ph{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;padding:6px 0 24px;border-bottom:1px solid var(--hair)}
   .ph h1{font-family:var(--serif);font-weight:340;font-size:44px;line-height:1}
-  .ph .asof{color:var(--faint);font-size:12.5px;padding-bottom:6px}
+  .ph .asof{color:var(--faint);font-size:13px;padding-bottom:6px}
 
   .summary{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--hair)}
   .su{padding:22px 24px;border-right:1px solid var(--hair-soft)}
   .su:first-child{padding-left:0}.su:last-child{border-right:0;padding-right:0}
-  .su .l{color:var(--muted);font-size:12.5px;font-weight:500;display:flex;align-items:center;gap:8px}
+  .su .l{color:var(--muted);font-size:13px;font-weight:500;display:flex;align-items:center;gap:8px}
   .su .v{font-family:var(--serif);font-weight:340;font-size:30px;margin-top:10px;line-height:1}
   .su .v small{font-size:15px;color:var(--muted)}
   .su .v.red{color:var(--bad)}
-  .su .d{margin-top:8px;font-size:12.5px;color:var(--faint)}
+  .su .d{margin-top:8px;font-size:13px;color:var(--faint)}
 
   .sec{padding-top:32px}
   .sh{font-family:var(--serif);font-size:19px;font-weight:460;margin-bottom:4px}
-  .shx{color:var(--faint);font-size:12.5px;margin-bottom:16px}
+  .shx{color:var(--faint);font-size:13px;margin-bottom:16px}
   .dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
   .dot.g{background:var(--good)}.dot.a{background:var(--warn)}.dot.r{background:var(--bad)}
 
   table.t{width:100%;border-collapse:collapse}
-  .t thead th{text-align:right;color:var(--muted);font-size:11.5px;font-weight:500;padding:0 0 11px;border-bottom:1px solid var(--hair)}
+  .t thead th{text-align:right;color:var(--muted);font-size:13px;font-weight:500;padding:0 0 11px;border-bottom:1px solid var(--hair)}
   .t thead th.lt{text-align:left}
   .t td{padding:13px 0;border-bottom:1px solid var(--hair-soft);font-size:13.5px;text-align:right;vertical-align:middle}
   .t td.lt{text-align:left}
-  .t .grp td{padding:18px 0 7px;border-bottom:0;font-size:11px;letter-spacing:.05em;font-weight:600;text-align:left}
+  .t .grp td{padding:18px 0 7px;border-bottom:0;font-size:13px;letter-spacing:.05em;font-weight:600;text-align:left}
   .t .grp .red{color:var(--bad)}.t .grp .amber{color:var(--warn)}
   .party{display:flex;align-items:center;gap:11px}
-  .party .nm{font-weight:600;color:var(--ink)}.party .sb{color:var(--faint);font-size:12px;margin-top:1px}
+  .party .nm{font-weight:600;color:var(--ink)}.party .sb{color:var(--faint);font-size:13px;margin-top:1px}
   .bal{font-family:var(--serif);font-size:16px}
-  .paid{color:var(--faint);font-size:12px}
-  .due{color:var(--ink-2)}.due .late{color:var(--bad);font-size:12px;display:block;margin-top:2px}
-  .due .soon{color:var(--warn);font-size:12px;display:block;margin-top:2px}
-  .due .far{color:var(--faint);font-size:12px;display:block;margin-top:2px}
+  .paid{color:var(--faint);font-size:13px}
+  .due{color:var(--ink-2)}.due .late{color:var(--bad);font-size:13px;display:block;margin-top:2px}
+  .due .soon{color:var(--warn);font-size:13px;display:block;margin-top:2px}
+  .due .far{color:var(--faint);font-size:13px;display:block;margin-top:2px}
 
   .tabs{display:flex;gap:28px;border-bottom:1px solid var(--hair);margin:6px 0 2px}
   .tab{appearance:none;border:0;background:transparent;cursor:pointer;padding:0 0 12px;margin-bottom:-1px;display:flex;align-items:center;gap:8px;font-family:var(--sans);border-bottom:2px solid transparent;transition:.15s}
   .tab .tn{font-size:13.5px;font-weight:600;color:var(--muted)}
-  .tab .tc{font-size:12px;color:var(--faint);font-variant-numeric:tabular-nums}
+  .tab .tc{font-size:13px;color:var(--faint);font-variant-numeric:tabular-nums}
   .tab.on{border-bottom-color:var(--ac)}.tab.on .tn{color:var(--ink)}.tab.on .tc{color:var(--muted)}
   .tab:hover .tn{color:var(--ink-2)}
 
@@ -90,12 +90,12 @@
 
   .refunds{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--hair);border:1px solid var(--hair);border-radius:5px;overflow:hidden;margin-top:14px}
   .rf{background:var(--bg);padding:20px 22px}
-  .rf .l{color:var(--muted);font-size:12.5px;margin-bottom:9px}
+  .rf .l{color:var(--muted);font-size:13px;margin-bottom:9px}
   .rf .v{font-family:var(--serif);font-size:26px}
-  .rf .s{color:var(--faint);font-size:12px;margin-top:6px}
+  .rf .s{color:var(--faint);font-size:13px;margin-top:6px}
 
-  .foot{margin-top:44px;color:var(--faint);font-size:11.5px;display:flex;align-items:center;gap:8px}
-  .tag{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--hair);border-radius:999px;padding:5px 11px;color:var(--muted);font-size:11.5px}
+  .foot{margin-top:44px;color:var(--faint);font-size:13px;display:flex;align-items:center;gap:8px}
+  .tag{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--hair);border-radius:999px;padding:5px 11px;color:var(--muted);font-size:13px}
   @media (max-width:900px){
     .wrap{padding:22px 20px 64px}.summary{grid-template-columns:repeat(2,1fr)}
     .su{border-right:0;padding-left:0;padding-right:0;border-bottom:1px solid var(--hair-soft)}.su:nth-child(odd){padding-right:18px;border-right:1px solid var(--hair-soft)}
@@ -108,14 +108,13 @@
 <body>
 <div class="wrap">
   <header class="top">
-    <div class="brand"><span class="mark">Operations</span></div>
+    <a class="back" href="ceo-pulse.html">&larr; Company Pulse</a>
     <div class="switch" role="group" aria-label="Colour theme">
       <button class="seg" data-t="light" aria-label="Light theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4l1.4-1.4M18 6l1.4-1.4"/></svg></button>
       <button class="seg" data-t="dark" aria-label="Dark theme"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 14.2A8 8 0 1 1 9.8 4 6.4 6.4 0 0 0 20 14.2Z"/></svg></button>
     </div>
   </header>
 
-  <a class="back" href="ceo-pulse.html">&larr; Company Pulse</a>
   <div class="ph"><h1>Operations</h1><div class="asof tnum">Vendor reservations &amp; payments</div></div>
 
   <section class="summary">
