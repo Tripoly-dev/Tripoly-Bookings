@@ -147,7 +147,7 @@ text{font-family:var(--sans)}
   </div>
  </div>
 
- <!-- 1 HERO -->
+ <!-- sections in CEO order -->
  <section class="hero">
   <div>
    <div class="kick" id="kick">Revenue booked this financial year</div>
@@ -162,7 +162,36 @@ text{font-family:var(--sans)}
   </div>
  </section>
 
- <!-- 2 EACH RUPEE -->
+ <section>
+  <div class="ph" style="padding:0 6px"><div><h2>Leisure and Group, side by side</h2><p>Leisure is families and friends booking their own trip. Group is a fixed departure where many travellers join one tour.</p></div></div>
+  <div class="two" id="two"></div>
+ 
+<div class="panel" id="funsec" style="margin-top:22px">
+  <div class="ph"><div><h2 id="fh">Quotes sent and bookings made this month</h2><p>A quote is not a sale. This compares the quotes created this month with the bookings made this month.</p></div></div>
+  <div id="fun"></div>
+  <p class="cap" id="funcap"></p>
+ </div>
+ </section>
+
+ <section class="panel">
+  <div class="ph"><div><h2>Month by month</h2><p>Each bar is the revenue of bookings made that month. <span id="mpace"></span></p></div>
+   <div class="legend"><span><i style="background:var(--leis)"></i>Leisure</span><span><i style="background:var(--grp)"></i>Group</span></div></div>
+  <div id="mchart"></div>
+ </section>
+
+ <section class="panel">
+  <div class="ph"><div><h2>Where Leisure customers are going</h2><p id="cp"></p></div></div>
+  <div class="cols2" id="countries"></div>
+  <p class="cap" id="ccap"></p>
+ </section>
+
+ <section class="panel">
+  <div class="ph"><div><h2>Group departures, seats sold</h2><p id="rp"></p></div>
+   <div class="legend"><span><i style="background:var(--good)"></i>On track</span><span><i style="background:var(--warn)"></i>Needs a push</span><span><i style="background:var(--bad)"></i>At risk</span><span><i style="background:var(--open)"></i>Too early to judge</span></div></div>
+  <div id="radar"></div>
+  <p class="cap" id="rcap"></p>
+ </section>
+
  <section class="panel">
   <div class="ph"><div><h2>Where each ₹100 goes</h2><p>Take ₹100 a customer pays us. This shows how much goes to vendors, how much is tax, how much we spend on ads, and how much we keep. Only bookings where the vendor cost is recorded are counted.</p></div>
    <div class="legend"><span><i style="background:var(--cost)"></i>Vendors</span><span><i style="background:var(--tax)"></i>Tax</span><span><i class="hatch" style="background-color:var(--warn)"></i><span id="adsLeg">Ads</span></span><span><i style="background:var(--good)"></i>What we keep</span></div></div>
@@ -174,7 +203,6 @@ text{font-family:var(--sans)}
   </div>
  </section>
 
- <!-- 3 SPEND? -->
  <section class="panel">
   <div class="ph"><div><h2>Should we spend more on marketing?</h2><p>The answer rests on one number: the profit we earn for every ₹1 spent on ads. Below ₹1 we lose money on ads. ₹1 to ₹3 is fair. ₹3 or more means we can spend more.</p></div><span class="chip" id="chip"></span></div>
   <div class="dec">
@@ -188,54 +216,22 @@ text{font-family:var(--sans)}
   <div class="three" id="three"></div>
  </section>
 
- <!-- 4 LEISURE vs GROUP -->
- <section>
-  <div class="ph" style="padding:0 6px"><div><h2>Leisure and Group, side by side</h2><p>Leisure is families and friends booking their own trip. Group is a fixed departure where many travellers join one tour.</p></div></div>
-  <div class="two" id="two"></div>
- </section>
-
- <section class="panel">
-  <div class="ph"><div><h2>Month by month</h2><p>Each bar is the revenue of bookings made that month. <span id="mpace"></span></p></div>
-   <div class="legend"><span><i style="background:var(--leis)"></i>Leisure</span><span><i style="background:var(--grp)"></i>Group</span></div></div>
-  <div id="mchart"></div>
- </section>
-
- <!-- 5 EARNED -->
  <section class="panel">
   <div class="ph"><div><h2>What marketing brought and what we earned ourselves</h2><p>Marketing-led means the customer found us through ads, website, chat, calls or walk-ins. Earned means an existing client, a client reference or an employee reference. No ad money was spent to win these.</p></div>
    <div class="legend"><span><i style="background:var(--mkt)"></i>Marketing-led</span><span><i style="background:var(--earn)"></i>Earned</span></div></div>
   <div id="earn"></div>
  </section>
 
- <!-- 6 FUNNEL -->
- <section class="panel" id="funsec">
-  <div class="ph"><div><h2 id="fh">Quotes sent and bookings made this month</h2><p>A quote is not a sale. This compares the quotes created this month with the bookings made this month.</p></div></div>
-  <div id="fun"></div>
-  <p class="cap" id="funcap"></p>
- </section>
-
- <!-- 7 COUNTRIES -->
- <section class="panel">
-  <div class="ph"><div><h2>Where Leisure customers are going</h2><p id="cp"></p></div></div>
-  <div class="cols2" id="countries"></div>
-  <p class="cap" id="ccap"></p>
- </section>
-
- <!-- 8 RADAR -->
- <section class="panel">
-  <div class="ph"><div><h2>Group departures, seats sold</h2><p id="rp"></p></div>
-   <div class="legend"><span><i style="background:var(--good)"></i>On track</span><span><i style="background:var(--warn)"></i>Needs a push</span><span><i style="background:var(--bad)"></i>At risk</span><span><i style="background:var(--open)"></i>Too early to judge</span></div></div>
-  <div id="radar"></div>
-  <p class="cap" id="rcap"></p>
- </section>
-
- <!-- 9 RISKS -->
  <section>
   <div class="ph" style="padding:0 6px"><div><h2>What needs your attention</h2></div></div>
   <div class="risk" id="risk"></div>
  </section>
 
- <!-- 10 NEXT -->
+ <section class="panel">
+  <div class="ph"><div><h2>How these numbers are worked out</h2></div></div>
+  <div class="notes" id="notes"></div>
+ </section>
+
  <section class="panel">
   <div class="ph"><div><h2>Coming next, data confirmed available</h2><p>These are not connected to data yet. They are shown as empty slots so you can see what the full page will hold.</p></div></div>
   <div class="next">
@@ -244,11 +240,6 @@ text{font-family:var(--sans)}
    <div class="nx"><b>How fast we reply</b>Time from a new enquiry to the first stage change, read from record history.</div>
    <div class="nx"><b>Ad quality</b>Click rate, cost per click and how many days the Meta balance will last.</div>
   </div>
- </section>
-
- <section class="panel">
-  <div class="ph"><div><h2>How these numbers are worked out</h2></div></div>
-  <div class="notes" id="notes"></div>
  </section>
 </div>
 <div id="gate" style="display:none"></div><div id="tip"></div>
