@@ -1055,7 +1055,7 @@ html,body{height:100%;background:var(--bg);color:var(--ink);font-family:'Inter',
 
 <!-- ══ CEO DASHBOARD VIEW (access-gated: shares the Management gate) ══ -->
 <div class="view" id="viewCEO">
-  <iframe id="ceoFrame" title="CEO Dashboard" style="flex:1;width:100%;border:0;display:block;background:#F1F3F1;"></iframe>
+  <iframe id="ceoFrame" title="CEO Dashboard" style="flex:1;width:100%;border:0;display:block;background:#fff;"></iframe>
 </div>
 
 <!-- ══ SALES TEAM PERFORMANCE VIEW (access-gated: same as Management) ══ -->
@@ -3764,7 +3764,7 @@ function applyManagementTab(){
   if(c) c.style.display = canSeeManagement ? 'inline-block' : 'none';
 }
 var ceoLoaded=false;
-function openCEO(){ var f=document.getElementById('ceoFrame'); if(f && !ceoLoaded){ f.src='ceo-pulse.html'; ceoLoaded=true; } }
+function openCEO(){ var f=document.getElementById('ceoFrame'); if(f && !ceoLoaded){ f.src='ceo-pulse.html?v=20261130b'; ceoLoaded=true; } }
 
 function applySalesTab(){
   var t = document.getElementById('tabSales');
