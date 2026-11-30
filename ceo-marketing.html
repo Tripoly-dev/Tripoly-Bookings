@@ -66,7 +66,7 @@
   .sc .roas{font-family:var(--serif);font-weight:340;font-size:40px;line-height:1}
   .sc .roas small{font-size:16px;color:var(--muted)}
   .sc .roasl{color:var(--muted);font-size:12.5px;margin-top:4px}
-  .scrow{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:20px;border-top:1px solid var(--hair-soft);padding-top:16px}
+  .scrow{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:20px;border-top:1px solid var(--hair-soft);padding-top:16px}
   .scm{border-right:1px solid var(--hair-soft);padding-right:12px}.scm:last-child{border-right:0}
   .scm .k{color:var(--muted);font-size:11.5px}
   .scm .vv{font-family:var(--serif);font-size:19px;margin-top:5px}
@@ -125,7 +125,7 @@
   <section class="totals">
     <div class="tt"><div class="l">Ad spend</div><div class="v tnum"><span id="tSp" class="pv" data-mtd="—" data-qtd="—" data-ytd="—">—</span></div><div class="d">Meta, both accounts</div></div>
     <div class="tt"><div class="l">Revenue from ads</div><div class="v tnum"><span id="tRev" class="pv" data-mtd="—" data-qtd="—" data-ytd="—">—</span></div><div class="d"><span id="tBk" class="pv" data-mtd="" data-qtd="" data-ytd=""></span></div></div>
-    <div class="tt"><div class="l">ROAS — revenue</div><div class="v big tnum"><span id="tRoas" class="pv" data-mtd="—" data-qtd="—" data-ytd="—">—</span></div><div class="d">₹ revenue per ₹1 spent &middot; margin ROAS pending</div></div>
+    <div class="tt"><div class="l">ROAS — revenue</div><div class="v big tnum"><span id="tRoas" class="pv" data-mtd="—" data-qtd="—" data-ytd="—">—</span></div><div class="d"><span id="tMr" class="pv" data-mtd="" data-qtd="" data-ytd=""></span></div></div>
     <div class="tt"><div class="l">Cost per booking</div><div class="v tnum"><span id="tCpb" class="pv" data-mtd="—" data-qtd="—" data-ytd="—">—</span></div><div class="d"><span id="tCpl" class="pv" data-mtd="" data-qtd="" data-ytd=""></span></div></div>
   </section>
 
@@ -137,6 +137,7 @@
       <div class="scrow">
         <div class="scm"><div class="k">Ad spend</div><div class="vv tnum"><span id="fSp" class="pv" data-mtd="—" data-qtd="—" data-ytd="—">—</span></div></div>
         <div class="scm"><div class="k">Bookings</div><div class="vv tnum"><span id="fBk" class="pv" data-mtd="—" data-qtd="—" data-ytd="—">—</span></div></div>
+        <div class="scm"><div class="k">Margin ROAS</div><div class="vv tnum"><span id="fMr" class="pv" data-mtd="—" data-qtd="—" data-ytd="—">—</span></div></div>
         <div class="scm"><div class="k">Cost / booking</div><div class="vv tnum"><span id="fCpb" class="pv" data-mtd="—" data-qtd="—" data-ytd="—">—</span></div></div>
       </div>
     </div>
@@ -147,6 +148,7 @@
       <div class="scrow">
         <div class="scm"><div class="k">Ad spend</div><div class="vv tnum"><span id="gSp" class="pv" data-mtd="—" data-qtd="—" data-ytd="—">—</span></div></div>
         <div class="scm"><div class="k">Bookings</div><div class="vv tnum"><span id="gBk" class="pv" data-mtd="—" data-qtd="—" data-ytd="—">—</span></div></div>
+        <div class="scm"><div class="k">Margin ROAS</div><div class="vv tnum"><span id="gMr" class="pv" data-mtd="—" data-qtd="—" data-ytd="—">—</span></div></div>
         <div class="scm"><div class="k">Cost / booking</div><div class="vv tnum"><span id="gCpb" class="pv" data-mtd="—" data-qtd="—" data-ytd="—">—</span></div></div>
       </div>
     </div>
@@ -212,7 +214,7 @@
   function fill(d){
     ['mtd','qtd','ytd'].forEach(function(k){
       var a=d[k].all,f=d[k].fit,g=d[k].git,fn=d[k].funnel;
-      put('tSp',k,inr(a.spend)); put('tRev',k,inr(a.revenue)); put('tBk',k,num(a.bookings)+' bookings'); put('tRoas',k,x(a.roas)); put('tCpb',k,m(a.costPerBooking)); put('tCpl',k,m(a.costPerLead)+' / lead');
+      put('tSp',k,inr(a.spend)); put('tRev',k,inr(a.revenue)); put('tBk',k,num(a.bookings)+' bookings'); put('tRoas',k,x(a.roas)); var mr=d[k].mroas||{}; put('tMr',k,(mr.all&&mr.all.roas!=null)?('Revenue per ₹1 spent · margin ROAS '+x(mr.all.roas)):'Revenue per ₹1 spent · margin ROAS pending'); put('fMr',k,(mr.fit&&mr.fit.roas!=null)?x(mr.fit.roas):'—'); put('gMr',k,(mr.git&&mr.git.roas!=null)?x(mr.git.roas):'Pending'); put('tCpb',k,m(a.costPerBooking)); put('tCpl',k,m(a.costPerLead)+' / lead');
       put('fRoas',k,x(f.roas)); put('fSp',k,inr(f.spend)); put('fBk',k,num(f.bookings)); put('fCpb',k,m(f.costPerBooking));
       put('gRoas',k,x(g.roas)); put('gSp',k,inr(g.spend)); put('gBk',k,num(g.bookings)); put('gCpb',k,m(g.costPerBooking));
       var L=fn.fit.leads+fn.git.leads, Q=fn.fit.qualified+fn.git.qualified, B=fn.fit.booked+fn.git.booked;
