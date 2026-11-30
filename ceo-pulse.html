@@ -124,7 +124,7 @@
   <header class="top">
     <div class="brand"><span class="mark">Company Pulse</span></div>
     <div class="top-right" style="flex-direction:row;align-items:center;gap:18px">
-      <div class="greet"><div class="hi">Good morning, Anil</div><div class="meta tnum">Tuesday, 24 November 2026 &nbsp;·&nbsp; <span class="live">Updated 00:05 IST</span></div></div>
+      <div class="greet"><div class="hi" id="hi">Good morning, Anil</div><div class="meta tnum"><span id="dt"></span> &nbsp;·&nbsp; <span class="live" id="upd">Loading…</span></div></div>
       <div class="switch" role="group" aria-label="Colour theme">
         <button class="seg" data-t="light" aria-label="Light theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4l1.4-1.4M18 6l1.4-1.4"/></svg></button>
         <button class="seg" data-t="dark" aria-label="Dark theme"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 14.2A8 8 0 1 1 9.8 4 6.4 6.4 0 0 0 20 14.2Z"/></svg></button>
@@ -133,45 +133,31 @@
   </header>
 
   <section class="hero reveal">
-    <div class="cap">FY27 revenue to date — financial year April 2026 to March 2027 · holiday packages</div>
-    <div class="fig"><div class="amt tnum"><span class="cur">₹</span>24.5<span style="font-size:.5em"> Cr</span></div><div class="of">of <b>₹40 Cr</b> target</div></div>
-    <div class="meter"><div class="fill"></div><div class="pace"></div></div>
-    <div class="mlabels tnum"><span>₹0</span><span>Pace marker — where we should be today (8 months in)</span><span>₹40 Cr</span></div>
-    <div class="verdict"><span class="dot a"></span> <b>Slightly behind.</b>&nbsp;At 92% of the run-rate needed — a ₹2.2 Cr gap to close. Hold ₹3.9 Cr/month to land the year.</div>
+    <div class="cap">FY revenue to date — <span id="fyLbl">financial year</span> · holiday packages</div>
+    <div class="fig"><div class="amt tnum" id="heroAmt"><span class="cur">₹</span>—</div><div class="of" id="heroOf"></div></div>
+    <div class="meter" id="meter"><div class="fill" id="meterFill" style="width:0%"></div><div class="pace" id="pace" style="display:none"></div></div>
+    <div class="mlabels tnum" id="mlabels"></div>
+    <div class="verdict" id="verdict"></div>
   </section>
 
   <section class="ledger">
-    <div class="sig"><div class="l"><span class="dot a"></span> Passengers YTD</div><div class="v tnum">3,350</div><div class="sub tnum">vs 3,650 target · <span class="dn">8% behind</span></div></div>
-    <div class="sig"><div class="l"><span class="dot a"></span> Blended margin</div><div class="v tnum">15.1<small>%</small></div><div class="sub tnum">FIT 18% · GIT 13%</div></div>
-    <div class="sig"><div class="l"><span class="dot r"></span> Overdue to vendors</div><div class="v tnum"><small>₹</small>92<small> L</small></div><div class="sub tnum"><span class="dn">6 reservations past due</span></div></div>
-    <div class="sig"><div class="l"><span class="dot g"></span> Marketing ROAS</div><div class="v tnum">1.20<small>×</small></div><div class="sub tnum"><span class="up">margin · rev 8.0×</span></div></div>
+    <div class="sig"><div class="l"><span class="dot m" id="dPax"></span> Passengers YTD</div><div class="v tnum" id="vPax">—</div><div class="sub tnum" id="sPax"></div></div>
+    <div class="sig"><div class="l"><span class="dot m" id="dMar"></span> Blended margin</div><div class="v tnum" id="vMar">—</div><div class="sub tnum" id="sMar"></div></div>
+    <div class="sig"><div class="l"><span class="dot m" id="dOd"></span> Overdue to vendors</div><div class="v tnum" id="vOd">—</div><div class="sub tnum" id="sOd"></div></div>
+    <div class="sig"><div class="l"><span class="dot m" id="dRo"></span> Marketing ROAS</div><div class="v tnum" id="vRo">—</div><div class="sub tnum" id="sRo"></div></div>
     <div class="sig"><div class="l"><span class="dot m"></span> Cash position</div><div class="v tnum pend">Pending</div><div class="sub tnum">awaiting Zoho Sheet</div></div>
   </section>
 
   <div class="grid">
     <div class="col-l">
       <div class="block">
-        <div class="h"><div class="t">Revenue against target</div><div class="n tnum">₹ Cr · by month · FY Apr–Mar</div></div>
-        <svg class="chart" viewBox="0 0 560 250" role="img" aria-label="Monthly revenue versus target">
-          <g stroke="var(--hair-soft)"><line x1="34" y1="30" x2="560" y2="30"/><line x1="34" y1="89" x2="560" y2="89"/><line x1="34" y1="147" x2="560" y2="147"/><line x1="34" y1="206" x2="560" y2="206"/></g>
-          <g class="axis" text-anchor="end"><text x="28" y="34">6</text><text x="28" y="93">4</text><text x="28" y="151">2</text><text x="28" y="210">0</text></g>
-          <g>
-            <rect class="bar" x="44" y="130" width="26" height="76"/><rect class="bar" x="87" y="95" width="26" height="111"/><rect class="bar" x="130" y="86" width="26" height="120"/><rect class="bar" x="173" y="118" width="26" height="88"/><rect class="bar" x="216" y="136" width="26" height="70"/><rect class="bar" x="259" y="141" width="26" height="65"/><rect class="bar" x="302" y="112" width="26" height="94"/><rect class="bar" x="345" y="112" width="26" height="94"/>
-            <rect class="bar proj" x="388" y="95" width="26" height="111"/><rect class="bar proj" x="431" y="106" width="26" height="100"/><rect class="bar proj" x="474" y="130" width="26" height="76"/><rect class="bar proj" x="517" y="115" width="26" height="91"/>
-          </g>
-          <line class="tline" x1="44" y1="108" x2="543" y2="108"/>
-          <text class="glabel" x="143" y="78" text-anchor="middle">4.1</text><text class="glabel" x="358" y="104" text-anchor="middle">3.2</text>
-          <g class="axis" text-anchor="middle"><text x="57" y="224">Apr</text><text x="100" y="224">May</text><text x="143" y="224">Jun</text><text x="186" y="224">Jul</text><text x="229" y="224">Aug</text><text x="272" y="224">Sep</text><text x="315" y="224">Oct</text><text x="358" y="224">Nov</text><text x="401" y="224">Dec</text><text x="444" y="224">Jan</text><text x="487" y="224">Feb</text><text x="530" y="224">Mar</text></g>
-        </svg>
-        <div class="legend"><span><i class="sw b"></i> Actual</span><span><i class="sw p"></i> Projected</span><span><i class="sw t"></i> Monthly target pace (₹3.3 Cr)</span></div>
+        <div class="h"><div class="t">Revenue by month</div><div class="n tnum">₹ Cr · FY Apr–Mar</div></div>
+        <svg class="chart" id="revChart" viewBox="0 0 560 250" role="img" aria-label="Monthly revenue"></svg>
+        <div class="legend"><span><i class="sw b"></i> Actual</span><span id="legT" style="display:none"><i class="sw t"></i> Monthly target pace</span></div>
       </div>
       <div class="block">
         <div class="h"><div class="t">Revenue by segment</div><div class="n">to date · holiday packages</div></div>
-        <svg class="chart" viewBox="0 0 560 72" role="img" aria-label="Revenue by segment, FIT versus GIT">
-          <g><rect x="0" y="10" width="228" height="26" rx="2" fill="var(--ac)"/><rect x="232" y="10" width="328" height="26" rx="2" fill="var(--git)"/></g>
-          <g class="glabel" fill="var(--on-ac)" font-weight="600" text-anchor="start"><text x="12" y="27">Leisure · FIT</text><text x="244" y="27">Group · GIT</text></g>
-          <g class="axis" text-anchor="start"><text x="0" y="56">₹10.0 Cr · 41%</text><text x="232" y="56">₹14.5 Cr · 59%</text></g>
-        </svg>
+        <svg class="chart" id="segChart" viewBox="0 0 560 72" role="img" aria-label="Revenue by segment, FIT versus GIT"></svg>
       </div>
     </div>
 
@@ -184,13 +170,8 @@
         </div>
       </div>
       <div class="block">
-        <div class="h"><div class="t">What&rsquo;s on fire</div><div class="n tnum">4 alerts</div></div>
-        <ul class="alerts">
-          <li><span class="dotwrap"><span class="dot r"></span></span><div class="txt"><b>₹92 L overdue to vendors.</b> Sabre Air (₹16 L) is 3 days past due — the ticket may auto-release.<span class="rt">Routed to Ops Head, Accounts</span></div></li>
-          <li><span class="dotwrap"><span class="dot a"></span></span><div class="txt"><b>Bali honeymoon travels in 7 days, 58% unpaid</b> (₹2.8 L balance).<span class="rt">Routed to Sales Manager</span></div></li>
-          <li><span class="dotwrap"><span class="dot a"></span></span><div class="txt"><b>Vietnam &amp; Azerbaijan GIT below 12.5% margin</b> — ₹41 L of revenue earning thin profit.<span class="rt">Routed to Division Head</span></div></li>
-          <li><span class="dotwrap"><span class="dot a"></span></span><div class="txt"><b>GIT ad ROAS 1.03×</b> — group-tour ads are barely breaking even on margin.<span class="rt">Routed to Marketing</span></div></li>
-        </ul>
+        <div class="h"><div class="t">What&rsquo;s on fire</div><div class="n tnum" id="alN"></div></div>
+        <ul class="alerts" id="alerts"><li><div class="txt">Loading…</div></li></ul>
       </div>
     </div>
   </div>
@@ -202,13 +183,104 @@
     <div class="entry soon"><div class="et">Cash &amp; Finance</div><div class="es">Cash, overdraft, overheads, net profit.</div><div class="arrow g">Pending Zoho Sheet</div></div>
   </section>
 
-  <div class="foot"><span class="tag"><span class="dot" style="background:var(--ac);box-shadow:none"></span> Preview — illustrative data</span><span>CEO Dashboard · access-restricted</span></div>
+  <div class="foot"><span class="tag"><span id="liveDot" class="dot" style="background:var(--faint);box-shadow:none"></span> <span id="liveTxt">Loading live data…</span></span><span>CEO Dashboard · access-restricted</span></div>
 </div>
 <script>
 (function(){var r=document.documentElement,K='tripoly-pulse-theme';
   function ap(t){r.setAttribute('data-theme',t);document.querySelectorAll('.seg').forEach(function(b){b.classList.toggle('active',b.dataset.t===t);});try{localStorage.setItem(K,t);}catch(e){}}
   var s;try{s=localStorage.getItem(K);}catch(e){}ap(s==='dark'?'dark':'light');
   document.querySelectorAll('.seg').forEach(function(b){b.addEventListener('click',function(){ap(b.dataset.t);});});})();
+</script>
+<script>
+(function(){
+  var BASE='https://tripoly-proxy.onrender.com/api/ceo/';
+  function $(i){return document.getElementById(i);}
+  function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function num(n){return (Number(n)||0).toLocaleString('en-IN');}
+  function money(n,html){ n=Number(n)||0; var a=Math.abs(n),c,u;
+    if(a>=1e7){c=(n/1e7).toFixed(2);u='Cr';} else if(a>=1e5){c=(n/1e5).toFixed(1);u='L';} else {c=Math.round(n).toLocaleString('en-IN');u='';}
+    return html?('<small>₹</small>'+c+(u?'<small> '+u+'</small>':'')):('₹'+c+(u?' '+u:'')); }
+  function setDot(id,cls){var e=$(id); if(e) e.className='dot '+cls;}
+  var now=new Date(), h=now.getHours();
+  $('hi').textContent=(h<12?'Good morning':h<17?'Good afternoon':'Good evening')+', Anil';
+  $('dt').textContent=now.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  var fyY=now.getMonth()>=3?now.getFullYear():now.getFullYear()-1;
+  $('fyLbl').textContent='April '+fyY+' to March '+(fyY+1);
+  var S=null,O=null,M=null,asOf=null;
+  function render(){
+    var alerts=[];
+    // Revenue / hero
+    if(S){
+      var f=S.ytd.fit,g=S.ytd.git,rev=f.revenue+g.revenue;
+      $('heroAmt').innerHTML='<span class="cur">₹</span>'+(rev/1e7).toFixed(2)+'<span style="font-size:.5em"> Cr</span>';
+      var T=S.fyRevenueTarget;
+      if(T){
+        $('heroOf').innerHTML='of <b>'+money(T)+'</b> target';
+        var start=new Date(fyY,3,1),end=new Date(fyY+1,3,1),frac=Math.min(1,Math.max(0,(now-start)/(end-start)));
+        $('meterFill').style.width=Math.min(100,rev/T*100)+'%'; $('pace').style.left=(frac*100)+'%'; $('pace').style.display='';
+        $('mlabels').innerHTML='<span>₹0</span><span>Pace marker — where we should be today</span><span>'+money(T)+'</span>';
+        var need=T*frac, ratio=need>0?rev/need:1, gap=need-rev;
+        var cls=ratio>=1?'g':ratio>=0.9?'a':'r';
+        $('verdict').innerHTML='<span class="dot '+cls+'"></span> <b>'+(ratio>=1?'On or ahead of pace.':ratio>=0.9?'Slightly behind.':'Behind pace.')+'</b>&nbsp;At '+Math.round(ratio*100)+'% of the run-rate needed'+(gap>0?' — a '+money(gap)+' gap to close.':'.');
+      } else {
+        $('heroOf').textContent=''; $('meter').style.display='none';
+        $('mlabels').innerHTML='<span>Leisure '+money(f.revenue)+'</span><span>Group '+money(g.revenue)+'</span>';
+        $('verdict').innerHTML='<span class="dot m"></span> Full-year revenue target is not set yet, so pace is not shown.';
+      }
+      // passengers
+      $('vPax').textContent=num(f.pax+g.pax); $('sPax').textContent='Leisure '+num(f.pax)+' · Group '+num(g.pax);
+      // margin
+      var pb=f.patBase+g.patBase, pt=f.pat+g.pat;
+      if(pb>0){ var mp=pt/pb*100; $('vMar').innerHTML=mp.toFixed(1)+'<small>%</small>'; setDot('dMar',mp>=15?'g':mp>=10?'a':'r');
+        $('sMar').textContent='Leisure '+(f.patBase?(f.pat/f.patBase*100).toFixed(1)+'%':'pending')+' · Group '+(g.patBase?(g.pat/g.patBase*100).toFixed(1)+'%':'pending'); }
+      else { $('vMar').textContent='Pending'; $('vMar').classList.add('pend'); $('sMar').textContent='profit data not entered yet'; }
+      // segment chart
+      var tot=Math.max(1,rev), w1=Math.max(2,Math.round(556*f.revenue/tot)), w2=556-w1;
+      $('segChart').innerHTML='<g><rect x="0" y="10" width="'+Math.max(0,w1-2)+'" height="26" rx="2" fill="var(--ac)"/><rect x="'+w1+'" y="10" width="'+w2+'" height="26" rx="2" fill="var(--git)"/></g>'+
+        '<g class="glabel" fill="var(--on-ac)" font-weight="600" text-anchor="start"><text x="12" y="27">Leisure · FIT</text><text x="'+(w1+12)+'" y="27">Group · GIT</text></g>'+
+        '<g class="axis" text-anchor="start"><text x="0" y="56">'+money(f.revenue)+' · '+Math.round(f.revenue/tot*100)+'%</text><text x="'+w1+'" y="56">'+money(g.revenue)+' · '+Math.round(g.revenue/tot*100)+'%</text></g>';
+      // monthly chart
+      var names=['Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar'], vals=[];
+      for(var i=0;i<12;i++){ var mi=(3+i)%12, yy=mi>=3?fyY:fyY+1, key=yy+'-'+String(mi+1).padStart(2,'0'); var row=(S.monthly||[]).filter(function(r){return r.ym===key;})[0]; vals.push(row?(row.fit+row.git):null); }
+      var mx=Math.max.apply(null,vals.map(function(v){return v||0;}).concat([T?T/12:0,1])), top=Math.ceil(mx/1e7*2)/2||1, H=176, y0=206;
+      var svg='<g stroke="var(--hair-soft)">',lab='<g class="axis" text-anchor="end">';
+      for(var t=0;t<=3;t++){ var yv=y0-H*t/3; svg+='<line x1="34" y1="'+yv+'" x2="560" y2="'+yv+'"/>'; lab+='<text x="28" y="'+(yv+4)+'">'+(top*t/3).toFixed(top<3?1:0)+'</text>'; }
+      svg+='</g>'+lab+'</g><g>';
+      var xl='<g class="axis" text-anchor="middle">',gl='';
+      vals.forEach(function(v,i){ var x=44+i*43; xl+='<text x="'+(x+13)+'" y="224">'+names[i]+'</text>';
+        if(v!=null){ var hh=Math.max(1,H*(v/1e7)/top); svg+='<rect class="bar" x="'+x+'" y="'+(y0-hh)+'" width="26" height="'+hh+'"/>'; gl+='<text class="glabel" x="'+(x+13)+'" y="'+(y0-hh-6)+'" text-anchor="middle">'+(v/1e7).toFixed(1)+'</text>'; } });
+      svg+='</g>';
+      if(T){ var ty=y0-H*((T/12)/1e7)/top; svg+='<line class="tline" x1="44" y1="'+ty+'" x2="543" y2="'+ty+'"/>'; $('legT').style.display=''; }
+      $('revChart').innerHTML=svg+gl+xl+'</g>';
+      // alerts from sales
+      var m=S.mtd, lowN=m.fit.lowCount+m.git.lowCount, lowR=m.fit.lowRev+m.git.lowRev;
+      if(lowN>0) alerts.push(['a','<b>'+num(lowN)+' booking'+(lowN>1?'s':'')+' this month below 10% margin</b> — '+money(lowR)+' of revenue earning thin profit.','Routed to Division Head']);
+    }
+    if(O){
+      var od=O.buckets.od;
+      $('vOd').innerHTML=money(od.amount,true); $('sOd').innerHTML='<span class="'+(od.count?'dn':'')+'">'+num(od.count)+' reservations past due</span>'; setDot('dOd',od.count?'r':'g');
+      if(od.count) alerts.unshift(['r','<b>'+money(od.amount)+' overdue to vendors.</b> '+num(od.count)+' reservations are past their expected payment date'+(O.open.oldestOverdueDays?', the oldest by '+num(O.open.oldestOverdueDays)+' days':'')+'.','Routed to Ops Head, Accounts']);
+      var co=O.receivables&&O.receivables.buckets.od;
+      if(co&&co.count) alerts.push(['a','<b>'+money(co.amount)+' of customer instalments past due</b> across '+num(co.count)+' payments.','Routed to Sales Manager, Accounts']);
+    }
+    if(M){
+      var mr=(M.ytd.mroas||{}), a=mr.all, y=M.ytd.all;
+      if(a&&a.roas!=null){ $('vRo').innerHTML=a.roas.toFixed(2)+'<small>×</small>'; $('sRo').innerHTML='margin · revenue '+(y.roas!=null?Number(y.roas).toFixed(1)+'×':'—'); setDot('dRo',a.roas>=1?'g':'a'); }
+      else { $('vRo').innerHTML=(y.roas!=null?Number(y.roas).toFixed(2):'—')+'<small>×</small>'; $('sRo').textContent='revenue · margin pending'; }
+      [['fit','Leisure'],['git','Group']].forEach(function(x){ var r=mr[x[0]]; if(r&&r.roas!=null&&r.roas<1) alerts.push(['a','<b>'+x[1]+' ad margin ROAS '+r.roas.toFixed(2)+'×</b> — ads are earning back less profit than they cost.','Routed to Marketing']); });
+    }
+    var order={r:0,a:1,g:2}; alerts.sort(function(p,q){return order[p[0]]-order[q[0]];});
+    $('alN').textContent=alerts.length+' alert'+(alerts.length===1?'':'s');
+    $('alerts').innerHTML=alerts.length?alerts.map(function(a){return '<li><span class="dotwrap"><span class="dot '+a[0]+'"></span></span><div class="txt">'+a[1]+'<span class="rt">'+esc(a[2])+'</span></div></li>';}).join(''):'<li><div class="txt">Nothing needs attention right now.</div></li>';
+  }
+  function status(ok,t){ $('liveTxt').textContent=t; $('liveDot').style.background=ok?'var(--good)':'var(--warn)'; }
+  var id=null; try{ id=localStorage.getItem('tripoly_device_id'); }catch(e){}
+  if(!id){ status(false,'No access on this device'); $('upd').textContent='No access'; return; }
+  var pend=3, okN=0, latest=null;
+  function done(){ if(--pend>0) return; render(); if(okN){ var t=new Date(latest).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}); status(okN===3,(okN===3?'Live · updated ':'Partly live · updated ')+t); $('upd').textContent='Updated '+t+' IST'; } else { status(false,'Live data unavailable'); $('upd').textContent='Unavailable'; } }
+  function get(name,cb){ fetch(BASE+name+'?deviceId='+encodeURIComponent(id)).then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); }).then(function(d){ cb(d); okN++; if(!latest||d.asOf>latest) latest=d.asOf; }).catch(function(){}).then(done); }
+  get('sales',function(d){S=d;}); get('ops',function(d){O=d;}); get('marketing',function(d){M=d;});
+})();
 </script>
 </body>
 </html>
