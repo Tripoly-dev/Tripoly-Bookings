@@ -163,14 +163,10 @@ text{font-family:var(--sans)}
  </section>
 
  <section>
-  <div class="ph" style="padding:0 6px"><div><h2>Leisure and Group, side by side</h2><p>Leisure is families and friends booking their own trip. Group is a fixed departure where many travellers join one tour.</p></div></div>
+  <div class="ph" style="padding:0 6px"><div><h2>Leisure and Group, side by side</h2><p>Leisure is families and friends booking their own trip. Group is a fixed departure where many travellers join one tour. Each card shows what we sold, what we earned on it, and this month's quotes against bookings.</p></div></div>
   <div class="two" id="two"></div>
  
-<div class="panel" id="funsec" style="margin-top:22px">
-  <div class="ph"><div><h2 id="fh">Quotes sent and bookings made this month</h2><p>A quote is not a sale. This compares the quotes created this month with the bookings made this month.</p></div></div>
-  <div id="fun"></div>
-  <p class="cap" id="funcap"></p>
- </div>
+
  </section>
 
  <section class="panel">
@@ -317,8 +313,17 @@ function decide(){
 }
 /* two divisions */
 function divs(){
- const mk=(n,x,c,note)=>`<div class="div" style="--c:var(${c})"><h3><span class="dot" style="background:var(${c})"></span>${n}</h3><div class="g"><div><b>${fmtI(x.pax)}</b><span>travellers</span></div><div><b>${money(x.rev)}</b><span>revenue from ${x.n} bookings</span></div><div><b>${money(x.pat_c)}</b><span>profit after tax, measured on ${x.n_c} bookings</span></div><div><b>${pct(x.pat_c,x.rev_c)}%</b><span>of what customers paid is profit after tax</span></div></div><p class="n">${note}</p></div>`;
- $('#two').innerHTML=mk('Leisure',F,'--leis',`Each traveller brings us about ${money(F.rev/F.pax)}.`)+mk('Group',G,'--grp',`Each traveller brings us about ${money(G.rev/G.pax)}. Profit is measured on ${money(G.rev_c)} of ${money(G.rev)} revenue, because vendor cost is not recorded on the rest.`);
+ const q=D.quotes,mn=monName(D.curYM);
+ const mk=(n,x,c,qq,bb,note)=>`<div class="div" style="--c:var(${c})"><h3><span class="dot" style="background:var(${c})"></span>${n}</h3><div class="g">
+  <div><b>${fmtI(x.pax)}</b><span>travellers</span></div>
+  <div><b>${money(x.rev)}</b><span>revenue from ${x.n} bookings</span></div>
+  <div><b>${money(x.pbt_c)}</b><span>profit before tax, measured on ${x.n_c} bookings</span></div>
+  <div><b>${money(x.pat_c)}</b><span>profit after tax, same bookings</span></div>
+  <div><b>${pct(x.pbt_c,x.rev_c)}%</b><span>of what customers paid is profit before tax</span></div>
+  <div><b>${pct(x.pat_c,x.rev_c)}%</b><span>of what customers paid is profit after tax</span></div>
+  ${q?`<div><b>${fmtI(qq)}</b><span>quotes sent in ${mn}</span></div><div><b>${fmtI(bb)}</b><span>bookings made in ${mn}${qq?`, about ${(100*bb/qq).toFixed(0)} for every 100 quotes`:''}</span></div>`:''}
+  </div><p class="n">${note}</p></div>`;
+ $('#two').innerHTML=mk('Leisure',F,'--leis',q&&q.FIT,q&&q.bFIT,`Each traveller brings us about ${money(F.rev/F.pax)}.${q?' The quote-to-booking figure is a rough guide: quotes and bookings are not always the same people, and many quotes are re-quotes of older enquiries. Travel companies commonly see 25 to 35 bookings per 100 Leisure quotes.':''}`)+mk('Group',G,'--grp',q&&q.GIT,q&&q.bGIT,`Each traveller brings us about ${money(G.rev/G.pax)}. Profit is measured on ${money(G.rev_c)} of ${money(G.rev)} revenue, because vendor cost is not recorded on the rest.`);
 }
 /* months */
 function months(){
@@ -346,13 +351,6 @@ function earned(){
   <div class="eb"><div style="flex:${a} 1 0;background:var(--mkt);color:var(--bg)">Marketing-led ${money(x.mkt.rev)}</div><div style="flex:${b} 1 0;background:var(--earn);color:var(--ink)">Earned ${money(x.earn.rev)}</div></div>
   <p class="cap" style="margin-top:4px">Marketing-led: ${fmtI(x.mkt.pax)} travellers, ${money(x.mkt.pat)} profit after tax. Earned: ${fmtI(x.earn.pax)} travellers, ${money(x.earn.pat)} profit after tax.</p></div>`};
  $('#earn').innerHTML=row('Leisure',F,'--leis')+row('Group',G,'--grp')+`<p class="cap">Across both: marketing-led ${money(MK.rev)} from ${fmtI(MK.pax)} travellers, earned ${money(EA.rev)} from ${fmtI(EA.pax)} travellers. Earned business is ${pct(EA.rev,REV,0)}% of all revenue, and most of it is Leisure customers who come back to us.</p>`;
-}
-/* funnel */
-function funnel(){
- const q=D.quotes,mx=Math.max(q.FIT,q.GIT);
- const r=(n,c,qq,b)=>`<div class="fn"><b>${n}</b><div><div class="b" style="width:${100*qq/mx}%;background:var(${c})"></div><div class="b" style="width:${Math.max(100*b/mx,.8)}%;background:var(${c});opacity:.5;margin-top:5px"></div></div><div><b>${fmtI(qq)}</b> quotes<br><b>${b}</b> bookings</div></div>`;
- $('#fun').innerHTML=r('Leisure','--leis',q.FIT,q.bFIT)+r('Group','--grp',q.GIT,q.bGIT);
- $('#funcap').innerHTML=`That is about <b>${(100*q.bFIT/q.FIT).toFixed(0)}</b> bookings for every 100 Leisure quotes and <b>${(100*q.bGIT/q.GIT).toFixed(0)}</b> for every 100 Group quotes. Treat this as a rough guide. The quotes and the bookings are not always the same people, and many quotes are re-quotes of older enquiries. A true quote-to-booking rate needs us to follow the same leads from quote to booking, which comes with the next version. For reference, travel companies commonly see 25 to 35 bookings per 100 Leisure quotes.`;
 }
 /* countries */
 function countries(){
@@ -413,8 +411,7 @@ function render(){
  $('#splab').textContent=LIVE?'Ad spend this year (live, you can try another number)':'Ad spend this year (assumed)';
  $('#sp').value=LIVE?Math.max(1,Math.round(D.spend.ytd/1e5*10)/10):30;
  $('#mpace').textContent=` The dashed line is the monthly pace we need to reach ${TG} in the year.`;
- if(D.quotes){$('#fh').textContent=`Quotes sent and bookings made, ${monName(D.curYM)}`}else{$('#funsec').style.display='none'}
- hero();decide();divs();earned();if(D.quotes)funnel();countries();risks();notes();drawAll();
+ hero();decide();divs();earned();countries();risks();notes();drawAll();
 }
 function gate(msg){const g=$('#gate');g.style.display='block';g.innerHTML='<p>'+msg+'</p>';document.querySelector('.wrap').style.display='none'}
 (function load(){
