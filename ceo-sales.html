@@ -132,6 +132,14 @@ text{font-family:var(--sans)}
 .notes{font-size:13.5px;color:var(--ink2);line-height:1.65;columns:2;column-gap:44px}
 .notes p{margin-bottom:10px;break-inside:avoid}
 .notes b{color:var(--ink)}
+.cap a{color:var(--leis);font-weight:600;text-decoration:underline}
+.ft{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:14px}
+.ft th{text-align:left;font-weight:700;color:var(--ink2);padding:6px 10px 6px 0;border-bottom:1px solid var(--line2)}
+.ft td{padding:9px 10px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.ft .st{font-weight:700;white-space:nowrap}.ft .st i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:var(--c)}
+.fr{display:grid;grid-template-columns:96px 1fr;gap:12px;align-items:center;margin:9px 0;font-size:13.5px}
+.fr .b{height:24px;border-radius:7px;background:var(--c)}
+.fr small{display:block;color:var(--ink2);font-size:12.5px;margin-top:3px}
 #gate{max-width:560px;margin:18vh auto;padding:0 24px;font-size:17px;line-height:1.6;color:var(--ink2);text-align:center}
 #tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);padding:9px 13px;border-radius:10px;font-size:12.5px;font-weight:600;line-height:1.45;opacity:0;transition:opacity .12s;z-index:9;max-width:280px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -142,6 +150,7 @@ text{font-family:var(--sans)}
   <a class="back" href="ceo-pulse.html?v=20261130f">← Company Pulse</a>
   <div class="tools">
    <span class="period" id="period">Loading live data…</span>
+   <div class="pill" id="per" role="group" aria-label="Period"><button data-p="cm">This month</button><button data-p="lm">Last month</button><button data-p="cq">This quarter</button><button data-p="fy" class="on">This financial year</button></div>
    <div class="pill" id="theme"><button data-t="light" class="on">Light</button><button data-t="dark">Dark</button></div>
    <button class="ic" id="snd" aria-label="Click sound" title="Click sound on or off">🔊</button>
   </div>
@@ -150,10 +159,10 @@ text{font-family:var(--sans)}
  <!-- sections in CEO order -->
  <section class="hero">
   <div>
-   <div class="kick" id="kick">Revenue booked this financial year</div>
+   <div class="kick" id="kick">Revenue booked</div>
    <div class="big"><span id="rev">0</span><small>Cr</small></div>
    <div class="sub" id="heroSub"></div>
-   <div class="track"><i id="fill"></i><em id="pace"><span>Year gone</span></em></div>
+   <div class="track"><i id="fill"></i><em id="pace"><span id="pg">Period gone</span></em></div>
    <div class="tl"><span>₹0</span><span id="tgtL"></span></div>
   </div>
   <div class="verdict">
@@ -163,8 +172,14 @@ text{font-family:var(--sans)}
  </section>
 
  <section>
-  <div class="ph" style="padding:0 6px"><div><h2>Leisure and Group, side by side</h2><p>Leisure is families and friends booking their own trip. Group is a fixed departure where many travellers join one tour. Each card shows what we sold, what we earned on it, and this month's quotes against bookings.</p></div></div>
+  <div class="ph" style="padding:0 6px"><div><h2>Leisure and Group, side by side</h2><p>Leisure is families and friends booking their own trip. Group is a fixed departure where many travellers join one tour. Each card shows what we sold, what we earned on it, and quotes against bookings in the period.</p></div></div>
   <div class="two" id="two"></div>
+  </section>
+
+ <section class="panel" id="funsec">
+  <div class="ph"><div><h2 id="fh">From enquiry to quote to booking</h2><p>Of the enquiries that came in during this period, how many received a quote and how many became a booking. Each step is compared with what the travel industry typically sees.</p></div></div>
+  <div class="two" id="fun"></div>
+  <p class="cap" id="funcap"></p>
  
 
  </section>
@@ -240,7 +255,7 @@ text{font-family:var(--sans)}
 </div>
 <div id="gate" style="display:none"></div><div id="tip"></div>
 <script>
-let D,F,G,REV,PAX,REVc,PATc,COSTc,PBTc,frac,pace,need,monthsREV,cur,MK,EA,TG,LIVE=false;
+let RAW,SEL='fy',D,F,G,REV,PAX,REVc,PATc,COSTc,PBTc,frac,pace,need,monthsREV,cur,MK,EA,TG,LIVE=false;
 const $=s=>document.querySelector(s);
 const fmtI=n=>Math.round(n).toLocaleString('en-IN');
 const cr=n=>(n/1e7).toFixed(2);
@@ -261,27 +276,42 @@ function hideTip(){tip.style.opacity=0}
 const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const monName=ym=>MON[+ym.slice(5)-1];
 const dateLabel=d=>{const p=d.split('-');return (+p[2])+' '+MON[+p[1]-1]+' '+p[0]};
+function view(){
+ const P=RAW.periods[SEL];
+ D=Object.assign({},RAW,{label:P.label,div:P.div,countries:P.countries,multi:P.multi,neg:P.neg,cancel:P.cancel,funnel:P.funnel,
+  quotes:P.quotes?{FIT:P.quotes.FIT,GIT:P.quotes.GIT,bFIT:P.div.FIT.n,bGIT:P.div.GIT.n}:null,
+  target:P.target,days:P.days,fyDays:P.pdays,from:P.from,to:P.to,fyStart:P.from,today:P.to,
+  spend:P.spend?{ytd:P.spend.total}:null});
+}
 function prep(){
  F=D.div.FIT;G=D.div.GIT;
  REV=F.rev+G.rev;PAX=F.pax+G.pax;REVc=F.rev_c+G.rev_c;PATc=F.pat_c+G.pat_c;COSTc=F.cost_c+G.cost_c;PBTc=F.pbt_c+G.pbt_c;
- frac=D.days/D.fyDays;TG='₹'+(D.target/1e7).toFixed(0)+' Cr';
- pace=REV/frac;need=(D.target-REV)/Math.max(12*(1-frac),0.5);
+ frac=D.days/D.fyDays;TG=money(D.target);
+ pace=REV/frac;
  monthsREV=Object.values(D.months).map(m=>(m.FIT?m.FIT.rev:0)+(m.GIT?m.GIT.rev:0));
- const cm=D.months[D.curYM]||{};cur=(cm.FIT?cm.FIT.rev:0)+(cm.GIT?cm.GIT.rev:0);
  MK={rev:F.mkt.rev+G.mkt.rev,pax:F.mkt.pax+G.mkt.pax,n:F.mkt.n+G.mkt.n,pat:F.mkt.pat+G.mkt.pat,revc:F.mkt.rev_c+G.mkt.rev_c};
  EA={rev:F.earn.rev+G.earn.rev,pax:F.earn.pax+G.earn.pax,n:F.earn.n+G.earn.n};
  LIVE=!!(D.spend&&D.spend.ytd>0);
 }
 /* hero */
 function hero(){
- $('#heroSub').innerHTML=`<b>${(100*REV/D.target).toFixed(0)}%</b> of the ${TG} target, with <b>${(100*frac).toFixed(0)}%</b> of the year gone. ${fmtI(PAX)} travellers so far.`;
+ $('#kick').textContent=`Revenue booked, ${D.label}`;
+ $('#heroSub').innerHTML=`<b>${(100*REV/D.target).toFixed(0)}%</b> of the ${TG} target for ${D.label}, with <b>${(100*frac).toFixed(0)}%</b> of the period gone. ${fmtI(PAX)} travellers so far.`;
  $('#tgtL').textContent=TG+' target';
- $('#pace').style.left=(100*frac)+'%';
- setTimeout(()=>$('#fill').style.width=(100*REV/D.target)+'%',200);
- const mel=Math.max(1,Math.round(frac*12)),behind=pace<D.target;
- $('#vh').textContent=behind?'We are behind the pace we need.':'We are on or ahead of the pace we need.';
- $('.verdict').style.setProperty('--vc',behind?'var(--bad)':'var(--good)');
- $('#vp').innerHTML=`At the pace of the last ${mel} ${mel===1?'month':'months'} we would end near <b>${money(pace)}</b>, ${behind?`about <b>${money(D.target-pace)}</b> short of the target`:`about <b>${money(pace-D.target)}</b> above the target`}. To reach ${TG} we need <b>${money(need)}</b> every month for the rest of the year. ${monName(D.curYM)} so far is ${money(cur)}.`;
+ $('#pace').style.left=(100*Math.min(frac,1))+'%';
+ $('#pg').textContent=frac>=1?'Period over':'Period gone';
+ $('#fill').style.width='0';setTimeout(()=>$('#fill').style.width=Math.min(100*REV/D.target,100)+'%',200);
+ const rd=D.fyDays-D.days,behind=pace<D.target;
+ if(rd<=0){const met=REV>=D.target;
+  $('#vh').textContent=met?'We met the target for this period.':'We missed the target for this period.';
+  $('.verdict').style.setProperty('--vc',met?'var(--good)':'var(--bad)');
+  $('#vp').innerHTML=`We booked <b>${money(REV)}</b> against a target of <b>${TG}</b>, which is ${(100*REV/D.target).toFixed(0)}% of it. The gap was <b>${money(Math.abs(D.target-REV))}</b>${met?' above':' short'}.`;
+ }else{
+  const per=(D.target-REV)/rd,need=D.fyDays>45?per*30.4:per,unit=D.fyDays>45?'a month':'a day';
+  $('#vh').textContent=behind?'We are behind the pace we need.':'We are on or ahead of the pace we need.';
+  $('.verdict').style.setProperty('--vc',behind?'var(--bad)':'var(--good)');
+  $('#vp').innerHTML=`At the pace of the ${D.days} days gone so far we would end this period near <b>${money(pace)}</b>, ${behind?`about <b>${money(D.target-pace)}</b> short of the target`:`about <b>${money(pace-D.target)}</b> above the target`}. ${REV>=D.target?'The target is already met.':`To reach ${TG} we need <b>${money(Math.max(need,0))}</b> ${unit} for the remaining ${rd} days.`}`;
+ }
  $('#vk').innerHTML=`<div><b>${money(REV)}</b><span>booked so far</span></div><div><b>${money(PATc)}</b><span>profit after tax, on the ${pct(REVc,REV,0)}% of bookings where vendor cost is recorded</span></div><div><b>${fmtI(PAX)}</b><span>travellers booked</span></div>`;
  const el=$('#rev'),end=REV/1e7,t0=performance.now();
  (function f(t){const p=Math.min(1,(t-t0)/1400),e=1-Math.pow(1-p,3);el.textContent=(end*e).toFixed(1);if(p<1)requestAnimationFrame(f);else el.textContent=end.toFixed(1)})(t0);
@@ -313,7 +343,7 @@ function decide(){
 }
 /* two divisions */
 function divs(){
- const q=D.quotes,mn=monName(D.curYM);
+ const q=D.quotes;
  const mk=(n,x,c,qq,bb,note)=>`<div class="div" style="--c:var(${c})"><h3><span class="dot" style="background:var(${c})"></span>${n}</h3><div class="g">
   <div><b>${fmtI(x.pax)}</b><span>travellers</span></div>
   <div><b>${money(x.rev)}</b><span>revenue from ${x.n} bookings</span></div>
@@ -321,14 +351,14 @@ function divs(){
   <div><b>${money(x.pat_c)}</b><span>profit after tax, same bookings</span></div>
   <div><b>${pct(x.pbt_c,x.rev_c)}%</b><span>of what customers paid is profit before tax</span></div>
   <div><b>${pct(x.pat_c,x.rev_c)}%</b><span>of what customers paid is profit after tax</span></div>
-  ${q?`<div><b>${fmtI(qq)}</b><span>quotes sent in ${mn}</span></div><div><b>${fmtI(bb)}</b><span>bookings made in ${mn}${qq?`, about ${(100*bb/qq).toFixed(0)} for every 100 quotes`:''}</span></div>`:''}
+  ${q?`<div><b>${fmtI(qq)}</b><span>quotes sent in this period</span></div><div><b>${fmtI(bb)}</b><span>bookings made in this period${qq?`, about ${(100*bb/qq).toFixed(0)} for every 100 quotes`:''}</span></div>`:''}
   </div><p class="n">${note}</p></div>`;
- $('#two').innerHTML=mk('Leisure',F,'--leis',q&&q.FIT,q&&q.bFIT,`Each traveller brings us about ${money(F.rev/F.pax)}.${q?' The quote-to-booking figure is a rough guide: quotes and bookings are not always the same people, and many quotes are re-quotes of older enquiries. Travel companies commonly see 25 to 35 bookings per 100 Leisure quotes.':''}`)+mk('Group',G,'--grp',q&&q.GIT,q&&q.bGIT,`Each traveller brings us about ${money(G.rev/G.pax)}. Profit is measured on ${money(G.rev_c)} of ${money(G.rev)} revenue, because vendor cost is not recorded on the rest.`);
+ $('#two').innerHTML=mk('Leisure',F,'--leis',q&&q.FIT,q&&q.bFIT,`Each traveller brings us about ${money(F.rev/F.pax)}.${q?' Quotes and bookings here are counted by date, so they are not always the same people. The section below follows the same enquiries from quote to booking.':''}`)+mk('Group',G,'--grp',q&&q.GIT,q&&q.bGIT,`Each traveller brings us about ${money(G.rev/G.pax)}. Profit is measured on ${money(G.rev_c)} of ${money(G.rev)} revenue, because vendor cost is not recorded on the rest.`);
 }
 /* months */
 function months(){
  const ks=Object.keys(D.months),W=1260,H=330,L=54,B=34,T=18,iw=W-L-20,bw=iw/ks.length;
- const mx=Math.max(4e7,Math.ceil(Math.max(...monthsREV,D.target/12)/1e7)*1e7);
+ const mx=Math.max(4e7,Math.ceil(Math.max(...monthsREV,RAW.target/12)/1e7)*1e7);
  const y=v=>T+(H-T-B)*(1-v/mx);const nm=k=>['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+k.slice(5)-1];
  const cs=getComputedStyle(document.documentElement);const ink=cs.getPropertyValue('--ink2'),ln=cs.getPropertyValue('--line2'),leis=cs.getPropertyValue('--leis'),grp=cs.getPropertyValue('--grp'),bad=cs.getPropertyValue('--bad'),inkc=cs.getPropertyValue('--ink');
  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Revenue by month, Leisure and Group">`;
@@ -339,8 +369,8 @@ function months(){
   s+=`<g data-k="${k}" class="mb" style="cursor:default"><rect x="${x}" y="${yf}" width="${w}" height="${y(0)-yf}" fill="${leis}" rx="4" ry="4"/><rect x="${x}" y="${yg}" width="${w}" height="${yf-yg-2}" fill="${grp}" rx="4" ry="4"/>
   <text x="${x+w/2}" y="${yg-9}" text-anchor="middle" font-size="13" font-weight="700" fill="${inkc}" stroke="${getComputedStyle(document.documentElement).getPropertyValue('--panel')}" stroke-width="4" paint-order="stroke">${(( f+g)/1e7).toFixed(2)}</text>
   <text x="${x+w/2}" y="${H-12}" text-anchor="middle" font-size="12.5" fill="${ink}">${nm(k)}</text><rect x="${L+i*bw}" y="0" width="${bw}" height="${H}" fill="transparent"/></g>`});
- const yy=y(D.target/12);
- s+=`<line x1="${L}" x2="${W-20}" y1="${yy}" y2="${yy}" stroke="${bad}" stroke-width="2" stroke-dasharray="7 6"/><text x="${W-22}" y="${yy-8}" text-anchor="end" font-size="12.5" font-weight="700" fill="${inkc}">Pace needed: ₹${(D.target/12/1e7).toFixed(2)} Cr a month</text></svg>`;
+ const yy=y(RAW.target/12);
+ s+=`<line x1="${L}" x2="${W-20}" y1="${yy}" y2="${yy}" stroke="${bad}" stroke-width="2" stroke-dasharray="7 6"/><text x="${W-22}" y="${yy-8}" text-anchor="end" font-size="12.5" font-weight="700" fill="${inkc}">Pace needed: ₹${(RAW.target/12/1e7).toFixed(2)} Cr a month</text></svg>`;
  $('#mchart').innerHTML=s;
  document.querySelectorAll('.mb').forEach(g=>{const m=D.months[g.dataset.k];g.onmousemove=e=>showTip(e,`<b>${g.dataset.k}</b><br>Leisure ${money(m.FIT?.rev||0)}, ${m.FIT?.n||0} bookings, ${m.FIT?.pax||0} travellers<br>Group ${money(m.GIT?.rev||0)}, ${m.GIT?.n||0} bookings, ${m.GIT?.pax||0} travellers`);g.onmouseleave=hideTip})
 }
@@ -352,17 +382,41 @@ function earned(){
   <p class="cap" style="margin-top:4px">Marketing-led: ${fmtI(x.mkt.pax)} travellers, ${money(x.mkt.pat)} profit after tax. Earned: ${fmtI(x.earn.pax)} travellers, ${money(x.earn.pat)} profit after tax.</p></div>`};
  $('#earn').innerHTML=row('Leisure',F,'--leis')+row('Group',G,'--grp')+`<p class="cap">Across both: marketing-led ${money(MK.rev)} from ${fmtI(MK.pax)} travellers, earned ${money(EA.rev)} from ${fmtI(EA.pax)} travellers. Earned business is ${pct(EA.rev,REV,0)}% of all revenue, and most of it is Leisure customers who come back to us.</p>`;
 }
+/* funnel: enquiry -> quote -> booking, cohort of enquiries created in the period */
+const BENCH={FIT:{q:[75,85],b:[25,35],bt:'25 to 35 for package tours (TeleCRM); 20 to 40 for leisure travel (Rework)'},GIT:{q:[75,85],b:[15,25],bt:'15 to 25 for group travel (Rework)'}};
+function funnel(){
+ const f=D.funnel,el=$('#fun');
+ if(!f){el.innerHTML='<p class="cap">Enquiry numbers could not be read just now.</p>';$('#funcap').textContent='';return}
+ const rng=r=>r[0]+' to '+r[1];
+ const gap=(v,r)=>{if(v<r[0]){const d=r[0]-v;return {w:'Below',c:d>8?'--bad':'--warn',t:d.toFixed(0)+' points under the low end'}}if(v>r[1])return {w:'Above',c:'--good',t:(v-r[1]).toFixed(0)+' points over the high end'};return {w:'Within',c:'--good',t:'inside the usual range'}};
+ const seg=(n,c,x,B)=>{
+  const q=x.enq?100*x.quo/x.enq:0,b=x.quo?100*x.book/x.quo:0,o=x.enq?100*x.book/x.enq:0,mx=Math.max(x.enq,1);
+  const oR=[B.q[0]*B.b[0]/100,B.q[1]*B.b[1]/100];
+  const row=(l,v,sub)=>`<div class="fr"><b>${l}</b><div><div class="b" style="width:${Math.max(100*v/mx,v>0?1.5:0)}%"></div><small>${sub}</small></div></div>`;
+  const g1=gap(q,B.q),g2=gap(b,B.b),g3=gap(o,oR);
+  const tr=(step,mine,ind,g)=>`<tr><td>${step}</td><td><b>${mine.toFixed(0)}%</b></td><td>${ind}%</td><td class="st" style="--c:var(${g.c})"><i></i>${g.w}, ${g.t}</td></tr>`;
+  return `<div class="div" style="--c:var(${c})"><h3><span class="dot" style="background:var(${c})"></span>${n}</h3>
+  ${row('Enquiries',x.enq,`<b>${fmtI(x.enq)}</b> came in`)}
+  ${row('Quotes',x.quo,`<b>${fmtI(x.quo)}</b> got a quote, ${q.toFixed(0)}% of enquiries`)}
+  ${row('Booked',x.book,`<b>${fmtI(x.book)}</b> booked, ${b.toFixed(0)}% of quotes and ${o.toFixed(0)}% of enquiries`)}
+  <table class="ft"><tr><th>Step</th><th>Us</th><th>Industry</th><th>Gap</th></tr>
+  ${tr('Enquiry to quote',q,rng(B.q),g1)}${tr('Quote to booking',b,rng(B.b),g2)}${tr('Enquiry to booking',o,oR[0].toFixed(0)+' to '+oR[1].toFixed(0),g3)}</table></div>`;
+ };
+ el.innerHTML=seg('Leisure','--leis',f.FIT,BENCH.FIT)+seg('Group','--grp',f.GIT,BENCH.GIT);
+ const young=SEL==='cm'||SEL==='cq';
+ $('#funcap').innerHTML=`An enquiry is any lead created in the period, from any source. A quote is counted when the lead reached the quote stage (Qualified Time for Leisure, Quote Created Date for Group). Booked means the lead is now at Quote Accepted. ${young?'<b>Recent enquiries have not had time to turn into bookings yet, so this period will look lower than it finally ends up. Last month and the full financial year are the fairer reads.</b> ':''}Industry ranges are indicative only. They come from two vendor guides, not an audited study: <a href="https://telecrm.in/blog/travel-sales-metrics/" target="_blank" rel="noopener">TeleCRM</a> (quote to booking 25 to 35 for package tours) and <a href="https://resources.rework.com/libraries/travel-tour-growth/booking-conversion-metrics" target="_blank" rel="noopener">Rework</a> (enquiry to quote 75 to 85, group quote to booking 15 to 25). The enquiry-to-booking range is worked out by multiplying the two steps. Leisure quote-to-booking guides: ${BENCH.FIT.bt}. Group: ${BENCH.GIT.bt}.`;
+}
 /* countries */
 function countries(){
  const c=D.countries,mx=c.length?c[0].rev:1;
- $('#cp').textContent=`All ${c.length} ${c.length===1?'place':'places'} Leisure customers have booked this year, ranked by revenue. Bar length is revenue. India means domestic trips.`;
+ $('#cp').textContent=`All ${c.length} ${c.length===1?'place':'places'} Leisure customers booked in this period, ranked by revenue. Bar length is revenue. India means domestic trips.`;
  $('#countries').innerHTML=c.map(x=>`<div class="hb" data-c="${x.c}"><span>${x.c==='India'?'India (domestic)':x.c==='(none)'?'Country not entered':x.c}</span><div class="bar"><i style="width:${100*x.rev/mx}%"></i></div><div class="v">${money(x.rev)}<small>${fmtI(x.pax)} ${x.pax===1?'traveller':'travellers'}</small></div></div>`).join('');
  document.querySelectorAll('.hb').forEach(el=>{const x=c.find(z=>z.c===el.dataset.c);el.onmousemove=e=>showTip(e,`<b>${x.c}</b><br>Revenue ${money(x.rev)}<br>${fmtI(x.pax)} travellers<br>Profit before tax ${money(x.pbt)}`);el.onmouseleave=hideTip});
  $('#ccap').textContent=`Where a booking covers more than one country, its revenue and travellers are shared equally between them (${D.multi} bookings).${(()=>{const k=D.countries.filter(x=>x.n<=1&&x.pax>=40);return k.length?' '+k.map(x=>x.c+' is a single booking of '+x.pax+' travellers.').join(' '):''})()} Ad spend per country comes later, once campaign names are matched to countries.`;
 }
 /* radar */
 function radar(){
- const dep=D.dep,months=[],NFY=+D.fyStart.slice(0,4)+1;dep.forEach(d=>{const m=d.d.slice(0,7);if(!months.includes(m))months.push(m)});
+ const dep=D.dep,months=[],NFY=+RAW.fyStart.slice(0,4)+1;dep.forEach(d=>{const m=d.d.slice(0,7);if(!months.includes(m))months.push(m)});
  const nm=k=>['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+k.slice(5)-1]+' '+k.slice(2,4);
  const cs=getComputedStyle(document.documentElement);const col={good:cs.getPropertyValue('--good'),warn:cs.getPropertyValue('--warn'),bad:cs.getPropertyValue('--bad'),open:cs.getPropertyValue('--open')};
  const ink=cs.getPropertyValue('--ink2'),inkc=cs.getPropertyValue('--ink'),ln=cs.getPropertyValue('--line2'),panel2=cs.getPropertyValue('--panel2');
@@ -389,7 +443,7 @@ function risks(){
  const gc=D.cancel.val/(D.cancel.val+D.cancel.gitRev)*100,unc=G.rev-G.rev_c;
  const k=(c,h,b,p)=>`<div class="rk" style="--c:var(${c})"><h4>${h}</h4><b>${b}</b><p>${p}</p></div>`;
  $('#risk').innerHTML=k('--bad','Sold below cost',D.neg.n+' bookings',`These bookings made a loss of ${money(-D.neg.amt)} in total. Worth a look at how they were priced.`)+
-  k('--warn','Group cancellations',money(D.cancel.val),`${D.cancel.n===1?'One Group booking was':D.cancel.n+' Group bookings were'} cancelled this year. That is ${gc.toFixed(1)}% of Group revenue. Leisure cancellations are not recorded anywhere yet, so no figure can be shown for them.`)+
+  k('--warn','Group cancellations',money(D.cancel.val),`${D.cancel.n===1?'One Group booking was':D.cancel.n+' Group bookings were'} cancelled in this period. That is ${gc.toFixed(1)}% of Group revenue. Leisure cancellations are not recorded anywhere yet, so no figure can be shown for them.`)+
   k('--warn','Group profit not fully known',money(unc),`Group revenue sits on bookings with no vendor cost recorded (${G.n-G.n_c} of ${G.n} bookings). Until that is filled, Group profit is understated.`);
 }
 function notes(){
@@ -397,21 +451,21 @@ function notes(){
  <p><b>Leisure and Group.</b> Leisure is the individual booking form, Group is the group-departure booking form.</p>
  <p><b>Profit</b> is profit after tax, taken from the vendor cost recorded on each booking. Bookings with no vendor cost are left out of profit but kept in revenue.</p>
  <p><b>Marketing-led and earned.</b> Earned means the lead source is Existing Client, Client Reference, Employee Reference or the older Neha reference. Everything else is marketing-led.</p>
- <p><b>Pace</b> is straight-line: revenue so far divided by the share of the year gone. It does not allow for busy or slow seasons.</p>
- <p><b>Ad spend</b> ${LIVE?'is the Meta spend for the financial year, refreshed once a day. You can type a different number to see what the answer would be.':'could not be read just now, so the page starts from a number you can change. It is not real Meta data.'}</p>
+ <p><b>Pace</b> is straight-line: revenue so far divided by the share of the period gone. It does not allow for busy or slow seasons.</p>
+ <p><b>Ad spend</b> ${LIVE?'is the Meta spend for the selected period, refreshed once a day. You can type a different number to see what the answer would be.':'could not be read just now, so the page starts from a number you can change. It is not real Meta data.'}</p>
  <p><b>Quotes</b> are counted on the quote date: Quote Created Date for Group, Qualified Time for Leisure.</p>
  <p><b>Departures</b> are Self departures only. Seats sold are total seats minus seats available.</p>`;
 }
 function drawAll(){months();radar()}
 function render(){
- prep();
- $('#period').textContent=`Financial year ${D.fyLabel} · ${dateLabel(D.fyStart).replace(/ \d{4}$/,'')} to ${dateLabel(D.today)} · bookings made`;
+ view();prep();
+ $('#period').textContent=`${D.label} · ${dateLabel(D.from).replace(/ \d{4}$/,'')} to ${dateLabel(D.to)} · bookings made`;
  $('#chip').textContent=LIVE?'Live Meta spend, refreshed once a day':'Spend is assumed: live Meta data could not be read';
  $('#adsLeg').textContent=LIVE?'Ads':'Ads (assumed)';
- $('#splab').textContent=LIVE?'Ad spend this year (live, you can try another number)':'Ad spend this year (assumed)';
+ $('#splab').textContent=LIVE?'Ad spend in this period (live, you can try another number)':'Ad spend in this period (assumed)';
  $('#sp').value=LIVE?Math.max(1,Math.round(D.spend.ytd/1e5*10)/10):30;
- $('#mpace').textContent=` The dashed line is the monthly pace we need to reach ${TG} in the year.`;
- hero();decide();divs();earned();countries();risks();notes();drawAll();
+ $('#mpace').textContent=` The dashed line is the monthly pace we need to reach ${money(RAW.target)} in the year. This chart always shows the whole financial year so far.`;
+ hero();decide();divs();funnel();earned();countries();risks();notes();drawAll();
 }
 function gate(msg){const g=$('#gate');g.style.display='block';g.innerHTML='<p>'+msg+'</p>';document.querySelector('.wrap').style.display='none'}
 (function load(){
@@ -419,9 +473,11 @@ function gate(msg){const g=$('#gate');g.style.display='block';g.innerHTML='<p>'+
  if(!id){gate('This device does not have access to the CEO Dashboard. Open it from the Management tab on an approved laptop.');return}
  fetch('https://tripoly-proxy.onrender.com/api/ceo/story?deviceId='+encodeURIComponent(id))
   .then(r=>{if(r.status===403)throw new Error('403');if(!r.ok)throw new Error(r.status);return r.json()})
-  .then(d=>{D=d;render()})
+  .then(d=>{RAW=d;try{const sv=localStorage.getItem('tripoly-sm-period');if(sv&&d.periods[sv])SEL=sv}catch(e){}syncPer();render()})
   .catch(e=>gate(e.message==='403'?'This device is not approved for the CEO Dashboard.':'Live data could not be loaded just now. Please refresh in a minute; the server may be waking up.'));
 })();
+function syncPer(){document.querySelectorAll('#per button').forEach(b=>b.classList.toggle('on',b.dataset.p===SEL))}
+document.querySelectorAll('#per button').forEach(b=>b.onclick=()=>{if(!RAW)return;SEL=b.dataset.p;try{localStorage.setItem('tripoly-sm-period',SEL)}catch(e){}syncPer();render()});
 $('#sp').addEventListener('input',()=>{if(D)decide()});
 document.addEventListener('click',e=>{if(e.target.closest('button,.dp,.mb'))tick()});
 </script>
