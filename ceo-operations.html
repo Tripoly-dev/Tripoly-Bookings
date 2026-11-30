@@ -1,12 +1,12 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Operations — CEO Dashboard</title>
-<link rel="stylesheet" href="ceo-ink.css?v=20261130m">
+<link rel="stylesheet" href="ceo-ink.css?v=20261130n">
 </head>
 <body>
 <div class="wrap">
  <div class="top">
-  <a class="back" href="ceo-pulse.html?v=20261130m">← Company Pulse</a>
+  <a class="back" href="ceo-pulse.html?v=20261130n">← Company Pulse</a>
   <div class="tools">
    <span class="live" id="live"><i id="liveDot"></i><span id="liveTxt">Loading live data…</span></span>
    <div class="pill" id="theme"><button data-t="light" class="on">Light</button><button data-t="dark">Dark</button></div>
@@ -94,10 +94,11 @@ function render(O,S){
  const soon=S?S.dep.filter(d=>d.dd<=42&&d.t>0):[];
  $('#trips').innerHTML=!S?'<p class="empty">Departure data could not be read just now.</p>':soon.length?'<table class="tbl"><tr><th>Departure</th><th>Leaves</th><th>In</th><th>Seats sold</th><th style="width:34%"></th></tr>'+soon.map(d=>{const p=d.s/d.t,c=p<0.4?'--bad':p<0.6?'--warn':'--good';return `<tr><td><b>${esc(d.n)}</b></td><td>${dlab(d.d)}</td><td>${d.dd} days</td><td>${d.s} of ${d.t} (${Math.round(100*p)}%)</td><td><div style="height:12px;border-radius:7px;background:var(--panel2);border:1px solid var(--line)"><div style="height:100%;width:${Math.min(100,100*p)}%;border-radius:7px;background:var(${c})"></div></div></td></tr>`}).join('')+'</table>':'<p class="empty">No Group departure leaves in the next 6 weeks.</p>';
  // top vendors
- const mxv=Math.max(1,...O.topVendors.map(v=>v.amount));
- $('#topV').innerHTML=O.topVendors.length?O.topVendors.map(v=>`<div class="fr" style="grid-template-columns:150px 1fr 90px"><b>${esc(v.name)}</b><div class="b" style="height:18px;border-radius:6px;width:${100*v.amount/mxv}%;background:var(--ink)"></div><span style="text-align:right;font-weight:700">${money(v.amount)}</span></div>`).join(''):'<p class="empty">No open vendor balances.</p>';
+ const mxv=Math.max(1,...O.topVendors.map(v=>v.amount)),PAL=['#2F55B8','#A67C2E','#2A8C8C','#8A4F9E','#B5562F'],tot=O.net.payables||1;
+ $('#topV').innerHTML=O.topVendors.length?O.topVendors.map((v,i)=>`<div class="fr" style="grid-template-columns:170px 1fr 120px"><b>${esc(v.name)}</b><div class="b" style="height:20px;border-radius:6px;width:${100*v.amount/mxv}%;background:${v.name==='Vendor not set'?'var(--line2)':PAL[i%5]}"></div><span style="text-align:right;font-weight:700">${money(v.amount)} <small style="color:var(--mute);font-weight:500">${Math.round(100*v.amount/tot)}%</small></span></div>`).join(''):'<p class="empty">No open vendor balances.</p>';
  // chase
  const ch=[];
+ if(O.topVendors.some(v=>v.name==='Vendor not set'))ch.push(['Vendor reservations with no vendor selected',O.topVendors.filter(v=>v.name==='Vendor not set').length,'Operations team: pick the vendor on each reservation so payments can be traced.']);
  if(O.open.noDueDate)ch.push(['Vendor reservations with no expected payment date',O.open.noDueDate,'Operations team: fill the expected date so payments can be scheduled.']);
  if(R.noDueDate)ch.push(['Customer payments with no due date',R.noDueDate,'Sales team: fill the payment date.']);
  $('#chase').innerHTML=ch.length?ch.map(c=>`<div class="note"><b>${fmtI(c[1])}</b> ${c[0]}. ${c[2]}</div>`).join(''):'<p class="empty">Nothing to chase: every open item has a date.</p>';

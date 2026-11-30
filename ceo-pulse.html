@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Company Pulse — CEO Dashboard</title>
-<link rel="stylesheet" href="ceo-ink.css?v=20261130m">
+<link rel="stylesheet" href="ceo-ink.css?v=20261130n">
 </head>
 <body>
 <div class="wrap">
@@ -33,6 +33,12 @@
   <ul class="att" id="att"><li style="--c:var(--mute)"><span class="lv">…</span><span>Loading</span><span></span></li></ul>
  </section>
 
+
+ <section class="panel">
+  <div class="ph"><div><h2>Road to the year target</h2><p>The straight dashed line is the path from zero to the target. The blue line is what we have booked. The dotted line is where we end if we keep the same pace.</p></div></div>
+  <div id="road"></div>
+ </section>
+
  <section>
   <div class="ph" style="padding:0 6px"><div><h2>Company health in five numbers</h2></div></div>
   <div class="tiles" id="tiles"></div>
@@ -46,13 +52,14 @@
 
  <section>
   <div class="entries" id="entries">
-   <a class="entry" href="ceo-sales.html?v=20261130m"><h4>Sales and Marketing</h4><p id="eS">Revenue against target, should we spend more on ads, Leisure and Group, enquiry to booking, departures.</p><span class="go">Open</span></a>
-   <a class="entry" href="ceo-operations.html?v=20261130m"><h4>Operations</h4><p id="eO">What customers owe us, what we owe vendors, and which trips are about to leave.</p><span class="go">Open</span></a>
+   <a class="entry" href="ceo-sales.html?v=20261130n"><h4>Sales and Marketing</h4><p id="eS">Revenue against target, should we spend more on ads, Leisure and Group, enquiry to booking, departures.</p><span class="go">Open</span></a>
+   <a class="entry" href="ceo-operations.html?v=20261130n"><h4>Operations</h4><p id="eO">What customers owe us, what we owe vendors, and which trips are about to leave.</p><span class="go">Open</span></a>
    <div class="entry soon"><h4>Cash and Finance</h4><p>Cash, overdraft headroom, monthly overheads and dues. Waiting for the finance workbook to be filled in and connected.</p><span class="go">Pending</span></div>
   </div>
  </section>
 </div>
 <div id="gate" style="display:none"></div>
+<script src="ceo-road.js?v=20261130n"></script>
 <script>
 const $=s=>document.querySelector(s);
 const fmtI=n=>Math.round(n).toLocaleString('en-IN');
@@ -60,7 +67,7 @@ const money=n=>{n=Math.abs(n)<0.5?0:n;const a=Math.abs(n),s=n<0?'-':'';return s+
 const pct=(a,b,d=0)=>b?(100*a/b).toFixed(d):'0';
 const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function setTheme(t){document.documentElement.dataset.theme=t==='dark'?'dark':'';document.querySelectorAll('#theme button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));try{localStorage.setItem('tripoly-sm-v4-theme',t)}catch(e){}}
-document.querySelectorAll('#theme button').forEach(b=>b.onclick=()=>{setTheme(b.dataset.t);if(S)months()});
+document.querySelectorAll('#theme button').forEach(b=>b.onclick=()=>{setTheme(b.dataset.t);if(S){months();roadRender(S)}});
 try{const t=localStorage.getItem('tripoly-sm-v4-theme');if(t==='dark')setTheme('dark')}catch(e){}
 const now=new Date(),hr=now.getHours();
 $('#hi').textContent=(hr<12?'Good morning':hr<17?'Good afternoon':'Good evening')+', Anil';
@@ -95,26 +102,26 @@ function hero(B){
 function attention(B){
  const A=[];const add=(lv,html,role,link)=>A.push({lv,html,role,link});
  const ratio=B.rev/(B.T*B.frac);
- if(ratio<1)add(ratio<0.9?0:1,'<b>Revenue is '+pct(ratio*100,100)+'% of the pace needed.</b> That is about '+money(B.T*B.frac-B.rev)+' behind where we should be today.','Sales leadership','ceo-sales.html?v=20261130m');
+ if(ratio<1)add(ratio<0.9?0:1,'<b>Revenue is '+pct(ratio*100,100)+'% of the pace needed.</b> That is about '+money(B.T*B.frac-B.rev)+' behind where we should be today.','Sales leadership','ceo-sales.html?v=20261130n');
  const cmProj=B.cmRev/B.cmFrac;
- if(B.cmFrac<1&&cmProj<B.cm.target*0.9)add(1,'<b>'+MON[+B.cm.from.slice(5,7)-1]+' is heading for '+money(cmProj)+'</b> against a target of '+money(B.cm.target)+'.','Sales leadership','ceo-sales.html?v=20261130m');
+ if(B.cmFrac<1&&cmProj<B.cm.target*0.9)add(1,'<b>'+MON[+B.cm.from.slice(5,7)-1]+' is heading for '+money(cmProj)+'</b> against a target of '+money(B.cm.target)+'.','Sales leadership','ceo-sales.html?v=20261130n');
  const soon=S.dep.filter(d=>d.dd<=42&&d.t>0);
  const bad=soon.filter(d=>d.h==='bad'),warn=soon.filter(d=>d.h==='warn');
  const dn=d=>esc(d.n)+' ('+d.s+' of '+d.t+' sold, leaves '+d.d.slice(8)+' '+MON[+d.d.slice(5,7)-1].slice(0,3)+')';
- if(bad.length)add(0,'<b>'+bad.length+' Group departure'+(bad.length>1?'s':'')+' leaving within 6 weeks under 40% sold:</b> '+bad.map(dn).join('; ')+'.','Group sales head','ceo-sales.html?v=20261130m');
- if(warn.length)add(1,'<b>'+warn.length+' Group departure'+(warn.length>1?'s need':' needs')+' a push within 6 weeks:</b> '+warn.map(dn).join('; ')+'.','Group sales head','ceo-sales.html?v=20261130m');
- if(B.pp!==null&&B.pp<1)add(0,'<b>Ads earn ₹'+B.pp.toFixed(2)+' of profit for every ₹1 spent.</b> Below ₹1 means we lose money on ads.','Marketing','ceo-sales.html?v=20261130m');
+ if(bad.length)add(0,'<b>'+bad.length+' Group departure'+(bad.length>1?'s':'')+' leaving within 6 weeks under 40% sold:</b> '+bad.map(dn).join('; ')+'.','Group sales head','ceo-sales.html?v=20261130n');
+ if(warn.length)add(1,'<b>'+warn.length+' Group departure'+(warn.length>1?'s need':' needs')+' a push within 6 weeks:</b> '+warn.map(dn).join('; ')+'.','Group sales head','ceo-sales.html?v=20261130n');
+ if(B.pp!==null&&B.pp<1)add(0,'<b>Ads earn ₹'+B.pp.toFixed(2)+' of profit for every ₹1 spent.</b> Below ₹1 means we lose money on ads.','Marketing','ceo-sales.html?v=20261130n');
  if(O){
   const od=O.buckets.od;
-  if(od.count)add(0,'<b>'+money(od.amount)+' overdue to vendors</b> across '+fmtI(od.count)+' reservations'+(O.open.oldestOverdueDays?', the oldest by '+fmtI(O.open.oldestOverdueDays)+' days':'')+'.','Operations head, Accounts','ceo-operations.html?v=20261130m');
+  if(od.count)add(0,'<b>'+money(od.amount)+' overdue to vendors</b> across '+fmtI(od.count)+' reservations'+(O.open.oldestOverdueDays?', the oldest by '+fmtI(O.open.oldestOverdueDays)+' days':'')+'.','Operations head, Accounts','ceo-operations.html?v=20261130n');
   const co=O.receivables&&O.receivables.buckets.od;
-  if(co&&co.count)add(1,'<b>'+money(co.amount)+' of customer instalments are past due</b> across '+fmtI(co.count)+' payments.','Sales manager, Accounts','ceo-operations.html?v=20261130m');
+  if(co&&co.count)add(1,'<b>'+money(co.amount)+' of customer instalments are past due</b> across '+fmtI(co.count)+' payments.','Sales manager, Accounts','ceo-operations.html?v=20261130n');
  }
- if(B.P.neg.n>0)add(1,'<b>'+B.P.neg.n+' booking'+(B.P.neg.n>1?'s':'')+' sold below cost</b>, a combined loss of '+money(-B.P.neg.amt)+' this year.','Division head','ceo-sales.html?v=20261130m');
- if(B.G.n-B.G.n_c>0)add(1,'<b>Vendor cost is missing on '+(B.G.n-B.G.n_c)+' of '+B.G.n+' Group bookings</b> ('+money(B.G.rev-B.G.rev_c)+' of revenue), so Group profit is understated.','Sales team, Operations','ceo-sales.html?v=20261130m');
- if(B.P.cancel.n>0)add(1,'<b>'+B.P.cancel.n+' Group booking'+(B.P.cancel.n>1?'s':'')+' cancelled this year</b>, worth '+money(B.P.cancel.val)+'.','Group sales head','ceo-sales.html?v=20261130m');
+ if(B.P.neg.n>0)add(1,'<b>'+B.P.neg.n+' booking'+(B.P.neg.n>1?'s':'')+' sold below cost</b>, a combined loss of '+money(-B.P.neg.amt)+' this year.','Division head','ceo-sales.html?v=20261130n');
+ if(B.G.n-B.G.n_c>0)add(1,'<b>Vendor cost is missing on '+(B.G.n-B.G.n_c)+' of '+B.G.n+' Group bookings</b> ('+money(B.G.rev-B.G.rev_c)+' of revenue), so Group profit is understated.','Sales team, Operations','ceo-sales.html?v=20261130n');
+ if(B.P.cancel.n>0)add(1,'<b>'+B.P.cancel.n+' Group booking'+(B.P.cancel.n>1?'s':'')+' cancelled this year</b>, worth '+money(B.P.cancel.val)+'.','Group sales head','ceo-sales.html?v=20261130n');
  const f=B.P.funnel;
- if(f){const b=f.FIT.quo?100*f.FIT.book/f.FIT.quo:0;if(f.FIT.quo>=50&&b<BENCH.FIT.b[0])add(1,'<b>Leisure quote to booking is '+b.toFixed(0)+'%</b> against 25 to 35% typical for package tours.','Sales manager','ceo-sales.html?v=20261130m')}
+ if(f){const b=f.FIT.quo?100*f.FIT.book/f.FIT.quo:0;if(f.FIT.quo>=50&&b<BENCH.FIT.b[0])add(1,'<b>Leisure quote to booking is '+b.toFixed(0)+'%</b> against 25 to 35% typical for package tours.','Sales manager','ceo-sales.html?v=20261130n')}
  A.sort((a,b)=>a.lv-b.lv);
  const C=[['var(--bad)','ACT NOW'],['var(--warn)','WATCH']];
  $('#attp').textContent=A.length?A.filter(a=>a.lv===0).length+' need action now, '+A.filter(a=>a.lv===1).length+' to watch. Each line says who it goes to.':'';
@@ -177,7 +184,7 @@ function status(ok,t){$('#liveTxt').textContent=t;$('#liveDot').style.background
  Promise.allSettled([get('story'),get('ops')]).then(([a,b])=>{
   if(a.status!=='fulfilled'){gate(a.reason&&a.reason.message==='403'?'This device is not approved for the CEO Dashboard.':'Live data could not be loaded just now. Please refresh in a minute; the server may be waking up.');return}
   S=a.value;O=b.status==='fulfilled'?b.value:null;
-  const B=base();hero(B);attention(B);tiles(B);months();entries(B);
+  const B=base();hero(B);attention(B);tiles(B);months();roadRender(S);entries(B);
   const t=new Date(S.asOf).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
   status(!!O,(O?'Live, updated ':'Partly live, updated ')+t+' IST');
  });

@@ -171,6 +171,10 @@ text{font-family:var(--sans)}
   </div>
  </section>
 
+ <section class="panel">
+  <div class="ph"><div><h2>Road to the year target</h2><p>The straight dashed line is the path from zero to the target. The blue line is what we have booked. The dotted line is where we end if we keep the same pace.</p></div></div>
+  <div id="road"></div>
+ </section>
  <section>
   <div class="ph" style="padding:0 6px"><div><h2>Leisure and Group, side by side</h2><p>Leisure is families and friends booking their own trip. Group is a fixed departure where many travellers join one tour. Each card shows what we sold, what we earned on it, and quotes against bookings in the period.</p></div></div>
   <div class="two" id="two"></div>
@@ -254,6 +258,7 @@ text{font-family:var(--sans)}
  </section>
 </div>
 <div id="gate" style="display:none"></div><div id="tip"></div>
+<script src="ceo-road.js?v=20261130n"></script>
 <script>
 let RAW,SEL='fy',D,F,G,REV,PAX,REVc,PATc,COSTc,PBTc,frac,pace,need,monthsREV,cur,MK,EA,TG,LIVE=false;
 const $=s=>document.querySelector(s);
@@ -266,7 +271,7 @@ let sndOn=true;const AC=window.AudioContext||window.webkitAudioContext;let ac;
 function tick(f=620){if(!sndOn||!AC)return;try{ac=ac||new AC();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.type='sine';g.gain.setValueAtTime(.05,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+.09);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.1)}catch(e){}}
 $('#snd').onclick=()=>{sndOn=!sndOn;$('#snd').textContent=sndOn?'🔊':'🔇';tick(520)};
 function setTheme(t){document.documentElement.dataset.theme=t==='dark'?'dark':'';document.querySelectorAll('#theme button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));try{localStorage.setItem('tripoly-sm-v4-theme',t)}catch(e){}}
-document.querySelectorAll('#theme button').forEach(b=>b.onclick=()=>{setTheme(b.dataset.t);tick(480);if(D)drawAll()});
+document.querySelectorAll('#theme button').forEach(b=>b.onclick=()=>{setTheme(b.dataset.t);tick(480);if(D){drawAll();roadRender(RAW)}});
 try{const t=localStorage.getItem('tripoly-sm-v4-theme');if(t==='dark')setTheme('dark')}catch(e){}
 /* tooltip */
 const tip=$('#tip');
@@ -465,7 +470,7 @@ function render(){
  $('#splab').textContent=LIVE?'Ad spend in this period (live, you can try another number)':'Ad spend in this period (assumed)';
  $('#sp').value=LIVE?Math.max(1,Math.round(D.spend.ytd/1e5*10)/10):30;
  $('#mpace').textContent=` The dashed line is the monthly pace we need to reach ${money(RAW.target)} in the year. This chart always shows the whole financial year so far.`;
- hero();decide();divs();funnel();earned();countries();risks();notes();drawAll();
+ hero();roadRender(RAW);decide();divs();funnel();earned();countries();risks();notes();drawAll();
 }
 function gate(msg){const g=$('#gate');g.style.display='block';g.innerHTML='<p>'+msg+'</p>';document.querySelector('.wrap').style.display='none'}
 (function load(){

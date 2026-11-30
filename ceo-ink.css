@@ -177,3 +177,12 @@ text{font-family:var(--sans)}
 .tbl .od{color:var(--bad);font-weight:700}
 .note{font-size:13px;color:var(--ink2);line-height:1.5;margin-top:10px;padding:10px 14px;border-radius:10px;border:1px dashed var(--line2)}
 .empty{font-size:13.5px;color:var(--mute);padding:10px 0}
+
+/* road to target */
+.roadg{display:grid;grid-template-columns:1.6fr 1fr;gap:34px;align-items:start}
+.roadr .rr{margin-bottom:20px}.roadr .rr>b{display:block;font-size:15px;margin-bottom:8px}
+.roadr .rl{font-size:13.5px;color:var(--ink2);margin-bottom:3px}.roadr .rl b{color:var(--ink)}
+.roadr .rb{position:relative;height:16px;margin-bottom:8px;background:var(--panel2);border-radius:8px;overflow:hidden}
+.roadr .n{position:absolute;left:0;top:0;bottom:0;border-radius:8px;opacity:.9}
+.roadr em{position:absolute;left:12px;top:0;line-height:30px;font-style:normal;font-weight:700;font-size:13.5px;color:var(--ink);text-shadow:0 0 4px var(--panel),0 0 4px var(--panel)}
+@media(max-width:1000px){.roadg{grid-template-columns:1fr}}
