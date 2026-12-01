@@ -58,6 +58,7 @@ body{min-width:0}
 .tb i{display:block;border-radius:2px}
 .tn{font-weight:700;font-size:14px;margin-right:8px}
 .ts{display:inline;font-size:12px;font-weight:600}
+.nt{font-size:12.5px;color:var(--ink2);background:var(--panel2);border:1px solid var(--line2);border-radius:8px;padding:7px 12px;margin:2px 0 8px}
 .lg{display:flex;gap:18px;font-size:12px;color:var(--mute);margin-top:8px;flex-wrap:wrap}
 </style>
 </head>
@@ -86,7 +87,7 @@ body{min-width:0}
  </section>
 
  <section class="panel">
-  <div class="ph"><div><h2>Team, <span id="tm"></span></h2><p>PAX booked against target. Press a booking count to see each confirmation with its Lead Ref No.</p></div></div>
+  <div class="ph"><div><h2>Team and incentives, <span id="tm"></span></h2><p id="tp">PAX booked against target, with each person's incentive as calculated in CRM. Press a booking count to see each confirmation with its Lead Ref No.</p></div></div>
   <div id="team"></div>
  </section>
 
@@ -95,11 +96,6 @@ body{min-width:0}
   <div class="mp" id="ampills" style="margin-bottom:8px"></div>
   <div id="act"><p class="empty">Loading…</p></div>
   <div id="actd"></div>
- </section>
-
- <section class="panel">
-  <div class="ph"><div><h2>Incentives, <span id="im"></span></h2><p>As calculated in CRM, one record per person per month. Follows the month selected at the top.</p></div></div>
-  <div id="inc"></div>
  </section>
 
  <section class="panel">
@@ -130,15 +126,15 @@ function render(){
  $('#kick').textContent=ML(D.month)+', '+DIV[tl.division];
  const el=$('#pax'),end=T.pax,t0=performance.now();
  (function f(t){const p=Math.min(1,(t-t0)/900),e=1-Math.pow(1-p,3);el.textContent=Math.round(end*e);if(p<1)requestAnimationFrame(f);else el.textContent=end})(t0);
- $('#paxOf').textContent=' of '+fmtI(T.target)+' PAX';
- $('#heroSub').innerHTML=T.pct==null?'No target set for this month.':'<b>'+T.pct+'%</b> of the team target'+(cur?', with <b>'+Math.round(frac*100)+'%</b> of the month gone.':'.');
+ $('#paxOf').textContent=T.target?' of '+fmtI(T.target)+' PAX':' PAX so far';
+ $('#heroSub').innerHTML=T.pct==null?'Targets for this month are not set in CRM yet.':'<b>'+T.pct+'%</b> of the team target'+(cur?', with <b>'+Math.round(frac*100)+'%</b> of the month gone.':'.');
  $('#fill').style.width=Math.min(100,T.pct||0)+'%';$('#fill').style.background='var('+col(T.pct||0)+')';
- $('#pace').style.left=(100*frac)+'%';$('#pace').style.display=cur?'':'none';
+ $('#pace').style.left=(100*frac)+'%';$('#pace').style.display=(cur&&T.target)?'':'none';
  const need=Math.max(0,T.target-T.pax),ratio=T.target?T.pax/(T.target*frac):1;
  const lag=cur&&ratio<1;
- $('#vh').textContent=!T.target?'No target for this month.':need===0?'Team target reached.':lag?(ratio<0.8?'The team is behind pace.':'Slightly behind pace.'):cur?'The team is on pace.':'Month closed '+fmtI(need)+' PAX short.';
+ $('#vh').textContent=!T.target?'Targets not set yet.':need===0?'Team target reached.':lag?(ratio<0.8?'The team is behind pace.':'Slightly behind pace.'):cur?'The team is on pace.':'Month closed '+fmtI(need)+' PAX short.';
  document.querySelector('.verdict').style.setProperty('--vc',!T.target||need===0?'var(--good)':lag?(ratio<0.8?'var(--bad)':'var(--warn)'):(cur?'var(--good)':'var(--bad)'));
- $('#vp').innerHTML=need?'<b>'+fmtI(need)+' PAX</b> '+(cur?'still to book to reach ':'short of the target of ')+fmtI(T.target)+'.':'Every PAX beyond the target counts toward the next slab.';
+ $('#vp').innerHTML=!T.target?'Bookings are counted as they come in. Progress and pace show once the month’s targets are filed.':need?'<b>'+fmtI(need)+' PAX</b> '+(cur?'still to book to reach ':'short of the target of ')+fmtI(T.target)+'.':'Every PAX beyond the target counts toward the next slab.';
  let vk='';
  if(D.zohoTl&&D.zohoTl.achieved!=null&&D.zohoTl.achieved!==T.pax)vk+='<div><b>'+fmtI(D.zohoTl.achieved)+'</b><span>PAX shown for the team lead in CRM. Here the count is by booking type, so it differs.</span></div>';
  const top=D.members.filter(m=>m.pax>0)[0];
@@ -148,28 +144,25 @@ function render(){
  $('#vk').innerHTML=vk;
  $('#mp').innerHTML=D.months.slice().reverse().map(k=>'<button data-m="'+k+'" class="'+(k===D.month?'on':'')+'">'+MS(k)+'</button>').join('');
  document.querySelectorAll('#mp button').forEach(b=>b.onclick=()=>load(b.dataset.m));
- // team table
- $('#tm').textContent=ML(D.month);$('#im').textContent=ML(D.month);
- const W='<colgroup><col style="width:24%"><col style="width:15%"><col style="width:8%"><col style="width:8%"><col style="width:33%"><col style="width:12%"></colgroup>';
- let h='<table class="tbl">'+W+'<tr><th>Team member</th><th>Team</th><th class="r">Target</th><th class="r">Booked</th><th>Progress</th><th class="r">Bookings</th></tr>';
- D.members.forEach(m=>{
-  const p=m.pct==null?0:m.pct;
-  h+='<tr><td class="nm">'+esc(m.name)+(m.shared?'<span class="tag">also on another team</span>':'')+'</td><td>'+esc(m.team)+'</td><td class="r">'+fmtI(m.target)+'</td><td class="r"><b>'+fmtI(m.pax)+'</b></td><td><span class="pb"><i style="width:'+Math.min(100,p)+'%;background:var('+col(p)+')"></i></span>'+(m.pct==null?'':m.pct+'%')+'</td><td class="r">'+(m.bookings.length?'<button class="ex" data-id="'+m.id+'">'+m.bookings.length+(open[m.id]?' ▴':' ▾')+'</button>':'<span style="color:var(--mute)">0</span>')+'</td></tr>';
-  if(open[m.id])h+='<tr><td colspan="6" style="padding:0"><div class="det"><table class="tbl"><colgroup><col style="width:17%"><col style="width:33%"><col style="width:12%"><col style="width:9%"><col style="width:9%"><col style="width:20%"></colgroup><tr><th>Lead Ref No</th><th>Customer</th><th>Date</th><th>Type</th><th class="r">PAX</th><th class="r">Revenue</th></tr>'+m.bookings.map(b=>'<tr><td><a href="'+esc(b.link)+'" target="_blank" rel="noopener">'+esc(b.ref||'—')+'</a></td><td>'+esc(b.label)+'</td><td>'+dl(b.date)+'</td><td>'+b.type+'</td><td class="r">'+fmtI(b.pax)+'</td><td class="r">'+rs(b.rev)+'</td></tr>').join('')+'</table>'+((m.shared&&m.otherPax)?'<div style="font-size:12px;color:var(--mute);padding:4px 8px">'+fmtI(m.otherPax)+' PAX of the other booking type are credited to the other team lead.</div>':'')+'</div></td></tr>';
- });
- h+='<tr class="tot"><td>Team</td><td></td><td class="r">'+fmtI(T.target)+'</td><td class="r">'+fmtI(T.pax)+'</td><td>'+(T.pct==null?'':T.pct+'%')+'</td><td></td></tr></table>';
- $('#team').innerHTML=D.members.length?h:'<p class="empty">No team targets are set for this month.</p>';
- document.querySelectorAll('#team .ex').forEach(b=>b.onclick=()=>{open[b.dataset.id]=!open[b.dataset.id];render()});
- // incentives for the selected month
- const rows=D.incentives.filter(r=>r.month===D.month);
- let g='<table class="tbl"><colgroup><col style="width:26%"><col style="width:30%"><col style="width:11%"><col style="width:11%"><col style="width:10%"><col style="width:12%"></colgroup><tr><th>Team member</th><th>Designation</th><th class="r">Target</th><th class="r">Achieved</th><th class="r">%</th><th class="r">Incentive</th></tr>';
+ // team and incentives, one table
+ $('#tm').textContent=ML(D.month);
+ const inc={};D.incentives.filter(r=>r.month===D.month).forEach(r=>{if(r.isTL)inc.__tl=r;else inc[r.mid]=r});
+ const W='<colgroup><col style="width:21%"><col style="width:12%"><col style="width:7%"><col style="width:7%"><col style="width:19%"><col style="width:14%"><col style="width:10%"><col style="width:10%"></colgroup>';
+ const dash='<span style="color:var(--mute)">–</span>';
+ const incCell=r=>!r?'<td class="r" colspan="2">'+dash+'</td>':r.hidden?'<td class="r" colspan="2" style="color:var(--mute);font-size:12px">On the Group team lead</td>':'<td class="r"><b>'+rs(r.amount)+'</b>'+(r.combined?'<span class="tag">FIT + GIT</span>':'')+'</td><td>'+(r.status?esc(r.status):dash)+'</td>';
+ let h='<table class="tbl">'+W+'<tr><th>Team member</th><th>Team</th><th class="r">Target</th><th class="r">Booked</th><th>Progress</th><th class="r">Incentive</th><th>Status</th><th class="r">Bookings</th></tr>';
+ const prog=p=>p==null?dash:'<span class="pb"><i style="width:'+Math.min(100,p)+'%;background:var('+col(p)+')"></i></span>'+p+'%';
+ h+='<tr class="tlr"><td class="nm">'+esc(tl.name)+'<span class="tag">team lead</span></td><td>All team</td><td class="r"><b>'+(T.target?fmtI(T.target):'–')+'</b></td><td class="r"><b>'+fmtI(T.pax)+'</b></td><td>'+prog(T.pct)+'</td>'+incCell(inc.__tl)+'<td></td></tr>';
  let tot=0;
- rows.forEach(r=>{
-  if(!r.isTL&&!r.hidden)tot+=r.amount||0;
-  g+='<tr class="'+(r.isTL?'tlr':'')+'"><td class="nm">'+esc(r.member)+(r.isTL?'<span class="tag">team lead</span>':'')+(r.combined&&!r.hidden?'<span class="tag">FIT + GIT</span>':'')+'</td><td>'+esc(r.designation)+'</td>'+(r.hidden?'<td class="r" colspan="4" style="color:var(--mute)">Combined record is shown on the Group team lead</td>':'<td class="r">'+fmtI(r.target||0)+'</td><td class="r">'+fmtI(r.achieved||0)+'</td><td class="r">'+(r.pct==null?'':r.pct+'%')+'</td><td class="r"><b>'+rs(r.amount)+'</b></td>')+'</tr>';
+ D.members.forEach(m=>{
+  const r=inc[m.id];if(r&&!r.hidden)tot+=r.amount||0;
+  h+='<tr><td class="nm">'+esc(m.name)+(m.shared?'<span class="tag">also on another team</span>':'')+'</td><td>'+esc(m.team)+'</td><td class="r">'+(m.target?fmtI(m.target):dash)+'</td><td class="r"><b>'+fmtI(m.pax)+'</b></td><td>'+prog(m.pct)+'</td>'+incCell(r)+'<td class="r">'+(m.bookings.length?'<button class="ex" data-id="'+m.id+'">'+m.bookings.length+(open[m.id]?' ▴':' ▾')+'</button>':'<span style="color:var(--mute)">0</span>')+'</td></tr>';
+  if(open[m.id])h+='<tr><td colspan="8" style="padding:0"><div class="det"><table class="tbl"><colgroup><col style="width:16%"><col style="width:34%"><col style="width:14%"><col style="width:10%"><col style="width:10%"><col style="width:16%"></colgroup><tr><th>Lead Ref No</th><th>Customer</th><th>Date</th><th>Type</th><th class="r">PAX</th><th class="r">Revenue</th></tr>'+m.bookings.map(b=>'<tr><td><a href="'+esc(b.link)+'" target="_blank" rel="noopener">'+esc(b.ref||'—')+'</a></td><td>'+esc(b.label)+'</td><td>'+dl(b.date)+'</td><td>'+b.type+'</td><td class="r">'+fmtI(b.pax)+'</td><td class="r">'+rs(b.rev)+'</td></tr>').join('')+'</table>'+((m.shared&&m.otherPax)?'<div style="font-size:12px;color:var(--mute);padding:4px 8px">'+fmtI(m.otherPax)+' PAX of the other booking type are credited to the other team lead.</div>':'')+'</div></td></tr>';
  });
- g+='<tr class="tot"><td colspan="5">Team members, total</td><td class="r">'+rs(tot)+'</td></tr></table>';
- $('#inc').innerHTML=rows.length?g:'<p class="empty">No incentive records for this month.</p>';
+ h+='<tr class="tot"><td colspan="5">Team members, incentive total</td><td class="r">'+(Object.keys(inc).length?rs(tot):dash)+'</td><td colspan="2"></td></tr></table>';
+ if(D.noTargets)h='<div class="nt">Targets for '+ML(D.month)+' are not set in CRM yet. The team is carried over from '+ML(D.targetsFrom)+'. Bookings are counted, and progress will show once targets are filed.</div>'+h;
+ $('#team').innerHTML=D.members.length?h:'<p class="empty">No team members found for this month.</p>';
+ document.querySelectorAll('#team .ex').forEach(b=>b.onclick=()=>{open[b.dataset.id]=!open[b.dataset.id];render()});
  const shared=D.members.filter(m=>m.shared).map(m=>m.name);
  $('#notes').innerHTML='<p>PAX booked counts each confirmation by its booking type: '+DIV[tl.division]+' only, whichever team lead is written on the CRM achievement row. Cancelled Group bookings are left out.</p>'+
   (shared.length?'<p>'+esc(shared.join(', '))+' sell both Group and Leisure. Their target here is this team lead’s share. Their incentive in CRM is one combined record, shown on the Group team lead only.</p>':'')+
@@ -205,12 +198,21 @@ function renderAct(){
  document.querySelectorAll('#act [data-c]').forEach(b=>b.onclick=()=>{aSel=(aSel&&aSel.m===b.dataset.m&&aSel.c===b.dataset.c)?null:{m:b.dataset.m,c:b.dataset.c};renderDetail()});
  renderDetail();
 }
+const REF={};
+function needRefs(items){
+ const miss=[...new Set(items.map(i=>i.lid).filter(x=>x&&!(x in REF)))];
+ if(!miss.length)return Promise.resolve(false);
+ return fetch('https://tripoly-proxy.onrender.com/api/team-lead/lead-refs?deviceId='+encodeURIComponent(id)+'&ids='+miss.slice(0,100).join(',')).then(r=>r.json()).then(d=>{miss.forEach(x=>{REF[x]=(d.refs&&d.refs[x])||''});return true}).catch(()=>false);
+}
 function renderDetail(){
  if(!aSel||!A){$('#actd').innerHTML='';return}
  const m=A.rows.find(r=>r.id===aSel.m);if(!m){$('#actd').innerHTML='';return}
  const q=aSel.c==='q',items=q?m.quotes.items:m.calls[aSel.c].items,total=q?m.quotes.count:m.calls[aSel.c].count;
  const ttl=esc(m.name)+', '+(q?'quotes created':CATS.find(c=>c[0]===aSel.c)[1].toLowerCase());
- $('#actd').innerHTML='<div class="det"><h4>'+ttl+(total>items.length?' <span style="color:var(--mute);font-weight:500">(latest '+items.length+' of '+total+')</span>':'')+'</h4><table class="tbl"><colgroup><col style="width:70%"><col style="width:30%"></colgroup><tr><th>Lead</th><th class="r">'+(q?'Quote date':'Time and talk time')+'</th></tr>'+items.map(it=>'<tr><td><a href="'+esc(it.link)+'" target="_blank" rel="noopener">'+esc(it.label)+'</a></td><td class="r">'+esc(it.sub)+'</td></tr>').join('')+'</table></div>';
+ const ref=it=>it.lid&&REF[it.lid]?esc(REF[it.lid]):(it.lid&&!(it.lid in REF)?'<span class="z">…</span>':'<span class="z">–</span>');
+ $('#actd').innerHTML='<div class="det"><h4>'+ttl+(total>items.length?' <span style="color:var(--mute);font-weight:500">(latest '+items.length+' of '+total+')</span>':'')+'</h4><table class="tbl"><colgroup><col style="width:16%"><col style="width:52%"><col style="width:32%"></colgroup><tr><th>Lead Ref No</th><th>Lead</th><th class="r">'+(q?'Quote date':'Time and talk time')+'</th></tr>'+items.map(it=>'<tr><td>'+ref(it)+'</td><td><a href="'+esc(it.link)+'" target="_blank" rel="noopener">'+esc(it.label)+'</a></td><td class="r">'+esc(it.sub)+'</td></tr>').join('')+'</table></div>';
+ const key=aSel.m+'|'+aSel.c;
+ needRefs(items).then(ch=>{if(ch&&aSel&&aSel.m+'|'+aSel.c===key)renderDetail()});
 }
 function loadAct(){
  const want=asub;
