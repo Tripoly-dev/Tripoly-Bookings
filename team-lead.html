@@ -49,6 +49,13 @@
  </section>
 
  <section class="panel">
+  <div class="ph"><div><h2>Calls and quotes</h2><p id="ap">Calls per person by type, with total talk time. Press a number to see the calls or quotes behind it.</p></div></div>
+  <div class="mp" id="ampills" style="margin-bottom:14px"></div>
+  <div id="act"><p class="empty">Loading…</p></div>
+  <div id="actd"></div>
+ </section>
+
+ <section class="panel">
   <div class="ph"><div><h2>Incentives, month by month</h2><p>As calculated in CRM, one record per person per month.</p></div></div>
   <div id="inc"></div>
  </section>
@@ -68,7 +75,7 @@ const MON=['January','February','March','April','May','June','July','August','Se
 const ML=k=>MON[+k.slice(5)-1]+' '+k.slice(0,4);
 const MS=k=>MON[+k.slice(5)-1].slice(0,3)+' '+k.slice(2,4);
 const dl=d=>d?(+d.slice(8))+' '+MON[+d.slice(5,7)-1].slice(0,3):'';
-let D=null,id=null,open={};
+let D=null,id=null,open={},A=null,asub='today',aSel=null;
 function setTheme(t){document.documentElement.dataset.theme=t==='dark'?'dark':'';document.querySelectorAll('#theme button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));try{localStorage.setItem('tripoly-sm-v4-theme',t)}catch(e){}}
 document.querySelectorAll('#theme button').forEach(b=>b.onclick=()=>setTheme(b.dataset.t));
 try{if(localStorage.getItem('tripoly-sm-v4-theme')==='dark')setTheme('dark')}catch(e){}
@@ -128,6 +135,37 @@ function render(){
   (shared.length?'<div class="note">'+esc(shared.join(' and '))+' sell both Group and Leisure. Their target here is the '+(tl.division==='GIT'?'Group':tl.division==='FIT'?'Leisure':'')+' share. Their incentive in CRM is one combined record for both, so it is shown on the Group team lead only and counted there in full.</div>':'')+
   '<div class="note">Targets, achievements and incentives come from CRM as they stand now. Incentive amounts are not recalculated here.</div>';
 }
+const SUBS=[['today','Today'],['yesterday','Yesterday'],['month','This month'],['lastmonth','Last month']];
+const CATS=[['outAns','Outgoing answered'],['outMiss','Outgoing missed'],['inAns','Incoming answered'],['inMiss','Incoming missed']];
+function renderAct(){
+ $('#ampills').innerHTML=SUBS.map(x=>'<button data-s="'+x[0]+'" class="'+(x[0]===asub?'on':'')+'">'+x[1]+'</button>').join('');
+ document.querySelectorAll('#ampills button').forEach(b=>b.onclick=()=>{asub=b.dataset.s;aSel=null;A=null;renderAct();loadAct()});
+ if(!A){$('#act').innerHTML='<p class="empty">Loading…</p>';$('#actd').innerHTML='';return}
+ const cell=(m,c)=>{const v=m.calls[c];return v.count?'<button class="ex" data-m="'+m.id+'" data-c="'+c+'">'+v.count+'</button><div style="font-size:12px;color:var(--mute);margin-top:2px">'+v.dur+'</div>':'<span style="color:var(--mute)">0</span>'};
+ let h='<table class="tbl"><tr><th>Team member</th>'+CATS.map(c=>'<th class="r">'+c[1]+'</th>').join('')+'<th class="r">Quotes created</th></tr>';
+ const tot={};CATS.forEach(c=>tot[c[0]]={n:0,s:0});let tq=0;
+ A.rows.forEach(m=>{
+  CATS.forEach(c=>{tot[c[0]].n+=m.calls[c[0]].count;tot[c[0]].s+=m.calls[c[0]].sec});tq+=m.quotes.count;
+  h+='<tr><td class="nm">'+esc(m.name)+(m.shared?'<span class="tag">'+(A.division==='ALL'?'both types':A.division+' only')+'</span>':'')+'</td>'+CATS.map(c=>'<td class="r">'+cell(m,c[0])+'</td>').join('')+'<td class="r">'+(m.quotes.count?'<button class="ex" data-m="'+m.id+'" data-c="q">'+m.quotes.count+'</button>':'<span style="color:var(--mute)">0</span>')+'</td></tr>';
+ });
+ const dur=sec=>{sec=Math.round(sec);const hh=Math.floor(sec/3600),mm=Math.floor(sec%3600/60);return hh?hh+'h '+mm+'m':mm+'m'};
+ h+='<tr class="tot"><td>Team</td>'+CATS.map(c=>'<td class="r">'+fmtI(tot[c[0]].n)+'<div style="font-size:12px;font-weight:500;color:var(--mute)">'+dur(tot[c[0]].s)+'</div></td>').join('')+'<td class="r">'+fmtI(tq)+'</td></tr></table>';
+ $('#act').innerHTML=A.rows.length?h:'<p class="empty">No team members found for this month.</p>';
+ $('#ap').textContent=A.label+' ('+A.startDate+(A.endDate!==A.startDate?' to '+A.endDate:'')+'). Updated '+A.computedAt+' IST, refreshed every 30 minutes from 9:50 am to 9:50 pm. Press a number to see the calls or quotes behind it.';
+ document.querySelectorAll('#act .ex').forEach(b=>b.onclick=()=>{aSel=(aSel&&aSel.m===b.dataset.m&&aSel.c===b.dataset.c)?null:{m:b.dataset.m,c:b.dataset.c};renderDetail()});
+ renderDetail();
+}
+function renderDetail(){
+ if(!aSel||!A){$('#actd').innerHTML='';return}
+ const m=A.rows.find(r=>r.id===aSel.m);if(!m){$('#actd').innerHTML='';return}
+ const q=aSel.c==='q',items=q?m.quotes.items:m.calls[aSel.c].items,total=q?m.quotes.count:m.calls[aSel.c].count;
+ const ttl=esc(m.name)+', '+(q?'quotes created':CATS.find(c=>c[0]===aSel.c)[1].toLowerCase());
+ $('#actd').innerHTML='<div class="note" style="margin-top:16px"><b>'+ttl+'</b>'+(total>items.length?' <span style="color:var(--mute)">(latest '+items.length+' of '+total+')</span>':'')+items.map(it=>'<div style="display:flex;justify-content:space-between;gap:16px;padding:5px 0;border-top:1px solid var(--line)"><a href="'+esc(it.link)+'" target="_blank" rel="noopener" style="color:var(--ink);font-weight:600">'+esc(it.label)+'</a><span style="color:var(--mute)">'+esc(it.sub)+'</span></div>').join('')+'</div>';
+}
+function loadAct(){
+ const want=asub;
+ fetch('https://tripoly-proxy.onrender.com/api/team-lead/activity?deviceId='+encodeURIComponent(id)+'&sub='+want).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{if(want!==asub)return;A=d;renderAct()}).catch(()=>{if(want===asub)$('#act').innerHTML='<p class="empty">Call and quote data could not be loaded just now. It may still be warming up, so try again in a minute.</p>'});
+}
 function gate(msg){const g=$('#gate');g.style.display='block';g.style.cssText+=';max-width:560px;margin:18vh auto;padding:0 24px;font-size:17px;line-height:1.6;text-align:center;color:var(--ink2)';g.innerHTML='<p>'+msg+'</p>';document.querySelector('.wrap').style.display='none'}
 function load(m){
  $('#liveTxt').textContent='Loading…';
@@ -138,7 +176,7 @@ function load(m){
 (function(){
  try{id=localStorage.getItem('tripoly_device_id')}catch(e){}
  if(!id){gate('This device does not have access. Open this from the Team tab on an approved device.');return}
- load();
+ renderAct();load();loadAct();
 })();
 </script>
 </body></html>
