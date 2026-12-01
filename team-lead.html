@@ -254,7 +254,7 @@ function renderUnt(){
  let g='<h3>By lead stage</h3>'+bs.map(x=>'<div class="sg"><span class="sn">'+esc(x.stage)+'</span><div class="ubt" style="width:'+(100*(x.never+x.earlier)/mxs)+'%"><i style="flex:'+x.never+';background:var('+NEV+')"></i><i style="flex:'+x.earlier+';background:var('+EAR+')"></i></div><span class="chips">'+chip('*','never',x.never,NEV,x.stage)+chip('*','earlier',x.earlier,EAR,x.stage)+'</span></div>').join('');
  g+='<div class="lg"><span><i class="dt" style="background:var('+NEV+')"></i>Never called</span><span><i class="dt" style="background:var('+EAR+')"></i>Called before, not today</span></div>';
  $('#unt').innerHTML=h+'<div class="un"><div>'+t+'</div><div>'+g+'</div></div>';
- $('#upp').textContent='Open '+({GIT:'GIT ',FIT:'FIT ',ALL:''}[U.division]||'')+'leads in the stages New to Finalizing Availability, as of '+U.asOf.slice(0,10)+'. Leads created today are left out. Press a number to see the leads, oldest first.';
+ $('#upp').textContent='Open '+({GIT:'GIT ',FIT:'FIT ',ALL:''}[U.division]||'')+'leads in the stages New to Finalizing Availability, as of '+U.asOf.slice(0,10)+'. Only leads created from 1 Sep 2026; leads created today are left out. Press a number to see the leads, oldest first.';
  document.querySelectorAll('#unt [data-c]').forEach(b=>b.onclick=()=>{const k=b.dataset.m+'|'+b.dataset.c+'|'+(b.dataset.s||'');uSel=(uSel&&uSel.k===k)?null:{k,m:b.dataset.m,c:b.dataset.c,s:b.dataset.s||''};renderUntD()});
  renderUntD();
 }
