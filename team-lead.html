@@ -35,6 +35,30 @@ body{min-width:0}
 .det h4{font-size:13px;margin:2px 0 4px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .notes2{font-size:12.5px;color:var(--ink2);line-height:1.5}.notes2 p{margin-bottom:6px}
+.kps{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:2px 0 12px}
+.kp{border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--panel2)}
+.kp b{display:block;font-family:var(--serif);font-weight:400;font-size:30px;line-height:1}
+.kp span{display:block;font-size:12.5px;font-weight:700;color:var(--ink2);margin-top:5px}
+.kp em{display:block;font-style:normal;font-size:11.5px;color:var(--mute);margin-top:1px}
+.dt{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:0}
+.kp em .dt+*{}
+.act td{padding:7px 8px}.act .c,.act th.c{text-align:center}
+.ob{display:flex;align-items:center;gap:10px}
+.obt{display:flex;height:10px;border-radius:6px;overflow:hidden;min-width:6px;gap:2px;flex:none;max-width:48%}
+.obt i{display:block;min-width:0;border-radius:2px}.obt i.m{background:var(--line2)}
+.chips{display:flex;gap:5px;margin-left:auto}
+.chip{font:inherit;font-size:12.5px;font-weight:700;display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:2px 10px 2px 8px;border:1px solid var(--line2);background:var(--panel);color:var(--ink);cursor:pointer;min-width:46px;justify-content:center}
+.chip i{width:7px;height:7px;border-radius:50%;background:var(--cc)}
+.chip.ans{background:color-mix(in srgb,var(--cc) 13%,var(--panel));border-color:color-mix(in srgb,var(--cc) 45%,var(--line2))}
+.chip.miss i{background:transparent;border:1.5px solid var(--mute)}
+.chip.miss{color:var(--ink2)}
+.chip.zero{opacity:.45;cursor:default}
+.z{color:var(--mute)}
+.tb{display:flex;height:10px;border-radius:6px;overflow:hidden;gap:2px;min-width:6px;margin-bottom:3px}
+.tb i{display:block;border-radius:2px}
+.tn{font-weight:700;font-size:14px;margin-right:8px}
+.ts{display:inline;font-size:12px;font-weight:600}
+.lg{display:flex;gap:18px;font-size:12px;color:var(--mute);margin-top:8px;flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -157,18 +181,28 @@ function renderAct(){
  $('#ampills').innerHTML=SUBS.map(x=>'<button data-s="'+x[0]+'" class="'+(x[0]===asub?'on':'')+'">'+x[1]+'</button>').join('');
  document.querySelectorAll('#ampills button').forEach(b=>b.onclick=()=>{asub=b.dataset.s;aSel=null;A=null;renderAct();loadAct()});
  if(!A){$('#act').innerHTML='<p class="empty">Loading…</p>';$('#actd').innerHTML='';return}
- const cell=(m,c)=>{const v=m.calls[c];return v.count?'<button class="ex" data-m="'+m.id+'" data-c="'+c+'">'+v.count+'</button><div class="cs">'+v.dur+'</div>':'<span style="color:var(--mute)">0</span>'};
- let h='<table class="tbl"><colgroup><col style="width:24%"><col style="width:15%"><col style="width:15%"><col style="width:15%"><col style="width:15%"><col style="width:16%"></colgroup><tr><th>Team member</th>'+CATS.map(c=>'<th class="r">'+c[1]+'</th>').join('')+'<th class="r">Quotes created</th></tr>';
- const tot={};CATS.forEach(c=>tot[c[0]]={n:0,s:0});let tq=0;
- A.rows.forEach(m=>{
-  CATS.forEach(c=>{tot[c[0]].n+=m.calls[c[0]].count;tot[c[0]].s+=m.calls[c[0]].sec});tq+=m.quotes.count;
-  h+='<tr><td class="nm">'+esc(m.name)+(m.shared?'<span class="tag">'+(A.division==='ALL'?'both types':A.division+' only')+'</span>':'')+'</td>'+CATS.map(c=>'<td class="r">'+cell(m,c[0])+'</td>').join('')+'<td class="r">'+(m.quotes.count?'<button class="ex" data-m="'+m.id+'" data-c="q">'+m.quotes.count+'</button>':'<span style="color:var(--mute)">0</span>')+'</td></tr>';
+ const dur=sec=>{sec=Math.round(sec);const hh=Math.floor(sec/3600),mm=Math.floor(sec%3600/60);return hh?hh+'h '+String(mm).padStart(2,'0')+'m':mm+'m'};
+ const R=A.rows.map(m=>{const c=m.calls,oa=c.outAns.count,om=c.outMiss.count,out=oa+om,ia=c.inAns.count,im=c.inMiss.count;return {m,oa,om,out,rate:out?Math.round(100*oa/out):null,os:c.outAns.sec,is:c.inAns.sec,talk:c.outAns.sec+c.inAns.sec,ia,im,inn:ia+im,q:m.quotes.count}}).sort((x,y)=>y.talk-x.talk);
+ const T=R.reduce((a,r)=>({oa:a.oa+r.oa,om:a.om+r.om,os:a.os+r.os,is:a.is+r.is,ia:a.ia+r.ia,im:a.im+r.im,q:a.q+r.q}),{oa:0,om:0,os:0,is:0,ia:0,im:0,q:0});
+ const tout=T.oa+T.om,tin=T.ia+T.im,mxOut=Math.max(1,...R.map(r=>r.out)),mxIn=Math.max(1,...R.map(r=>r.inn)),mxTalk=Math.max(1,...R.map(r=>r.talk));
+ const kp=(v,l,s)=>'<div class="kp"><b>'+v+'</b><span>'+l+'</span>'+(s?'<em>'+s+'</em>':'')+'</div>';
+ const dot=c=>'<i class="dt" style="background:var('+c+')"></i>';
+ let h='<div class="kps">'+kp(fmtI(tout),'Outgoing calls',dot('--leis')+fmtI(T.oa)+' answered, '+fmtI(T.om)+' missed')+kp(tout?Math.round(100*T.oa/tout)+'%':'–','Answer rate','of outgoing calls picked up')+kp(dur(T.os+T.is),'Talk time',dot('--leis')+dur(T.os)+' out '+dot('--grp')+dur(T.is)+' in')+kp(fmtI(tin),'Incoming calls',dot('--grp')+fmtI(T.ia)+' answered, '+fmtI(T.im)+' missed')+kp(fmtI(T.q),'Quotes created','')+'</div>';
+ h+='<table class="tbl act"><colgroup><col style="width:16%"><col style="width:26%"><col style="width:7%"><col style="width:19%"><col style="width:22%"><col style="width:10%"></colgroup><tr><th>Team member</th><th>Outgoing calls</th><th class="r">Answer rate</th><th>Incoming calls</th><th>Talk time</th><th class="c">Quotes</th></tr>';
+ const chip=(m,c,n,cl,miss)=>'<button class="chip '+(miss?'miss':'ans')+(n?'':' zero')+'" style="--cc:var('+cl+')" '+(n?'data-m="'+m.id+'" data-c="'+c+'"':'disabled')+'><i></i>'+n+'</button>';
+ R.forEach(r=>{const m=r.m;
+  h+='<tr><td class="nm">'+esc(m.name)+(m.shared?'<span class="tag">'+(A.division==='ALL'?'both types':A.division+' only')+'</span>':'')+'</td>'+
+  '<td><div class="ob"><div class="obt" style="width:'+(100*r.out/mxOut)+'%"><i class="a" style="flex:'+r.oa+';background:var(--leis)"></i><i class="m" style="flex:'+r.om+'"></i></div><span class="chips">'+chip(m,'outAns',r.oa,'--leis')+chip(m,'outMiss',r.om,'--leis',1)+'</span></div></td>'+
+  '<td class="r"><b>'+(r.rate==null?'–':r.rate+'%')+'</b></td>'+
+  '<td><div class="ob"><div class="obt" style="width:'+(100*r.inn/mxIn)+'%"><i class="a" style="flex:'+r.ia+';background:var(--grp)"></i><i class="m" style="flex:'+r.im+'"></i></div><span class="chips">'+chip(m,'inAns',r.ia,'--grp')+chip(m,'inMiss',r.im,'--grp',1)+'</span></div></td>'+
+  '<td><div class="tb" style="width:'+(100*r.talk/mxTalk*0.55)+'%"><i style="flex:'+r.os+';background:var(--leis)"></i><i style="flex:'+r.is+';background:var(--grp)"></i></div><span class="tn">'+dur(r.talk)+'</span><div class="ts"><span style="color:var(--leis)">'+dur(r.os)+'</span> + <span style="color:var(--grp)">'+dur(r.is)+'</span></div></td>'+
+  '<td class="c">'+(r.q?'<button class="ex" data-m="'+m.id+'" data-c="q">'+r.q+'</button>':'<span class="z">0</span>')+'</td></tr>';
  });
- const dur=sec=>{sec=Math.round(sec);const hh=Math.floor(sec/3600),mm=Math.floor(sec%3600/60);return hh?hh+'h '+mm+'m':mm+'m'};
- h+='<tr class="tot"><td>Team</td>'+CATS.map(c=>'<td class="r">'+fmtI(tot[c[0]].n)+'<div class="cs" style="font-weight:500">'+dur(tot[c[0]].s)+'</div></td>').join('')+'<td class="r">'+fmtI(tq)+'</td></tr></table>';
+ h+='<tr class="tot"><td>Team</td><td>'+fmtI(T.oa)+' answered, '+fmtI(T.om)+' missed</td><td class="r">'+(tout?Math.round(100*T.oa/tout)+'%':'–')+'</td><td>'+fmtI(T.ia)+' answered, '+fmtI(T.im)+' missed</td><td>'+dur(T.os+T.is)+'</td><td class="c">'+fmtI(T.q)+'</td></tr></table>';
+ h+='<div class="lg"><span>'+dot('--leis')+'Outgoing</span><span>'+dot('--grp')+'Incoming</span><span><i class="dt" style="background:var(--line2)"></i>Missed</span><span>Talk time shows outgoing + incoming answered. Missed calls have no talk time.</span></div>';
  $('#act').innerHTML=A.rows.length?h:'<p class="empty">No team members found.</p>';
- $('#ap').textContent=A.label+' ('+A.startDate+(A.endDate!==A.startDate?' to '+A.endDate:'')+')'+(A.teamMonth?', team as of '+ML(A.teamMonth):'')+'. Updated '+A.computedAt+' IST, refreshed every 30 minutes from 9:50 am to 9:50 pm. Press a number to see the calls or quotes behind it.';
- document.querySelectorAll('#act .ex').forEach(b=>b.onclick=()=>{aSel=(aSel&&aSel.m===b.dataset.m&&aSel.c===b.dataset.c)?null:{m:b.dataset.m,c:b.dataset.c};renderDetail()});
+ $('#ap').textContent=A.label+' ('+A.startDate+(A.endDate!==A.startDate?' to '+A.endDate:'')+')'+(A.teamMonth?', team as of '+ML(A.teamMonth):'')+'. Updated '+A.computedAt+' IST, every 30 minutes from 9:50 am to 9:50 pm. Press a number to see the calls or quotes behind it.';
+ document.querySelectorAll('#act [data-c]').forEach(b=>b.onclick=()=>{aSel=(aSel&&aSel.m===b.dataset.m&&aSel.c===b.dataset.c)?null:{m:b.dataset.m,c:b.dataset.c};renderDetail()});
  renderDetail();
 }
 function renderDetail(){
