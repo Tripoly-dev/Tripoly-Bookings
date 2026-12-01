@@ -4,7 +4,7 @@
 <link rel="stylesheet" href="ceo-ink.css?v=20261201a">
 <style>
 body{min-width:0}
-.wrap{max-width:1280px;padding:14px 22px 40px}
+.wrap{max-width:1840px;padding:14px 28px 40px}
 .top{margin-bottom:12px}
 .hero{gap:28px;margin-bottom:14px;align-items:stretch}
 .kick{font-size:13px;margin-bottom:4px}
@@ -59,6 +59,16 @@ body{min-width:0}
 .tn{font-weight:700;font-size:14px;margin-right:8px}
 .ts{display:inline;font-size:12px;font-weight:600}
 .nt{font-size:12.5px;color:var(--ink2);background:var(--panel2);border:1px solid var(--line2);border-radius:8px;padding:7px 12px;margin:2px 0 8px}
+.un{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:26px;align-items:start}
+.un h3{font-family:var(--serif);font-weight:400;font-size:21px;margin:0 0 6px}
+.ub{display:flex;align-items:center;gap:10px}
+.ubt{display:flex;height:10px;border-radius:6px;overflow:hidden;gap:2px;min-width:6px;flex:none;max-width:60%}
+.ubt i{display:block;border-radius:2px}
+.un .tbl .chips{margin-left:0}
+.sg{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:10px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line)}
+.sg:last-child{border-bottom:0}
+.sg span.sn{font-size:13px;font-weight:600}
+.sg .ubt{max-width:100%}
 .lg{display:flex;gap:18px;font-size:12px;color:var(--mute);margin-top:8px;flex-wrap:wrap}
 </style>
 </head>
@@ -71,9 +81,24 @@ body{min-width:0}
    <div class="pill" id="theme"><button data-t="light" class="on">Light</button><button data-t="dark">Dark</button></div>
   </div>
  </div>
- <div class="mp" id="mp"></div>
+ <section class="panel">
+  <div class="ph"><div><h2>Calls and quotes</h2><p id="ap">Calls per person by type, with talk time. Press a number to see the calls or quotes behind it.</p></div></div>
+  <div class="mp" id="ampills" style="margin-bottom:8px"></div>
+  <div id="act"><p class="empty">Loading…</p></div>
+  <div id="actd"></div>
+ </section>
 
- <section class="hero">
+ <section class="panel">
+  <div class="ph"><div><h2>Untouched leads, Tata Tele</h2><p id="upp">Open leads with no call recorded, by owner. Press a number to see the leads.</p></div></div>
+  <div id="unt"><p class="empty">Loading…</p></div>
+  <div id="untd"></div>
+ </section>
+
+ <section class="panel">
+  <div class="ph"><div><h2>Team and incentives, <span id="tm"></span></h2><p id="tp">PAX booked against target, with each person's incentive as calculated in CRM. Press a booking count to see each confirmation with its Lead Ref No.</p></div></div>
+  <div class="mp" id="mp"></div>
+
+ <div class="hero">
   <div>
    <div class="kick" id="kick">Team PAX booked</div>
    <div class="big"><span id="pax">0</span><small id="paxOf"></small></div>
@@ -84,18 +109,9 @@ body{min-width:0}
    <h3 id="vh">Loading…</h3><p id="vp"></p>
    <div class="vk" id="vk"></div>
   </div>
- </section>
+ </div>
 
- <section class="panel">
-  <div class="ph"><div><h2>Team and incentives, <span id="tm"></span></h2><p id="tp">PAX booked against target, with each person's incentive as calculated in CRM. Press a booking count to see each confirmation with its Lead Ref No.</p></div></div>
   <div id="team"></div>
- </section>
-
- <section class="panel">
-  <div class="ph"><div><h2>Calls and quotes</h2><p id="ap">Calls per person by type, with talk time. Press a number to see the calls or quotes behind it.</p></div></div>
-  <div class="mp" id="ampills" style="margin-bottom:8px"></div>
-  <div id="act"><p class="empty">Loading…</p></div>
-  <div id="actd"></div>
  </section>
 
  <section class="panel">
@@ -218,6 +234,46 @@ function loadAct(){
  const want=asub;
  fetch('https://tripoly-proxy.onrender.com/api/team-lead/activity?deviceId='+encodeURIComponent(id)+'&sub='+want).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{if(want!==asub)return;A=d;renderAct()}).catch(()=>{if(want===asub)$('#act').innerHTML='<p class="empty">Call and quote data could not be loaded just now. It may still be warming up, so try again in a minute.</p>'});
 }
+
+let U=null,uSel=null;
+const NEV='--bad',EAR='--warn';
+function ageD(d){if(!d)return '';const t=new Date(D?D.asOfDay||Date.now():Date.now());const x=new Date(d.slice(0,10)+'T00:00:00');return Math.max(0,Math.floor((Date.now()-x.getTime())/864e5))}
+function renderUnt(){
+ if(!U){$('#unt').innerHTML='<p class="empty">Loading…</p>';$('#untd').innerHTML='';return}
+ const T=U.totals,tot=T.never+T.earlier,rows=U.rows;
+ const mx=Math.max(1,...rows.map(r=>r.never.count+r.earlier.count));
+ const kp=(v,l,s,c)=>'<div class="kp"><b'+(c?' style="color:var('+c+')"':'')+'>'+v+'</b><span>'+l+'</span><em>'+s+'</em></div>';
+ let h='<div class="kps" style="grid-template-columns:repeat(3,1fr)">'+kp(fmtI(tot),'Not touched today','open leads with no call today, created before today')+kp(fmtI(T.never),'Never called','no call has ever been recorded',NEV)+kp(fmtI(T.earlier),'Called before, not today','last call was yesterday or earlier',EAR)+'</div>';
+ const chip=(id,c,n,cl,st)=>'<button class="chip '+(n?'ans':'zero')+'" style="--cc:var('+cl+')" '+(n?'data-m="'+id+'" data-c="'+c+'"'+(st?' data-s="'+esc(st)+'"':''):'disabled')+'><i></i>'+fmtI(n)+'</button>';
+ let t='<h3>By owner</h3><table class="tbl act"><colgroup><col style="width:24%"><col style="width:36%"><col style="width:20%"><col style="width:20%"></colgroup><tr><th>Team member</th><th>Not touched today</th><th>Never called</th><th>Called before, not today</th></tr>';
+ rows.forEach(r=>{const n=r.never.count,e=r.earlier.count,sum=n+e;
+  t+='<tr><td class="nm">'+esc(r.name)+(r.id===U.tlId?'<span class="tag">team lead</span>':'')+'</td><td><div class="ub"><div class="ubt" style="width:'+(100*sum/mx)+'%"><i style="flex:'+n+';background:var('+NEV+')"></i><i style="flex:'+e+';background:var('+EAR+')"></i></div><span class="tn">'+fmtI(sum)+'</span></div></td><td>'+chip(r.id,'never',n,NEV)+'</td><td>'+chip(r.id,'earlier',e,EAR)+'</td></tr>';
+ });
+ t+='<tr class="tot"><td>Team</td><td>'+fmtI(tot)+'</td><td>'+chip('*','never',T.never,NEV)+'</td><td>'+chip('*','earlier',T.earlier,EAR)+'</td></tr></table>';
+ const bs=U.byStage.filter(x=>x.never+x.earlier>0).sort((a,b)=>(b.never+b.earlier)-(a.never+a.earlier)),mxs=Math.max(1,...bs.map(x=>x.never+x.earlier));
+ let g='<h3>By lead stage</h3>'+bs.map(x=>'<div class="sg"><span class="sn">'+esc(x.stage)+'</span><div class="ubt" style="width:'+(100*(x.never+x.earlier)/mxs)+'%"><i style="flex:'+x.never+';background:var('+NEV+')"></i><i style="flex:'+x.earlier+';background:var('+EAR+')"></i></div><span class="chips">'+chip('*','never',x.never,NEV,x.stage)+chip('*','earlier',x.earlier,EAR,x.stage)+'</span></div>').join('');
+ g+='<div class="lg"><span><i class="dt" style="background:var('+NEV+')"></i>Never called</span><span><i class="dt" style="background:var('+EAR+')"></i>Called before, not today</span></div>';
+ $('#unt').innerHTML=h+'<div class="un"><div>'+t+'</div><div>'+g+'</div></div>';
+ $('#upp').textContent='Open '+({GIT:'GIT ',FIT:'FIT ',ALL:''}[U.division]||'')+'leads in the stages New to Finalizing Availability, as of '+U.asOf.slice(0,10)+'. Leads created today are left out. Press a number to see the leads, oldest first.';
+ document.querySelectorAll('#unt [data-c]').forEach(b=>b.onclick=()=>{const k=b.dataset.m+'|'+b.dataset.c+'|'+(b.dataset.s||'');uSel=(uSel&&uSel.k===k)?null:{k,m:b.dataset.m,c:b.dataset.c,s:b.dataset.s||''};renderUntD()});
+ renderUntD();
+}
+function renderUntD(){
+ if(!uSel||!U){$('#untd').innerHTML='';return}
+ let items=[],total=0,who;
+ const src=uSel.m==='*'?U.rows:U.rows.filter(r=>r.id===uSel.m);
+ who=uSel.m==='*'?'Whole team':(src[0]?src[0].name:'');
+ src.forEach(r=>{const b=r[uSel.c];total+=uSel.s?0:b.count;items=items.concat(b.items.map(i=>Object.assign({o:r.name},i)))});
+ if(uSel.s){items=items.filter(i=>i.stage===uSel.s);total=(U.byStage.find(x=>x.stage===uSel.s)||{})[uSel.c]||items.length}
+ items.sort((a,b)=>a.created<b.created?-1:1);
+ const nev=uSel.c==='never',all=uSel.m==='*';
+ const ttl=esc(who)+', '+(nev?'never called':'called before, not today')+(uSel.s?', '+esc(uSel.s):'');
+ const shown=items.slice(0,200);
+ $('#untd').innerHTML='<div class="det"><h4>'+ttl+(total>items.length||items.length>200?' <span style="color:var(--mute);font-weight:500">(oldest '+shown.length+' of '+fmtI(total)+')</span>':'')+'</h4><table class="tbl"><colgroup><col style="width:12%"><col style="width:22%">'+(all?'<col style="width:16%">':'')+'<col style="width:'+(all?'18':'24')+'%"><col style="width:12%">'+(nev?'':'<col style="width:'+(all?'10':'16')+'%">')+'<col style="width:10%"></colgroup><tr><th>Lead Ref No</th><th>Lead</th>'+(all?'<th>Owner</th>':'')+'<th>Stage</th><th>Created</th>'+(nev?'':'<th>Last call</th>')+'<th class="r">'+(nev?'Days waiting':'Days since call')+'</th></tr>'+shown.map(i=>'<tr><td>'+esc(i.ref||'–')+'</td><td><a href="'+esc(i.link)+'" target="_blank" rel="noopener">'+esc(i.label||'(no name)')+'</a></td>'+(all?'<td>'+esc(i.o)+'</td>':'')+'<td>'+esc(i.stage)+'</td><td>'+dl(i.created)+' '+i.created.slice(2,4)+'</td>'+(nev?'':'<td>'+dl(i.last.slice(0,10))+', '+i.last.slice(11)+'</td>')+'<td class="r"><b>'+ageD(nev?i.created:i.last)+'</b></td></tr>').join('')+'</table></div>';
+}
+function loadUnt(){
+ fetch('https://tripoly-proxy.onrender.com/api/team-lead/untouched?deviceId='+encodeURIComponent(id)).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{U=d;renderUnt()}).catch(()=>{$('#unt').innerHTML='<p class="empty">Untouched leads could not be loaded just now. Try again in a minute.</p>'});
+}
 function gate(msg){const g=$('#gate');g.style.display='block';g.style.cssText+=';max-width:560px;margin:18vh auto;padding:0 24px;font-size:17px;line-height:1.6;text-align:center;color:var(--ink2)';g.innerHTML='<p>'+msg+'</p>';document.querySelector('.wrap').style.display='none'}
 function load(m){
  $('#liveTxt').textContent='Loading…';
@@ -228,7 +284,7 @@ function load(m){
 (function(){
  try{id=localStorage.getItem('tripoly_device_id')}catch(e){}
  if(!id){gate('This device does not have access. Open this from the Team tab on an approved device.');return}
- renderAct();load();loadAct();
+ renderAct();load();loadAct();loadUnt();
 })();
 </script>
 </body></html>
