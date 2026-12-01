@@ -132,9 +132,12 @@ function doLogin(){
     });
 }
 
+var tlOptions = [];
 function loadDevices(){
   var wrap = document.getElementById('deviceTableWrap');
-  fetch(PROXY_BASE + '/api/admin/devices', { headers: { 'x-admin-password': adminPw } })
+  fetch(PROXY_BASE + '/api/admin/team-lead-options', { headers: { 'x-admin-password': adminPw } })
+    .then(function(r){ return r.json(); }).then(function(o){ tlOptions = o.leads || []; }).catch(function(){ tlOptions = []; })
+    .then(function(){ return fetch(PROXY_BASE + '/api/admin/devices', { headers: { 'x-admin-password': adminPw } }); })
     .then(function(r){ return r.json(); })
     .then(function(d){
       var devices = d.devices || [];
@@ -162,11 +165,12 @@ function loadDevices(){
           '<td style="text-align:center;"><input type="checkbox" class="sales-toggle" data-email="' + escapeHtml(dev.email) + '"' + (dev.sales ? ' checked' : '') + ' title="Sales Team access"/></td>' +
           '<td style="text-align:center;"><input type="checkbox" class="accounts-toggle" data-email="' + escapeHtml(dev.email) + '"' + (dev.accounts ? ' checked' : '') + ' title="Accounts Data access"/></td>' +
           '<td style="text-align:center;"><input type="checkbox" class="sm-toggle" data-email="' + escapeHtml(dev.email) + '"' + (dev.salesManager ? ' checked' : '') + ' title="Sales Manager access"/></td>' +
+          '<td style="text-align:center;white-space:nowrap;">' + tlCell(dev) + '</td>' +
           '<td style="text-align:right;"><button class="revoke" data-id="' + escapeHtml(dev.deviceId) + '">Revoke</button></td>' +
         '</tr>';
       }).join('');
       wrap.innerHTML =
-        '<table><thead><tr><th>User</th><th>Status</th><th>Approved</th><th>Expires</th><th style="text-align:center;">Marketing</th><th style="text-align:center;">Management</th><th style="text-align:center;">Sales</th><th style="text-align:center;">Accounts</th><th style="text-align:center;">Sales Mgr</th><th></th></tr></thead><tbody>' +
+        '<table><thead><tr><th>User</th><th>Status</th><th>Approved</th><th>Expires</th><th style="text-align:center;">Marketing</th><th style="text-align:center;">Management</th><th style="text-align:center;">Sales</th><th style="text-align:center;">Accounts</th><th style="text-align:center;">Sales Mgr</th><th style="text-align:center;">Team Lead</th><th></th></tr></thead><tbody>' +
         rows + '</tbody></table>';
       // Wire revoke buttons
       var btns = wrap.querySelectorAll('.revoke');
@@ -189,6 +193,10 @@ function loadDevices(){
       var accToggles = wrap.querySelectorAll('.accounts-toggle');
       for(var ac=0;ac<accToggles.length;ac++){
         accToggles[ac].addEventListener('change', function(){ toggleAccounts(this.getAttribute('data-email'), this.checked, this); });
+      }
+      var tlSels = wrap.querySelectorAll('.tl-sel, .tl-div');
+      for(var ts=0;ts<tlSels.length;ts++){
+        tlSels[ts].addEventListener('change', function(){ saveTeamLead(this.getAttribute('data-email'), this); });
       }
       var smToggles = wrap.querySelectorAll('.sm-toggle');
       for(var sm=0;sm<smToggles.length;sm++){
@@ -259,6 +267,28 @@ function toggleAccounts(email, allowed, el){
       if(!d.ok){ el.checked = !allowed; alert('Could not update accounts access. Try again.'); return; }
       loadDevices();
     }).catch(function(){ el.disabled = false; el.checked = !allowed; alert('Network error. Try again.'); });
+}
+
+function tlCell(dev){
+  var t = dev.teamLead, e = escapeHtml(dev.email);
+  var sel = '<select class="tl-sel" data-email="' + e + '" title="Team Lead tab: which team lead is this person?"><option value="">Not a team lead</option>' +
+    tlOptions.map(function(o){ return '<option value="' + escapeHtml(o.id) + '"' + (t && t.id === o.id ? ' selected' : '') + '>' + escapeHtml(o.name) + '</option>'; }).join('') + '</select> ';
+  var dv = t ? t.division : 'GIT';
+  var div = '<select class="tl-div" data-email="' + e + '" title="Which bookings this team lead sees">' +
+    ['GIT','FIT','ALL'].map(function(x){ return '<option value="' + x + '"' + (dv === x ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select>';
+  return sel + div;
+}
+function saveTeamLead(email, el){
+  var cell = el.parentNode, tlId = cell.querySelector('.tl-sel').value, division = cell.querySelector('.tl-div').value;
+  var sels = cell.querySelectorAll('select'); for(var i=0;i<sels.length;i++) sels[i].disabled = true;
+  fetch(PROXY_BASE + '/api/admin/team-lead', {
+    method:'POST', headers:{'Content-Type':'application/json','x-admin-password':adminPw},
+    body: JSON.stringify({ email: email, allowed: !!tlId, tlId: tlId, division: division })
+  }).then(function(r){ return r.json(); })
+    .then(function(d){
+      if(!d.ok){ alert('Could not update Team Lead access. Try again.'); }
+      loadDevices();
+    }).catch(function(){ alert('Network error. Try again.'); loadDevices(); });
 }
 
 function toggleSalesMgr(email, allowed, el){
