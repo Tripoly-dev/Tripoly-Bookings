@@ -3056,12 +3056,12 @@ document.getElementById('refreshBtn').addEventListener('click',function(){
 document.getElementById('testBtn').addEventListener('click',function(){celebrate('Shailesh Joshi','SPARKLING EUROPE',520000,AV_COLOURS[0]);});
 
 // ── Birthday + Work-Anniversary celebrations ──
-// Auto-fires daily: 11:30 IST (birthdays, 5-min gap, anniversaries), 18:30 IST birthdays only, 18:35 IST anniversaries only (once per slot/day; a late page-load catches up once).
+// Auto-fires daily: 11:30 IST (birthdays, 5-min gap, anniversaries), 18:40 IST birthdays only, 18:45 IST anniversaries only (once per slot/day; a late page-load catches up once).
 // Same day: all birthdays first, then a 5-min gap, then anniversaries. 60s photo+name+song per person.
 var BDAY = { list: [], loaded: false };
 var ANNI = { list: [], loaded: false };
 var REEL = { queue: [], timerId: null, pauseId: null, countdown: 60 };
-var CELEB_SLOTS = [ {h:11,m:30,k:'all'}, {h:18,m:30,k:'bday'}, {h:18,m:35,k:'anni'} ];
+var CELEB_SLOTS = [ {h:11,m:30,k:'all'}, {h:18,m:40,k:'bday'}, {h:18,m:45,k:'anni'} ];
 // One-off: on 24 Nov 2026 only, run the morning slot at 1:30 PM instead of 11:30 (auto-reverts tomorrow; safe to delete after today).
 var SLOTST = { day:'', done:[] };
 try { var _s=JSON.parse(localStorage.getItem('celebSlots3')||'null'); if(_s&&_s.day){ SLOTST=_s; } } catch(e){}
