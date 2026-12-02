@@ -3129,7 +3129,7 @@ setInterval(checkCelebSchedule, 20000);
 document.getElementById('bday-overlay').addEventListener('click', reelStopAll);
 document.getElementById('bdayBtn').addEventListener('click', function(){ playBirthdaySequence(lastBirthdays()); });
 var _anniBtn=document.getElementById('anniBtn'); if(_anniBtn){ _anniBtn.addEventListener('click', function(){ playAnniSequence(lastAnniversaries()); }); }
-document.addEventListener('click', function(){ ['bdayAudio','anniAudio'].forEach(function(id){ try{ var b=document.getElementById(id); b.muted=true; b.play().then(function(){ b.pause(); b.currentTime=0; b.muted=false; }).catch(function(){}); }catch(e){} }); }, {once:true});
+document.addEventListener('click', function(){ ['bdayAudio','anniAudio'].forEach(function(id){ try{ var b=document.getElementById(id); if(!b||!b.paused) return; b.muted=true; b.play().then(function(){ b.pause(); b.currentTime=0; b.muted=false; }).catch(function(){ b.muted=false; }); }catch(e){} }); }, {once:true});
 document.getElementById('lastBookingBtn').addEventListener('click',function(){
   var feed=document.getElementById('feed');
   var firstRow=feed.querySelector('.b-row');
