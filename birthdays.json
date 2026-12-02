@@ -1,4 +1,227 @@
 [
-  { "name": "Eugin Clinton", "date": "11-20", "photo": "birthdays/eugin-clinton.jpg" },
-  { "name": "Bhavika Shikhare", "date": "11-24", "photo": "birthdays/bhavika.png" }
+ {
+  "name": "Aditee More",
+  "date": "12-21",
+  "photo": "birthdays/aditee-more.jpg"
+ },
+ {
+  "name": "Ajinkya Survey",
+  "date": "07-13",
+  "photo": "birthdays/ajinkya-survey.jpg"
+ },
+ {
+  "name": "Ajit Choudhari",
+  "date": "06-18",
+  "photo": "birthdays/ajit-choudhari.jpg"
+ },
+ {
+  "name": "Akshay Gavali",
+  "date": "12-27",
+  "photo": "birthdays/akshay-gavali.jpg"
+ },
+ {
+  "name": "Anil Chadwani",
+  "date": "09-11",
+  "photo": "birthdays/anil-chadwani.jpg"
+ },
+ {
+  "name": "Anuj Sharma",
+  "date": "03-20",
+  "photo": "birthdays/anuj-sharma.jpg"
+ },
+ {
+  "name": "Aryan Champanerkar",
+  "date": "01-06",
+  "photo": "birthdays/aryan-champanerkar.jpg"
+ },
+ {
+  "name": "Atharv Subhedar",
+  "date": "03-23",
+  "photo": "birthdays/atharv-subhedar.jpg"
+ },
+ {
+  "name": "Bhavika Shikhare",
+  "date": "11-24",
+  "photo": "birthdays/bhavika-shikhare.jpg"
+ },
+ {
+  "name": "Devika Vanjare",
+  "date": "10-17",
+  "photo": "birthdays/devika-vanjare.jpg"
+ },
+ {
+  "name": "Dhanashree Mantri",
+  "date": "11-02",
+  "photo": "birthdays/dhanashree-mantri.jpg"
+ },
+ {
+  "name": "Dilip Talreja",
+  "date": "10-19",
+  "photo": "birthdays/dilip-talreja.jpg"
+ },
+ {
+  "name": "Eugin Clinton",
+  "date": "11-20",
+  "photo": "birthdays/eugin-clinton.jpg"
+ },
+ {
+  "name": "Gauri Joglekar",
+  "date": "06-11",
+  "photo": "birthdays/gauri-joglekar.jpg"
+ },
+ {
+  "name": "Kamal Rawat",
+  "date": "07-11",
+  "photo": "birthdays/kamal-rawat.jpg"
+ },
+ {
+  "name": "Kapil Patil",
+  "date": "12-02",
+  "photo": "birthdays/kapil-patil.jpg"
+ },
+ {
+  "name": "Karishma Revankar",
+  "date": "07-22",
+  "photo": "birthdays/karishma-revankar.jpg"
+ },
+ {
+  "name": "Kaushik Chauhan",
+  "date": "07-12",
+  "photo": "birthdays/kaushik-chauhan.jpg"
+ },
+ {
+  "name": "Latika Gave",
+  "date": "12-19",
+  "photo": "birthdays/latika-gave.jpg"
+ },
+ {
+  "name": "Maithili Amrutkar",
+  "date": "09-15",
+  "photo": "birthdays/maithili-amrutkar.jpg"
+ },
+ {
+  "name": "Malek Muzammil G",
+  "date": "06-10",
+  "photo": "birthdays/malek-muzammil-g.jpg"
+ },
+ {
+  "name": "Mamata Kharat",
+  "date": "12-28",
+  "photo": "birthdays/mamata-kharat.jpg"
+ },
+ {
+  "name": "Mandar Shastri",
+  "date": "01-29",
+  "photo": "birthdays/mandar-shastri.jpg"
+ },
+ {
+  "name": "Mayur Wakode",
+  "date": "11-16",
+  "photo": "birthdays/mayur-wakode.jpg"
+ },
+ {
+  "name": "Meghana Choudhari",
+  "date": "12-16",
+  "photo": "birthdays/meghana-choudhari.jpg"
+ },
+ {
+  "name": "Mohini Misal",
+  "date": "03-14",
+  "photo": "birthdays/mohini-misal.jpg"
+ },
+ {
+  "name": "Nilesh Khuperkar",
+  "date": "11-16",
+  "photo": "birthdays/nilesh-khuperkar.jpg"
+ },
+ {
+  "name": "Niraj Gaikwad",
+  "date": "12-23",
+  "photo": "birthdays/niraj-gaikwad.jpg"
+ },
+ {
+  "name": "Pavan Patil",
+  "date": "07-02",
+  "photo": "birthdays/pavan-patil.jpg"
+ },
+ {
+  "name": "Prasanjit Shil",
+  "date": "04-03",
+  "photo": "birthdays/prasanjit-shil.jpg"
+ },
+ {
+  "name": "Prathamesh Rathod",
+  "date": "01-09",
+  "photo": "birthdays/prathamesh-rathod.jpg"
+ },
+ {
+  "name": "Priti Phanse",
+  "date": "02-06",
+  "photo": "birthdays/priti-phanse.jpg"
+ },
+ {
+  "name": "Rahat Shaikh",
+  "date": "09-15",
+  "photo": "birthdays/rahat-shaikh.jpg"
+ },
+ {
+  "name": "Saurabh Mhaskar",
+  "date": "01-30",
+  "photo": "birthdays/saurabh-mhaskar.jpg"
+ },
+ {
+  "name": "Shailesh S Joshi",
+  "date": "05-10",
+  "photo": "birthdays/shailesh-s-joshi.jpg"
+ },
+ {
+  "name": "Shruti Pujare",
+  "date": "06-09",
+  "photo": "birthdays/shruti-pujare.jpg"
+ },
+ {
+  "name": "Siddhesh Karanje",
+  "date": "03-07",
+  "photo": "birthdays/siddhesh-karanje.jpg"
+ },
+ {
+  "name": "Siddhi Bhuwad",
+  "date": "09-18",
+  "photo": "birthdays/siddhi-bhuwad.jpg"
+ },
+ {
+  "name": "Somitya Pagare",
+  "date": "04-14",
+  "photo": "birthdays/somitya-pagare.jpg"
+ },
+ {
+  "name": "Stephen Wale",
+  "date": "06-15",
+  "photo": "birthdays/stephen-wale.jpg"
+ },
+ {
+  "name": "Tanaya Rane",
+  "date": "08-08",
+  "photo": "birthdays/tanaya-rane.jpg"
+ },
+ {
+  "name": "Tithi Gaikwad",
+  "date": "12-29",
+  "photo": "birthdays/tithi-gaikwad.jpg"
+ },
+ {
+  "name": "Vedant Masurkar",
+  "date": "04-21",
+  "photo": "birthdays/vedant-masurkar.jpg"
+ },
+ {
+  "name": "Vetri Murugan",
+  "date": "05-21",
+  "photo": "birthdays/vetri-murugan.jpg"
+ },
+ {
+  "name": "Vishal Battul",
+  "date": "07-03",
+  "photo": "birthdays/vishal-battul.jpg"
+ }
 ]

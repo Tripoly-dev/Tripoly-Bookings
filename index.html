@@ -565,6 +565,7 @@ html,body{height:100%;background:var(--bg);color:var(--ink);font-family:'Inter',
 <body>
 <audio id="celebAudio" src="celebration.mp3" preload="auto"></audio>
 <audio id="bdayAudio" src="birthday.mp3" preload="auto"></audio>
+<audio id="anniAudio" src="anniversary.mp3" preload="auto"></audio>
 
 <!-- ══ ACCESS GATE OVERLAY ══ -->
 <div id="access-gate" style="display:none;position:fixed;inset:0;z-index:500;background:#F7F4EF;align-items:center;justify-content:center;font-family:'Inter',sans-serif;">
@@ -3075,7 +3076,7 @@ function anniToday(){ var n=istNow(); return ANNI.list.filter(function(p){ retur
 function daysAgo(mmdd){ var pp=(mmdd||'').split('-'); if(pp.length<2)return 1e9; var mo=parseInt(pp[0],10)-1, da=parseInt(pp[1],10); var n=new Date(Date.now()+5.5*3600*1000); var today=Date.UTC(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate()); var thisYr=Date.UTC(n.getUTCFullYear(),mo,da); var d=thisYr<=today?thisYr:Date.UTC(n.getUTCFullYear()-1,mo,da); return Math.round((today-d)/86400000); }
 function lastBirthdays(){ if(!BDAY.list.length)return []; var a=BDAY.list.map(function(p){return {p:p,ago:daysAgo(p.date)};}); var m=Math.min.apply(null,a.map(function(x){return x.ago;})); return a.filter(function(x){return x.ago===m;}).map(function(x){return x.p;}); }
 function lastAnniversaries(){ if(!ANNI.list.length)return []; var n=istNow(); var a=ANNI.list.map(function(p){return {p:p,ago:daysAgo(p.date)};}); var m=Math.min.apply(null,a.map(function(x){return x.ago;})); return a.filter(function(x){return x.ago===m;}).map(function(x){ var dy=parseInt((x.p.doj||'').slice(0,4),10); return { name:x.p.name, photo:x.p.photo, years:Math.max(1,n.yr-dy) }; }); }
-function celebSound(play){ try{ var a=document.getElementById('bdayAudio'); if(play){ a.muted=false; a.currentTime=0; a.volume=1; a.play(); } else { a.pause(); a.currentTime=0; } }catch(e){} }
+function celebSound(play,anni){ try{ var ids=['bdayAudio','anniAudio']; ids.forEach(function(id){ var a=document.getElementById(id); if(!a)return; if(play && id===(anni?'anniAudio':'bdayAudio')){ a.muted=false; a.currentTime=0; a.volume=1; a.play(); } else { a.pause(); a.currentTime=0; } }); }catch(e){} }
 function celebToast(msg){ var el=document.getElementById('bdayToast'); if(!el)return; el.textContent=msg; el.classList.add('show'); setTimeout(function(){el.classList.remove('show');},2600); }
 function setFloats(mode){ var set=mode==='anni'?ANNI_EMOJI:BDAY_EMOJI; var spans=document.querySelectorAll('#bday-overlay .bday-emoji'); for(var i=0;i<spans.length;i++){ spans[i].textContent=set[i%set.length]; } }
 function reelClose(){ var ov=document.getElementById('bday-overlay'); ov.classList.remove('show'); ov.classList.remove('anni'); celebSound(false); if(REEL.timerId)clearInterval(REEL.timerId); }
@@ -3094,7 +3095,7 @@ function reelNext(){
   var img=document.getElementById('bdayPhoto'); img.src=it.photo||''; img.style.display=it.photo?'block':'none';
   document.getElementById('bdayName').textContent=it.name||'';
   ov.classList.add('show');
-  celebSound(true);
+  celebSound(true,anni);
   [0,5000,10000,15000,20000,25000,30000,35000,40000,45000,50000,55000].forEach(function(t){ if(t===0)confetti(); else setTimeout(confetti,t); });
   REEL.countdown=60;
   document.getElementById('bdayTimer').textContent='Closing in 60s';
@@ -3126,7 +3127,7 @@ setInterval(checkCelebSchedule, 20000);
 document.getElementById('bday-overlay').addEventListener('click', reelStopAll);
 document.getElementById('bdayBtn').addEventListener('click', function(){ playBirthdaySequence(lastBirthdays()); });
 var _anniBtn=document.getElementById('anniBtn'); if(_anniBtn){ _anniBtn.addEventListener('click', function(){ playAnniSequence(lastAnniversaries()); }); }
-document.addEventListener('click', function(){ try{ var b=document.getElementById('bdayAudio'); b.muted=true; b.play().then(function(){ b.pause(); b.currentTime=0; b.muted=false; }).catch(function(){}); }catch(e){} }, {once:true});
+document.addEventListener('click', function(){ ['bdayAudio','anniAudio'].forEach(function(id){ try{ var b=document.getElementById(id); b.muted=true; b.play().then(function(){ b.pause(); b.currentTime=0; b.muted=false; }).catch(function(){}); }catch(e){} }); }, {once:true});
 document.getElementById('lastBookingBtn').addEventListener('click',function(){
   var feed=document.getElementById('feed');
   var firstRow=feed.querySelector('.b-row');
