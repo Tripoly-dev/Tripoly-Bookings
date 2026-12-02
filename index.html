@@ -3056,12 +3056,12 @@ document.getElementById('refreshBtn').addEventListener('click',function(){
 document.getElementById('testBtn').addEventListener('click',function(){celebrate('Shailesh Joshi','SPARKLING EUROPE',520000,AV_COLOURS[0]);});
 
 // ── Birthday + Work-Anniversary celebrations ──
-// Auto-fires twice daily at 11:30 & 16:00 IST (once per slot/day; a late page-load catches up once).
+// Auto-fires daily: 11:30 IST (birthdays, 5-min gap, anniversaries), 18:30 IST birthdays only, 18:35 IST anniversaries only (once per slot/day; a late page-load catches up once).
 // Same day: all birthdays first, then a 5-min gap, then anniversaries. 60s photo+name+song per person.
 var BDAY = { list: [], loaded: false };
 var ANNI = { list: [], loaded: false };
 var REEL = { queue: [], timerId: null, pauseId: null, countdown: 60 };
-var CELEB_SLOTS = [ {h:11,m:30}, {h:16,m:0} ];
+var CELEB_SLOTS = [ {h:11,m:30,k:'all'}, {h:18,m:30,k:'bday'}, {h:18,m:35,k:'anni'} ];
 // One-off: on 24 Nov 2026 only, run the morning slot at 1:30 PM instead of 11:30 (auto-reverts tomorrow; safe to delete after today).
 var SLOTST = { day:'', done:[] };
 try { var _s=JSON.parse(localStorage.getItem('celebSlots3')||'null'); if(_s&&_s.day){ SLOTST=_s; } } catch(e){}
@@ -3117,11 +3117,13 @@ function checkCelebSchedule(){
   if(!BDAY.loaded || !ANNI.loaded) return;
   var p=istNow();
   if(SLOTST.day!==p.day){ SLOTST.day=p.day; SLOTST.done=[]; saveSlots(); }
-  var nowMin=p.h*60+p.m, fired=false;
+  var nowMin=p.h*60+p.m, kinds={};
   CELEB_SLOTS.forEach(function(s){
-    if((s.h*60+s.m)<=nowMin && SLOTST.done.indexOf(slotKey(s))<0){ SLOTST.done.push(slotKey(s)); fired=true; }
+    if((s.h*60+s.m)<=nowMin && SLOTST.done.indexOf(slotKey(s))<0){ SLOTST.done.push(slotKey(s)); kinds[s.k]=true; }
   });
-  if(fired){ saveSlots(); playTodayAll(); }
+  if(kinds.all || (kinds.bday && kinds.anni)){ saveSlots(); playTodayAll(); }
+  else if(kinds.bday){ saveSlots(); var b=bdayToday(); if(b.length) reelPlay(toBdayItems(b)); }
+  else if(kinds.anni){ saveSlots(); var a=anniToday(); if(a.length) reelPlay(toAnniItems(a)); }
 }
 setInterval(checkCelebSchedule, 20000);
 document.getElementById('bday-overlay').addEventListener('click', reelStopAll);
