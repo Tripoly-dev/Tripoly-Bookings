@@ -2802,11 +2802,17 @@ function smItemsHtml(r){
   }).join('');
   var shown=(r.items?r.items.length:0);
   var more=(r.count>shown)?('<div style="padding:5px 0 2px 18px;font-size:11px;opacity:.6;">+ '+(r.count-shown)+' more — open a lead in CRM to see the rest</div>'):'';
-  return '<div class="sm-items" style="display:none;background:var(--bg);border-radius:8px;padding:4px 8px;margin:0 0 6px 18px;">'+(items||'<div style="padding:6px 18px;font-size:12px;opacity:.6;">No records.</div>')+more+'</div>';
+  var nItems=(r.newItems||[]).map(function(it){
+    return '<div style="padding:3px 0 3px 18px;font-size:12px;border-bottom:1px solid var(--rule);">'+
+      '<a href="'+it.link+'" target="_blank" rel="noopener" style="color:#185FA5;font-weight:600;">'+smEsc(it.label)+'</a>'+
+      ' <span style="opacity:.6;">· '+smEsc(it.sub)+'</span></div>';
+  }).join('');
+  var newBlock=(r.newItems&&r.newItems.length)?'<div class="sm-newitems" style="display:none;background:var(--bg);border-radius:8px;padding:4px 8px;margin:0 0 6px 18px;"><div style="font-size:11px;font-weight:700;color:#B7791F;padding:2px 0 4px 18px;">New leads only ('+r.newItems.length+') · created date shown</div>'+nItems+'</div>':'';
+  return '<div class="sm-items" style="display:none;background:var(--bg);border-radius:8px;padding:4px 8px;margin:0 0 6px 18px;">'+(items||'<div style="padding:6px 18px;font-size:12px;opacity:.6;">No records.</div>')+more+'</div>'+newBlock;
 }
 function smGroupRow(r,max,color,kind){
   var w=Math.round(((r.count||0)/max)*100);
-  var right=(kind==='leadsOwner')?('<span style="width:44px;text-align:right;">'+(r.count||0)+'</span><span style="width:70px;text-align:right;color:#B7791F;">'+(r.newLeads||0)+'</span>'):(kind==='conv')?((r.count||0)+' · '+(r.pax||0)+'px · '+fmtAmtShort(r.revenue||0)):(kind==='call')?((r.count||0)+' · '+(r.dur||'0:00')):(r.count||0);
+  var right=(kind==='leadsOwner')?('<span style="width:44px;text-align:right;">'+(r.count||0)+'</span><span class="sm-newbtn" style="width:70px;text-align:right;color:#B7791F;'+((r.newLeads||0)?'cursor:pointer;text-decoration:underline;':'')+'" title="Show only New leads">'+(r.newLeads||0)+'</span>'):(kind==='conv')?((r.count||0)+' · '+(r.pax||0)+'px · '+fmtAmtShort(r.revenue||0)):(kind==='call')?((r.count||0)+' · '+(r.dur||'0:00')):(r.count||0);
   var head='<div class="sm-grp" style="display:flex;align-items:center;gap:8px;margin:4px 0;cursor:pointer;">'+
     '<span class="sm-caret" style="display:inline-block;transition:transform .15s;font-size:10px;opacity:.55;width:10px;">▸</span>'+
     '<div style="width:140px;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="'+smEsc(r.name)+'">'+smEsc(r.name)+'</div>'+
@@ -2972,6 +2978,15 @@ function openSalesMgr(){
     var g=e.target.closest?e.target.closest('.sm-grp'):null;
     if(!g)return;
     var det=g.nextElementSibling;
+    var nb=det&&det.nextElementSibling&&det.nextElementSibling.classList.contains('sm-newitems')?det.nextElementSibling:null;
+    if(e.target.classList&&e.target.classList.contains('sm-newbtn')){
+      if(!nb)return;
+      var sn=(nb.style.display==='none'||nb.style.display==='');
+      nb.style.display=sn?'block':'none'; det.style.display='none';
+      var car2=g.querySelector('.sm-caret'); if(car2) car2.style.transform=sn?'rotate(90deg)':'none';
+      return;
+    }
+    if(nb)nb.style.display='none';
     if(det&&det.classList.contains('sm-items')){
       var show=(det.style.display==='none'||det.style.display==='');
       det.style.display=show?'block':'none';
