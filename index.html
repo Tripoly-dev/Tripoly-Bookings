@@ -2806,7 +2806,7 @@ function smItemsHtml(r){
 }
 function smGroupRow(r,max,color,kind){
   var w=Math.round(((r.count||0)/max)*100);
-  var right=(kind==='conv')?((r.count||0)+' · '+(r.pax||0)+'px · '+fmtAmtShort(r.revenue||0)):(kind==='call')?((r.count||0)+' · '+(r.dur||'0:00')):(r.count||0);
+  var right=(kind==='leadsOwner')?('<span style="display:inline-block;min-width:34px;">'+(r.count||0)+'</span><span style="display:inline-block;min-width:78px;text-align:center;font-weight:600;color:#B7791F;">'+(r.newLeads||0)+'</span>'):(kind==='conv')?((r.count||0)+' · '+(r.pax||0)+'px · '+fmtAmtShort(r.revenue||0)):(kind==='call')?((r.count||0)+' · '+(r.dur||'0:00')):(r.count||0);
   var head='<div class="sm-grp" style="display:flex;align-items:center;gap:8px;margin:4px 0;cursor:pointer;">'+
     '<span class="sm-caret" style="display:inline-block;transition:transform .15s;font-size:10px;opacity:.55;width:10px;">▸</span>'+
     '<div style="width:140px;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="'+smEsc(r.name)+'">'+smEsc(r.name)+'</div>'+
@@ -2819,6 +2819,7 @@ function smGroupCard(title,rows,color,kind){
   if(!rows.length)return '<div class="mgmt-chart-card"><div class="mgmt-chart-title">'+title+'</div><div class="mgmt-msg" style="padding:10px;">No data in this view.</div></div>';
   var max=rows.reduce(function(m,r){return Math.max(m,r.count||0);},0)||1;
   var body=rows.slice(0,15).map(function(r){return smGroupRow(r,max,color,kind);}).join('');
+  if(kind==='leadsOwner')body='<div style="display:flex;align-items:center;gap:8px;margin:0 0 2px;font-size:11px;font-weight:700;opacity:.65;"><span style="width:10px;"></span><div style="width:140px;">Owner</div><div style="flex:1;"></div><div style="min-width:58px;text-align:right;"><span style="display:inline-block;min-width:34px;">Leads</span><span style="display:inline-block;min-width:78px;text-align:center;">New Leads</span></div></div>'+body;
   return '<div class="mgmt-chart-card"><div class="mgmt-chart-title">'+title+'</div>'+body+
     '<small style="display:block;margin:6px 0 0;opacity:.55;">Click a row to see the leads · each opens in Zoho CRM</small></div>';
 }
@@ -2885,7 +2886,7 @@ function loadSalesMgrPeriod(){
       var grid='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;">'+
         smGroupCard('Leads by Source',(d.leads&&d.leads.bySource),'#185FA5','count')+
         smGroupCard('Leads by Branch',(d.leads&&d.leads.byBranch),'#6B46C1','count')+
-        smGroupCard('Leads by Owner',(d.leads&&d.leads.byOwner),'#185FA5','count')+
+        smGroupCard('Leads by Owner',(d.leads&&d.leads.byOwner),'#185FA5','leadsOwner')+
         smGroupCard('Confirmations by Owner',(c.byOwner),'#1A7A4A','conv')+
         smGroupCard('Confirmations by Branch',(c.byBranch),'#1A7A4A','conv')+
       '</div>';
