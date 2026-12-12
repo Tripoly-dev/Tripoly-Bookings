@@ -321,6 +321,8 @@ html,body{height:100%;background:var(--bg);color:var(--ink);font-family:'Inter',
 .mgmt-ret-row>span:first-child{color:var(--ink-light);}
 .mgmt-ret-toggle button{border:1px solid var(--rule);background:var(--surface);font-size:11px;font-weight:600;padding:5px 11px;cursor:pointer;color:var(--ink-mid);font-family:'Inter',sans-serif;}
 .mgmt-ret-toggle button.on{background:var(--orange);color:#fff;border-color:var(--orange);}
+.mgmt-ret-toggle button.acc-od{color:#C0392B;font-weight:700;border-color:#C0392B;background:rgba(192,57,43,.08);border-left:1px solid #C0392B !important;}
+.mgmt-ret-toggle button.acc-od.on{background:#C0392B;color:#fff;border-color:#C0392B;}
 .mgmt-ret-toggle button:first-child{border-radius:6px 0 0 6px;} .mgmt-ret-toggle button:last-child{border-radius:0 6px 6px 0;} .mgmt-ret-toggle button:not(:first-child){border-left:none;}
 #mgmtRetChart{width:100%!important;height:240px!important;}
 #mgmtFcChart{width:100%!important;height:300px!important;}
@@ -1097,7 +1099,7 @@ html,body{height:100%;background:var(--bg);color:var(--ink);font-family:'Inter',
   <div class="mgmt-wrap">
     <div class="mgmt-head">
       <div class="mgmt-ret-toggle" id="accRange" style="flex-wrap:wrap;">
-        <button data-r="today" class="on">Today</button><button data-r="tomorrow">Tomorrow</button><button data-r="week">This Week</button><button data-r="lastWeek">Last Week</button><button data-r="month">This Month</button><button data-r="lastMonth">Last Month</button><button data-r="currentQ">Current Quarter</button><button data-r="prevQ">Previous Quarter</button><button data-r="currentFY">Current FY</button><button data-r="overdue" style="color:#C0392B;">Overdue</button>
+        <button data-r="overdue" class="acc-od">Overdue</button><button data-r="today" class="on">Today</button><button data-r="tomorrow">Tomorrow</button><button data-r="week">This Week</button><button data-r="lastWeek">Last Week</button><button data-r="month">This Month</button><button data-r="lastMonth">Last Month</button><button data-r="currentQ">Current Quarter</button><button data-r="prevQ">Previous Quarter</button><button data-r="currentFY">Current FY</button>
       </div>
       <div class="mgmt-sub" id="accSub"></div>
     </div>
