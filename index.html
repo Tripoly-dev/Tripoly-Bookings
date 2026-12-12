@@ -2739,14 +2739,14 @@ function accSummary(){
   var d=accData;
   function amtOf(o,kind,mode){ return kind==='in' ? (mode==='Actual'?o.inAct:o.inExp) : (mode==='Actual'?o.outAct:o.outExp); }
   function cell(o,key,kind,mode){
-    if(d.overdue&&!(kind==='out'&&mode==='Expected')) return '<td style="opacity:.45;">—</td>';
+    if(d.overdue&&mode==='Actual') return '';
     var amt=amtOf(o,kind,mode);
     if(Math.round(amt)===0) return '<td>'+fmtAmtShort(amt)+'</td>';
     return '<td class="acc-cell" data-target="accdet-'+key+'-'+kind+'-'+mode+'"><span class="sx-caret">▸</span> '+fmtAmtShort(amt)+'</td>';
   }
   function sumRow(label,o,key){
     var net=accNet(o);
-    var netCell=d.overdue?'<td class="met" style="opacity:.45;">—</td>':'<td class="met" style="color:'+(net>=0?'#1A7A4A':'#C0392B')+';">'+(net>=0?'+':'')+fmtAmtShort(net)+'</td>';
+    var netCell='<td class="met" style="color:'+(net>=0?'#1A7A4A':'#C0392B')+';">'+(net>=0?'+':'')+fmtAmtShort(net)+'</td>';
     var cls=(key==='Combined')?' style="font-weight:700;background:var(--bg);"':'';
     var tr='<tr'+cls+'><td class="met">'+label+'</td>'+
       cell(o,key,'in','Actual')+cell(o,key,'in','Expected')+
@@ -2755,21 +2755,21 @@ function accSummary(){
     var dets='';
     [['in','Actual'],['in','Expected'],['out','Actual'],['out','Expected']].forEach(function(b){
       if(Math.round(amtOf(o,b[0],b[1]))===0) return;
-      if(d.overdue&&!(b[0]==='out'&&b[1]==='Expected')) return;
-      dets+='<tr class="acc-detail" id="accdet-'+key+'-'+b[0]+'-'+b[1]+'" style="display:none;"><td colspan="6">'+accBucketDetail(key,b[0],b[1])+'</td></tr>';
+      if(d.overdue&&b[1]==='Actual') return;
+      dets+='<tr class="acc-detail" id="accdet-'+key+'-'+b[0]+'-'+b[1]+'" style="display:none;"><td colspan="'+(d.overdue?4:6)+'">'+accBucketDetail(key,b[0],b[1])+'</td></tr>';
     });
     return tr+dets;
   }
   var hasOther=d.other&&(d.other.inAct||d.other.inExp||d.other.outAct||d.other.outExp);
-  var head='<thead><tr><th>Division</th><th>In · Actual</th><th>In · Expected</th><th>Out · Actual</th><th>Out · Expected</th><th>Net</th></tr></thead>';
+  var head=d.overdue?'<thead><tr><th>Division</th><th>In · Overdue</th><th>Out · Overdue</th><th>Net</th></tr></thead>':'<thead><tr><th>Division</th><th>In · Actual</th><th>In · Expected</th><th>Out · Actual</th><th>Out · Expected</th><th>Net</th></tr></thead>';
   var body=sumRow('FIT',d.fit,'FIT')+sumRow('GIT',d.git,'GIT')+(hasOther?sumRow('Other',d.other,'Other'):'')+sumRow('Combined',d.combined,'Combined');
-  return '<table class="mgmt-table">'+head+'<tbody>'+body+'</tbody></table>'+(d.overdue?'<div style="font-size:12px;opacity:.7;margin:8px 2px 0;">Overdue = unpaid vendor installments due before today. Customer overdue (In) is not built yet, so In and Net are not shown.</div>':'');
+  return '<table class="mgmt-table">'+head+'<tbody>'+body+'</tbody></table>'+(d.overdue?'<div style="font-size:12px;opacity:.7;margin:8px 2px 0;">Overdue (current FY) = customer payments whose expected date has passed and are not Approved, and unpaid vendor installments due before today.</div>':'');
 }
 function accBucketDetail(div,kind,mode){
   var d=accData;
   var rows=(d.rows||[]).filter(function(r){return (div==='Combined'||r.division===div)&&r.kind===kind&&r.mode===mode;}).sort(function(a,b){return (a.date||'').localeCompare(b.date||'');});
   var color=kind==='in'?'#1A7A4A':'#C0392B';
-  var title=(div==='Combined'?'All divisions':div)+' · '+(kind==='in'?'Inflow':'Outflow')+' · '+mode;
+  var title=(div==='Combined'?'All divisions':div)+' · '+(kind==='in'?'Inflow':'Outflow')+' · '+(d.overdue?'Overdue':mode);
   if(!rows.length)return '<div class="mgmt-msg" style="padding:12px;">No '+title+' movements in this range.</div>';
   function rowHtml(r){
     var ref=r.leadRef?(r.link?('<a href="'+r.link+'" target="_blank" rel="noopener">'+accEsc(r.leadRef)+'</a>'):accEsc(r.leadRef)):(r.link?('<a href="'+r.link+'" target="_blank" rel="noopener">open ↗</a>'):'—');
