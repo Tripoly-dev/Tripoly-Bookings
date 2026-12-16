@@ -29,7 +29,7 @@ input[type=password]:focus{border-color:var(--orange);}
 .err{font-size:12px;color:var(--red);margin-top:12px;min-height:16px;}
 
 /* Dashboard */
-#admin{display:none;max-width:900px;margin:0 auto;padding:32px 24px;}
+#admin{display:none;width:100%;margin:0;padding:28px 32px;}
 .admin-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;}
 .admin-head h1{font-family:'Inter Tight',sans-serif;font-size:22px;font-weight:800;}
 .admin-head .sub{font-size:12px;color:var(--ink-light);margin-top:2px;}
@@ -58,6 +58,20 @@ tr:last-child td{border-bottom:none;}
 .badge-expired{background:#FDECEA;color:var(--red);}
 .revoke{background:#FDECEA;color:var(--red);border:none;padding:6px 14px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;}
 .empty{padding:40px 20px;text-align:center;color:var(--ink-light);font-size:13px;}
+.tabs{display:flex;gap:6px;margin:0 0 20px;border-bottom:1px solid var(--rule);}
+.tabs button{background:none;border:none;border-bottom:3px solid transparent;padding:10px 18px;font-size:14px;font-weight:600;color:var(--ink-light);cursor:pointer;font-family:'Inter',sans-serif;margin-bottom:-1px;}
+.tabs button.on{color:var(--orange);border-bottom-color:var(--orange);}
+.cel-sub{font-size:12px;color:var(--ink-light);margin:0 0 14px;}
+.cel-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;}
+.cel-card{background:var(--surface);border:1px solid var(--rule);border-radius:14px;padding:16px;display:flex;gap:14px;align-items:center;}
+.cel-card.today{border-color:var(--orange);box-shadow:0 0 0 2px rgba(232,97,58,.18);}
+.cel-card.soon{border-color:#E9B872;}
+.cel-photo{width:68px;height:68px;border-radius:50%;object-fit:cover;background:var(--paper);flex:0 0 68px;}
+.cel-name{font-weight:700;font-size:14px;line-height:1.25;}
+.cel-date{font-size:13px;color:var(--ink-mid);margin-top:3px;}
+.cel-when{display:inline-block;margin-top:6px;font-size:11px;font-weight:700;padding:2px 9px;border-radius:20px;background:var(--paper);color:var(--ink-mid);}
+.cel-card.today .cel-when{background:var(--orange);color:#fff;}
+.cel-card.soon .cel-when{background:#FEF3C7;color:#B87D00;}
 .logout{font-size:12px;color:var(--ink-light);cursor:pointer;text-decoration:underline;margin-left:16px;}
 </style>
 </head>
@@ -79,12 +93,15 @@ tr:last-child td{border-bottom:none;}
 <div id="admin">
   <div class="admin-head">
     <div>
-      <h1>Access Management <span class="logout" id="logout">sign out</span></h1>
+      <h1>Admin <span class="logout" id="logout">sign out</span></h1>
       <div class="sub" id="adminSub">—</div>
     </div>
     <button class="refresh" id="refreshBtn">↻ Refresh</button>
   </div>
-  <div class="card">
+  <div class="tabs" id="adminTabs">
+    <button data-t="access" class="on">Access Management</button><button data-t="bday">Birthdays</button><button data-t="anni">Anniversaries</button>
+  </div>
+  <div id="tabAccess"><div class="card">
     <div class="card-head">
       <div class="title">Approved Devices</div>
       <div class="pending-pill" id="pendingPill" style="display:none;"></div>
@@ -92,7 +109,9 @@ tr:last-child td{border-bottom:none;}
     <div id="deviceTableWrap">
       <div class="empty">Loading…</div>
     </div>
-  </div>
+  </div></div>
+  <div id="tabBday" style="display:none;"><div class="cel-sub" id="bdaySub"></div><div class="cel-grid" id="bdayGrid"></div></div>
+  <div id="tabAnni" style="display:none;"><div class="cel-sub" id="anniSub"></div><div class="cel-grid" id="anniGrid"></div></div>
 </div>
 
 <script>
@@ -307,6 +326,45 @@ function toggleSalesMgr(email, allowed, el){
 function escapeHtml(s){
   return (s||'').toString().replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 }
+
+// ── Birthdays & Anniversaries (read-only, same files the TV celebrations use) ──
+var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function celNext(md){ // next occurrence (today counts) of "MM-DD"
+  var now=new Date(), t0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  var m=parseInt(md.slice(0,2),10)-1, d=parseInt(md.slice(3,5),10);
+  var n=new Date(t0.getFullYear(),m,d);
+  if(n<t0) n=new Date(t0.getFullYear()+1,m,d);
+  return {date:n, days:Math.round((n-t0)/86400000)};
+}
+function celWhen(days){ return days===0?'Today':(days===1?'Tomorrow':'in '+days+' days'); }
+function celRender(list,gridId,subId,kind){
+  var rows=list.map(function(p){ var nx=celNext(p.date); return {p:p,nx:nx}; }).sort(function(a,b){return a.nx.days-b.nx.days;});
+  var html=rows.map(function(r){
+    var p=r.p, nx=r.nx, cls='cel-card'+(nx.days===0?' today':(nx.days<=7?' soon':''));
+    var line=nx.date.getDate()+' '+MON[nx.date.getMonth()]+(kind==='anni'?' · joined '+p.doj.slice(0,4):'');
+    var when=celWhen(nx.days)+(kind==='anni'?' · '+(nx.date.getFullYear()-parseInt(p.doj.slice(0,4),10))+' yr'+((nx.date.getFullYear()-parseInt(p.doj.slice(0,4),10))===1?'':'s'):'');
+    return '<div class="'+cls+'"><img class="cel-photo" loading="lazy" src="'+escapeHtml(p.photo)+'" alt=""/><div><div class="cel-name">'+escapeHtml(p.name)+'</div><div class="cel-date">'+escapeHtml(line)+'</div><span class="cel-when">'+escapeHtml(when)+'</span></div></div>';
+  }).join('');
+  document.getElementById(gridId).innerHTML=html||'<div class="empty">No entries.</div>';
+  document.getElementById(subId).textContent=rows.length+' people · nearest first';
+}
+var celLoaded=false;
+function loadCelebrations(){
+  if(celLoaded) return; celLoaded=true;
+  var v='?v='+Date.now();
+  fetch('birthdays.json'+v).then(function(r){return r.json();}).then(function(l){celRender(l,'bdayGrid','bdaySub','bday');}).catch(function(){document.getElementById('bdayGrid').innerHTML='<div class="empty">Could not load birthdays.</div>';celLoaded=false;});
+  fetch('anniversaries.json'+v).then(function(r){return r.json();}).then(function(l){celRender(l.filter(function(p){return p.doj;}),'anniGrid','anniSub','anni');}).catch(function(){document.getElementById('anniGrid').innerHTML='<div class="empty">Could not load anniversaries.</div>';celLoaded=false;});
+}
+document.getElementById('adminTabs').addEventListener('click',function(e){
+  var b=e.target.closest?e.target.closest('button'):null; if(!b)return;
+  var t=b.getAttribute('data-t');
+  [].forEach.call(this.querySelectorAll('button'),function(x){x.classList.toggle('on',x===b);});
+  document.getElementById('tabAccess').style.display=(t==='access')?'block':'none';
+  document.getElementById('tabBday').style.display=(t==='bday')?'block':'none';
+  document.getElementById('tabAnni').style.display=(t==='anni')?'block':'none';
+  document.getElementById('refreshBtn').style.visibility=(t==='access')?'visible':'hidden';
+  if(t!=='access') loadCelebrations();
+});
 
 // Wire up
 document.getElementById('loginBtn').addEventListener('click', doLogin);
