@@ -1099,8 +1099,9 @@ html,body{height:100%;background:var(--bg);color:var(--ink);font-family:'Inter',
   <div class="mgmt-wrap">
     <div class="mgmt-head">
       <div class="mgmt-ret-toggle" id="accRange" style="flex-wrap:wrap;">
-        <button data-r="overdue" class="acc-od">Overdue</button><button data-r="today" class="on">Today</button><button data-r="tomorrow">Tomorrow</button><button data-r="week">This Week</button><button data-r="lastWeek">Last Week</button><button data-r="month">This Month</button><button data-r="lastMonth">Last Month</button><button data-r="currentQ">Current Quarter</button><button data-r="prevQ">Previous Quarter</button><button data-r="currentFY">Current FY</button>
+        <button data-r="overdue" class="acc-od">Overdue</button><button data-r="today" class="on">Today</button><button data-r="tomorrow">Tomorrow</button><button data-r="week">This Week</button><button data-r="lastWeek">Last Week</button><button data-r="month">This Month</button><button data-r="lastMonth">Last Month</button><button data-r="currentQ">Current Quarter</button><button data-r="prevQ">Previous Quarter</button><button data-r="currentFY">Current FY</button><button data-r="custom">Custom</button>
       </div>
+      <div id="accCustom" style="display:none;margin:8px 0 0;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;">From <input type="date" id="accFrom"> To <input type="date" id="accTo"> <button id="accApply" style="padding:5px 14px;border:1px solid #888;border-radius:6px;background:transparent;color:inherit;cursor:pointer;font-weight:700;">Apply</button> <span style="opacity:.6;">within 60 days before / after today</span></div>
       <div class="mgmt-sub" id="accSub"></div>
     </div>
     <div class="mgmt-msg" id="accLoading">Loading cash flow…</div>
@@ -2710,11 +2711,27 @@ function openAccounts(){
       accRange=this.getAttribute('data-r');
       var bs=document.getElementById('accRange').querySelectorAll('button');
       for(var j=0;j<bs.length;j++)bs[j].classList.toggle('on',bs[j].getAttribute('data-r')===accRange);
+      var cp=document.getElementById('accCustom');
+      if(accRange==='custom'){cp.style.display='flex';accInitCustom();return;}
+      cp.style.display='none';
       loadAccounts();
     });}
+    document.getElementById('accApply').addEventListener('click',function(){
+      var f=document.getElementById('accFrom').value,t=document.getElementById('accTo').value;
+      if(!f||!t){alert('Pick both From and To dates');return;}
+      if(f>t){alert('From date must be on or before To date');return;}
+      loadAccounts();
+    });
     wireAccExpand();
   }
   if(!accLoaded) loadAccounts();
+}
+function accIstDay(off){var t=new Date(Date.now()+5.5*3600*1000+off*86400000);return t.toISOString().slice(0,10);}
+function accInitCustom(){
+  var f=document.getElementById('accFrom'),t=document.getElementById('accTo');
+  f.min=t.min=accIstDay(-60);f.max=t.max=accIstDay(60);
+  if(!f.value)f.value=accIstDay(0);
+  if(!t.value)t.value=accIstDay(0);
 }
 function wireAccExpand(){
   document.getElementById('accSummaryWrap').addEventListener('click',function(e){
@@ -2731,7 +2748,7 @@ function wireAccExpand(){
 function loadAccounts(){
   var L=document.getElementById('accLoading'),E=document.getElementById('accError'),B=document.getElementById('accBody');
   L.style.display='block';E.style.display='none';B.style.display='none';
-  fetch(PROXY_BASE+'/api/accounts-cashflow?range='+encodeURIComponent(accRange)+'&deviceId='+encodeURIComponent(getDeviceId()))
+  fetch(PROXY_BASE+'/api/accounts-cashflow?range='+encodeURIComponent(accRange)+(accRange==='custom'?'&from='+encodeURIComponent(document.getElementById('accFrom').value)+'&to='+encodeURIComponent(document.getElementById('accTo').value):'')+'&deviceId='+encodeURIComponent(getDeviceId()))
     .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
     .then(function(d){accData=d;accLoaded=true;L.style.display='none';B.style.display='block';renderAccounts();})
     .catch(function(err){L.style.display='none';E.style.display='block';E.textContent='Could not load cash flow ('+err.message+').';});
