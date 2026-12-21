@@ -74,6 +74,7 @@ body{min-width:0}
 </head>
 <body>
 <div class="wrap">
+ <div class="mp" id="tlsw" style="display:none;margin-bottom:10px"></div>
  <div class="top">
   <div class="mark" id="who" style="font-size:24px;font-family:'Instrument Serif',serif">Team Lead Dashboard</div>
   <div class="tools">
@@ -130,6 +131,21 @@ const ML=k=>MON[+k.slice(5)-1]+' '+k.slice(0,4);
 const MS=k=>MON[+k.slice(5)-1].slice(0,3)+' '+k.slice(2,4);
 const dl=d=>d?(+d.slice(8))+' '+MON[+d.slice(5,7)-1].slice(0,3):'';
 let D=null,id=null,open={},A=null,asub='today',aSel=null;
+let TLQ='';
+function tlq(){return TLQ?'&tl='+encodeURIComponent(TLQ):''}
+function startAll(){renderAct();load();loadAct();loadUnt()}
+function initTL(){
+ fetch('https://tripoly-proxy.onrender.com/api/team-lead/switcher?deviceId='+encodeURIComponent(id)).then(r=>r.ok?r.json():null).catch(()=>null).then(s=>{
+  if(s&&s.leads&&s.leads.length){
+   let saved='';try{saved=localStorage.getItem('tripoly_tl_pick')||''}catch(e){}
+   TLQ=s.leads.some(x=>x.id===saved)?saved:s.leads[0].id;
+   const bar=document.getElementById('tlsw');bar.style.display='flex';
+   bar.innerHTML=s.leads.map(x=>'<button data-t="'+x.id+'" class="'+(x.id===TLQ?'on':'')+'">'+esc(x.name)+', '+esc(x.division)+'</button>').join('');
+   bar.querySelectorAll('button').forEach(b=>b.onclick=()=>{TLQ=b.dataset.t;try{localStorage.setItem('tripoly_tl_pick',TLQ)}catch(e){};bar.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));D=null;A=null;U=null;aSel=null;uSel=null;open={};startAll()});
+  }
+  startAll();
+ });
+}
 function setTheme(t){document.documentElement.dataset.theme=t==='dark'?'dark':'';document.querySelectorAll('#theme button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));try{localStorage.setItem('tripoly-sm-v4-theme',t)}catch(e){}}
 document.querySelectorAll('#theme button').forEach(b=>b.onclick=()=>setTheme(b.dataset.t));
 try{if(localStorage.getItem('tripoly-sm-v4-theme')==='dark')setTheme('dark')}catch(e){}
@@ -221,7 +237,7 @@ const REF={};
 function needRefs(items){
  const miss=[...new Set(items.map(i=>i.lid).filter(x=>x&&!(x in REF)))];
  if(!miss.length)return Promise.resolve(false);
- return fetch('https://tripoly-proxy.onrender.com/api/team-lead/lead-refs?deviceId='+encodeURIComponent(id)+'&ids='+miss.slice(0,100).join(',')).then(r=>r.json()).then(d=>{miss.forEach(x=>{REF[x]=(d.refs&&d.refs[x])||''});return true}).catch(()=>false);
+ return fetch('https://tripoly-proxy.onrender.com/api/team-lead/lead-refs?deviceId='+encodeURIComponent(id)+tlq()+'&ids='+miss.slice(0,100).join(',')).then(r=>r.json()).then(d=>{miss.forEach(x=>{REF[x]=(d.refs&&d.refs[x])||''});return true}).catch(()=>false);
 }
 function renderDetail(){
  if(!aSel||!A){$('#actd').innerHTML='';return}
@@ -235,7 +251,7 @@ function renderDetail(){
 }
 function loadAct(){
  const want=asub;
- fetch('https://tripoly-proxy.onrender.com/api/team-lead/activity?deviceId='+encodeURIComponent(id)+'&sub='+want).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{if(want!==asub)return;A=d;renderAct()}).catch(()=>{if(want===asub)$('#act').innerHTML='<p class="empty">Call and quote data could not be loaded just now. It may still be warming up, so try again in a minute.</p>'});
+ fetch('https://tripoly-proxy.onrender.com/api/team-lead/activity?deviceId='+encodeURIComponent(id)+tlq()+'&sub='+want).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{if(want!==asub)return;A=d;renderAct()}).catch(()=>{if(want===asub)$('#act').innerHTML='<p class="empty">Call and quote data could not be loaded just now. It may still be warming up, so try again in a minute.</p>'});
 }
 
 let U=null,uSel=null;
@@ -275,19 +291,19 @@ function renderUntD(){
  $('#untd').innerHTML='<div class="det"><h4>'+ttl+(total>items.length||items.length>200?' <span style="color:var(--mute);font-weight:500">(latest '+shown.length+' of '+fmtI(total)+')</span>':'')+'</h4><table class="tbl"><colgroup><col style="width:12%"><col style="width:22%">'+(all?'<col style="width:16%">':'')+'<col style="width:'+(all?'18':'24')+'%"><col style="width:12%">'+(nev?'':'<col style="width:'+(all?'10':'16')+'%">')+'<col style="width:10%"></colgroup><tr><th>Lead Ref No</th><th>Lead</th>'+(all?'<th>Owner</th>':'')+'<th>Stage</th><th>Created</th>'+(nev?'':'<th>Last call</th>')+'<th class="r">'+(nev?'Days waiting':'Days since call')+'</th></tr>'+shown.map(i=>'<tr><td>'+esc(i.ref||'–')+'</td><td><a href="'+esc(i.link)+'" target="_blank" rel="noopener">'+esc(i.label||'(no name)')+'</a></td>'+(all?'<td>'+esc(i.o)+'</td>':'')+'<td>'+esc(i.stage)+'</td><td>'+dl(i.created)+' '+i.created.slice(2,4)+'</td>'+(nev?'':'<td>'+dl(i.last.slice(0,10))+', '+i.last.slice(11)+'</td>')+'<td class="r"><b>'+ageD(nev?i.created:i.last)+'</b></td></tr>').join('')+'</table></div>';
 }
 function loadUnt(){
- fetch('https://tripoly-proxy.onrender.com/api/team-lead/untouched?deviceId='+encodeURIComponent(id)).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{U=d;renderUnt()}).catch(()=>{$('#unt').innerHTML='<p class="empty">Untouched leads could not be loaded just now. Try again in a minute.</p>'});
+ fetch('https://tripoly-proxy.onrender.com/api/team-lead/untouched?deviceId='+encodeURIComponent(id)+tlq()).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{U=d;renderUnt()}).catch(()=>{$('#unt').innerHTML='<p class="empty">Untouched leads could not be loaded just now. Try again in a minute.</p>'});
 }
 function gate(msg){const g=$('#gate');g.style.display='block';g.style.cssText+=';max-width:560px;margin:18vh auto;padding:0 24px;font-size:17px;line-height:1.6;text-align:center;color:var(--ink2)';g.innerHTML='<p>'+msg+'</p>';document.querySelector('.wrap').style.display='none'}
 function load(m){
  $('#liveTxt').textContent='Loading…';
- fetch('https://tripoly-proxy.onrender.com/api/team-lead/data?deviceId='+encodeURIComponent(id)+(m?'&month='+m:'')).then(r=>{if(r.status===403)throw new Error('403');if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{
+ fetch('https://tripoly-proxy.onrender.com/api/team-lead/data?deviceId='+encodeURIComponent(id)+tlq()+(m?'&month='+m:'')).then(r=>{if(r.status===403)throw new Error('403');if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{
   D=d;render();$('#liveTxt').textContent='Live, updated '+new Date(d.asOf).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})+' IST';$('#liveDot').style.background='var(--good)';
  }).catch(e=>gate(e.message==='403'?'This device is not set up as a team lead. Ask the admin to turn on Team Lead access for your email.':'Live data could not be loaded just now. Please refresh in a minute; the server may be waking up.'));
 }
 (function(){
  try{id=localStorage.getItem('tripoly_device_id')}catch(e){}
  if(!id){gate('This device does not have access. Open this from the Team tab on an approved device.');return}
- renderAct();load();loadAct();loadUnt();
+ initTL();
 })();
 </script>
 </body></html>
