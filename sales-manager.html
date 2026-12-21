@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta http-equiv="Cache-Control" content="no-cache"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sales Manager Dashboard</title>
+<link rel="stylesheet" href="ceo-ink.css?v=20261201a">
+<style>
+body{min-width:0}
+.wrap{max-width:1840px;padding:0 28px 48px}
+.bar0{position:sticky;top:0;z-index:20;background:var(--bg);padding:12px 0 10px;margin-bottom:10px;border-bottom:1px solid var(--line)}
+.bar0 .row{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
+.bar0 h1{font-family:var(--serif);font-weight:400;font-size:40px;line-height:1}
+.bar0 p{font-size:13px;color:var(--ink2);margin-top:5px}
+.nav{display:flex;gap:18px;margin-top:10px;font-size:13px;font-weight:700}
+.nav a{color:var(--ink2);text-decoration:none;padding-bottom:3px;border-bottom:2px solid transparent}
+.nav a:hover{color:var(--ink);border-bottom-color:var(--ink)}
+.ctl{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.mp{display:flex;gap:6px;flex-wrap:wrap}
+.mp button,.mini button{font:inherit;font-size:13px;font-weight:600;padding:5px 13px;border-radius:999px;border:1px solid var(--line2);background:var(--panel);color:var(--ink2);cursor:pointer}
+.mp button.on,.mini button.on{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.mini{display:flex;gap:6px;flex-wrap:wrap}
+.dv{display:inline-flex;border:1px solid var(--line2);border-radius:999px;overflow:hidden;background:var(--panel)}
+.dv button{font:inherit;font-size:13px;font-weight:700;padding:5px 15px;border:0;background:transparent;color:var(--ink2);cursor:pointer}
+.dv button.on{background:var(--ink);color:var(--panel)}
+.demo{background:var(--panel2);border:1px dashed var(--warn);border-radius:10px;padding:8px 14px;font-size:12.5px;color:var(--ink2);margin-bottom:12px}
+.sect{margin:22px 0 10px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;scroll-margin-top:96px}
+.sect h2{font-family:var(--serif);font-weight:400;font-size:34px;line-height:1}
+.sect span{font-size:13px;color:var(--mute)}
+.kps{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin:2px 0 14px}
+.kps.k3{grid-template-columns:repeat(3,1fr)}
+.kps.k2{grid-template-columns:repeat(2,1fr)}
+.kp{border:1px solid var(--line);border-radius:12px;padding:12px 16px;background:var(--panel);border-top:3px solid var(--c,var(--ink))}
+.kp b{display:block;font-family:var(--serif);font-weight:400;font-size:36px;line-height:1}
+.kp span{display:block;font-size:12.5px;color:var(--ink2);font-weight:700;margin-top:5px}
+.kp small{display:block;font-size:11.5px;color:var(--mute);margin-top:3px;line-height:1.35}
+.panel{padding:16px 20px;border-radius:14px;margin-bottom:14px}
+.ph{margin-bottom:8px;display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap}
+.ph h3{font-family:var(--serif);font-weight:400;font-size:26px;line-height:1.05}
+.ph p{font-size:12.5px;color:var(--mute);margin-top:4px}
+.tbl{width:100%;table-layout:fixed;font-size:13px;margin-top:4px;border-collapse:collapse}
+.tbl th{padding:6px 8px;font-size:12px;text-align:left;color:var(--mute);font-weight:700;border-bottom:1px solid var(--line2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tbl td{padding:6px 8px;vertical-align:middle;border-bottom:1px solid var(--line);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tbl .r{text-align:right}.tbl th.r{text-align:right}.tbl .c{text-align:center}.tbl th.c{text-align:center}.tbl .nm{font-weight:700}
+.tbl tr.tot td{font-weight:700;border-top:1px solid var(--ink);border-bottom:0}
+.tbl a{color:var(--ink);font-weight:600}
+.bar{display:inline-block;height:9px;border-radius:5px;vertical-align:middle;min-width:3px}
+.num{font:inherit;font-weight:700;border:1px solid var(--line2);background:var(--panel);color:var(--ink);border-radius:999px;padding:2px 11px;min-width:42px;cursor:pointer}
+.num.warn{border-color:var(--warn);color:var(--warn)}
+.num.bad{border-color:var(--bad);color:var(--bad)}
+.zero{opacity:.35}
+.det{background:var(--panel2);border-radius:8px;padding:6px 10px;margin:6px 0 8px}
+.det h4{font-size:13px;margin:2px 0 4px}
+.det .tbl td,.det .tbl th{padding:4px 8px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.msg{padding:14px;color:var(--mute);font-size:13.5px}
+.err{color:var(--bad)}
+.age{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 8px}
+.age button{flex:1;min-width:88px;font:inherit;text-align:center;background:var(--panel2);border:2px solid transparent;border-radius:10px;padding:8px;cursor:pointer;color:var(--ink)}
+.age button.on{border-color:var(--ink)}
+.age b{display:block;font-family:var(--serif);font-weight:400;font-size:26px;line-height:1}
+.age span{font-size:11.5px;color:var(--mute)}
+.sub2{font-size:12px;font-weight:800;color:var(--ink2);padding:10px 8px 2px;letter-spacing:.02em}
+.sub2 em{font-style:normal;font-weight:600;color:var(--mute)}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden}
+.seg button{font:inherit;font-size:12.5px;font-weight:700;padding:5px 14px;border:0;background:transparent;color:var(--ink2);cursor:pointer}
+.seg button.on{background:var(--ink);color:var(--panel)}
+select.dd{font:inherit;font-size:12.5px;padding:4px 9px;border-radius:8px;border:1px solid var(--line2);background:var(--panel);color:var(--ink)}
+.foot{font-size:12px;color:var(--mute);margin-top:6px}
+@media(max-width:1100px){.kps{grid-template-columns:repeat(3,1fr)}.two{grid-template-columns:1fr}}
+</style></head>
+<body>
+<div class="wrap">
+ <div class="bar0">
+  <div class="row">
+   <div><h1>Sales Manager</h1><p id="sub">Loading…</p></div>
+   <div class="ctl">
+    <div class="mp" id="rng"><button data-r="today" class="on">Today</button><button data-r="week">This Week</button><button data-r="lastWeek">Last Week</button><button data-r="month">This Month</button><button data-r="lastMonth">Last Month</button><button data-r="currentFY">Current FY</button><button data-r="prevFY">Last FY</button></div>
+    <div class="dv" id="dvs"><button data-d="both" class="on">Both</button><button data-d="git">GIT</button><button data-d="fit">FIT</button></div>
+   </div>
+  </div>
+  <div class="nav"><a href="#perf">Performance</a><a href="#pipe">Live pipeline</a><a href="#unt">Untouched by calls</a><a href="#act">Call &amp; quote activity</a><a href="#disc">Follow-up discipline</a><a href="#inc">Incentives</a></div>
+ </div>
+ <div class="demo" id="demo" style="display:none"><b>Layout preview.</b> Every number on this page is sample data, so you can judge the design in one go. The real page loads live data from the dashboard.</div>
+
+ <div class="sect" id="perf"><h2>Performance</h2><span>follows the period above</span></div>
+ <div id="perfBody"><div class="msg">Loading…</div></div>
+
+ <div class="sect" id="pipe"><h2>Live pipeline</h2><span id="pipeSub">as of now, independent of the period</span></div>
+ <div id="pipeBody"><div class="msg">Loading…</div></div>
+
+ <div class="sect" id="unt"><h2>Untouched by calls</h2><span>open leads nobody has reached, by owner</span></div>
+ <div id="untBody"><div class="msg">Loading…</div></div>
+
+ <div class="sect" id="act"><h2>Call &amp; quote activity</h2><span>its own range · calls are not split by FIT/GIT</span></div>
+ <div class="mini" id="actSub" style="margin-bottom:10px"><button data-s="today" class="on">Today</button><button data-s="yesterday">Yesterday</button><button data-s="month">This Month</button><button data-s="lastmonth">Last Month</button></div>
+ <div id="actBody"><div class="msg">Loading…</div></div>
+
+ <div class="sect" id="disc"><h2>Follow-up discipline</h2><span>who has not been worked, by owner</span></div>
+ <div id="discBody"><div class="msg">Loading…</div></div>
+
+ <div class="sect" id="inc"><h2>Incentives</h2><span id="incSub">as stored in CRM · not recalculated here</span></div>
+ <div class="mini" id="incM" style="margin-bottom:10px"></div>
+ <div id="incBody"><div class="msg">Loading…</div></div>
+</div>
+
+<script>
+const API='https://tripoly-proxy.onrender.com';
+const DEMO=/[?&]demo=1/.test(location.search);
+const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $=s=>document.querySelector(s);
+const inr=v=>{v=Number(v)||0;return v>=1e7?'₹'+(v/1e7).toFixed(2)+'Cr':v>=1e5?'₹'+(v/1e5).toFixed(2)+'L':'₹'+Math.round(v).toLocaleString('en-IN')};
+let R='today',DV='both',AS='today',id=null;
+let P=null,PL=null,AC=null,UC=null,UW=null,UCH='calls',UDEPT='presales',HB=null;
+const REG={},TTL={},SEL={};
+
+/* ---------- sample data (preview only) ---------- */
+function demo(){
+ const it=(n,s)=>({label:'Sample lead '+n,sub:s,link:'#'});
+ const rows=(a)=>a.map((x,i)=>({id:'o'+i,name:x[0],count:x[1],newLeads:x[2]||0,dur:x[3],pax:x[4],revenue:x[5],items:[it(i+1,'Quote Sent'),it(i+2,'New')].slice(0,Math.min(2,x[1])),newItems:x[2]?[it(i+3,'Meta Ads · 2026-12-21')]:[]}));
+ const O=['Owner A','Owner B','Owner C','Owner D','Owner E'];
+ const call=(n)=>({total:{count:n*3,dur:'1:12:30'},groups:[{div:'FIT',count:n*2,dur:'48:10',byOwner:rows(O.slice(0,4).map((o,i)=>[o,n-i,0,'12:0'+i]))},{div:'GIT',count:n,dur:'24:20',byOwner:rows(O.slice(0,3).map((o,i)=>[o,Math.max(1,n-i-2),0,'08:1'+i]))}]});
+ return {
+  perf:{periodLabel:'Today (sample)',startDate:'2026-12-21',endDate:'2026-12-21',
+   leads:{total:112,bySource:rows([['Meta Ads',48],['Google Ads',27],['Website',19],['WhatsApp',11],['Referral',7]]),byBranch:rows([['Thane',61],['Nashik',33],['Surat',18]]),byOwner:rows([[O[0],34,12],[O[1],29,6],[O[2],21,0],[O[3],16,3],[O[4],12,1]])},
+   conversions:{total:{count:9,revenue:1840000},conversionPct:8.0,byOwner:rows([[O[0],4,0,0,14,820000],[O[1],3,0,0,9,610000],[O[2],2,0,0,5,410000]]),byBranch:rows([['Thane',5,0,0,17,1100000],['Nashik',3,0,0,8,560000],['Surat',1,0,0,3,180000]])},
+   quality:{junk:8,justExploring:14}},
+  pipe:{asOf:'21 Dec, 5:45 pm',
+   funnel:rows([['New',142],['Attempted to Contact',96],['Following Up',74],['Quote Requested',41],['Quote Sent',58],['Negotiation',19],['Finalizing Availability',8]]).map(r=>({stage:r.name,count:r.count,items:r.items})),
+   hotWarm:{total:63,aging:{'0-3':21,'4-7':18,'8-14':14,'15+':10},byOwner:rows([[O[0],19],[O[1],16],[O[2],12],[O[3],10],[O[4],6]]),byBucket:{'0-3':rows([[O[0],7],[O[1],6],[O[2],8]]),'4-7':rows([[O[0],6],[O[1],5],[O[3],7]]),'8-14':rows([[O[1],5],[O[2],4],[O[4],5]]),'15+':rows([[O[0],6],[O[3],3],[O[4],1]])}},
+   discipline:{staleDays:3,stalled:{total:47,byOwner:rows([[O[0],15],[O[1],12],[O[2],9],[O[3],7],[O[4],4]])},untouched:{total:23,windowDays:7,byOwner:rows([[O[0],9],[O[1],7],[O[3],5],[O[4],2]])},
+    untouchedTT:{totals:{never:31,earlier:57},rows:[{id:'o0',name:O[0],never:{count:12,items:[{ref:'TRIP-0001',label:'Sample lead',stage:'New',created:'2026-12-10',last:'',link:'#'}]},earlier:{count:19,items:[]}},{id:'o1',name:O[1],never:{count:9,items:[]},earlier:{count:17,items:[]}},{id:'o2',name:O[2],never:{count:6,items:[]},earlier:{count:12,items:[]}},{id:'o3',name:O[3],never:{count:4,items:[]},earlier:{count:9,items:[]}}]}}},
+  act:{label:'Today (sample)',startDate:'2026-12-21',endDate:'2026-12-21',computedAt:'17:50',calls:{outAns:call(14),outMiss:call(6),inAns:call(5),inMiss:call(3)},quotes:{total:27,groups:[{div:'FIT',count:18,byOwner:rows([[O[0],7],[O[1],6],[O[2],5]])},{div:'GIT',count:9,byOwner:rows([[O[0],4],[O[3],5]])}]}},
+  inc:{month:'2026-12',months:['2026-10','2026-11','2026-12'],rows:[
+   {id:'a',name:'Person A',designation:'Travel Expert - FIT Sales',team:'FIT',target:30,achieved:32,pct:106.67,amount:8000,status:'Calculated'},
+   {id:'b',name:'Person B',designation:'Travel Expert - FIT Sales',team:'FIT',target:10,achieved:4,pct:40,amount:0,status:'Calculated'},
+   {id:'c',name:'Person C',designation:'Team Lead - FIT Sales',team:'FIT',target:115,achieved:46,pct:40,amount:0,status:'Calculated'},
+   {id:'d',name:'Person D',designation:'Travel Expert - GIT Sales',team:'FD',target:12,achieved:10,pct:83.33,amount:5300,status:'Calculated'},
+   {id:'e',name:'Person E',designation:'Travel Expert - GIT Sales',team:'FD',target:15,achieved:2,pct:13.33,amount:0,status:'Calculated'},
+   {id:'f',name:'Person F',designation:'Team Lead - GIT Sales',team:'FD',target:82,achieved:16,pct:19.51,amount:0,status:'Calculated'},
+   {id:'g',name:'Person G',designation:'Manager - Sales',team:'Management',target:289,achieved:146,pct:50.52,amount:3650,status:'Calculated'},
+   {id:'h',name:'Person H',designation:'Pre Sales Executive',team:'Pre Sales',target:null,achieved:null,pct:null,amount:100,status:'Calculated'}]},
+  wz:{dept:'presales',since:'2026-12-14',totals:{never:7,earlier:12},rows:[{id:'p1',name:'Pre Sales Owner',never:{count:7,items:[{ref:'TRIP-0002',label:'Sample lead',stage:'New',created:'2026-12-18',last:'',link:'#'}]},earlier:{count:12,items:[]}}]}
+ };
+}
+const DM=DEMO?demo():null;
+
+/* ---------- generic table with click-to-open leads ---------- */
+const B=(key,i,v,n,cls)=>n?`<button class="num ${cls||''}" data-k="${key}" data-i="${i}" data-v="${v}">${n}</button>`:'<span class="zero">0</span>';
+function T(key,rows,cfg){
+ rows=rows||[];REG[key]=rows;TTL[key]=cfg;
+ if(!rows.length)return '<div class="msg">'+(cfg.empty||'No data in this view.')+'</div>';
+ const val=cfg.val||(r=>r.count||0),mx=Math.max(1,...rows.map(val));
+ const cols=cfg.cols||[{h:cfg.label||'Count',w:'14%',cls:'r',f:(r,i)=>B(key,i,'all',r.count,cfg.btn)}];
+ const cg='<colgroup><col style="width:'+(cfg.nameW||'26%')+'"><col>'+cols.map(c=>'<col style="width:'+c.w+'">').join('')+'</colgroup>';
+ const head='<thead><tr><th>'+(cfg.nameH||'Name')+'</th><th></th>'+cols.map(c=>'<th class="'+(c.cls||'')+'">'+c.h+'</th>').join('')+'</tr></thead>';
+ const body=rows.slice(0,cfg.limit||15).map((r,i)=>'<tr><td class="nm" title="'+esc(r.name)+'">'+esc(r.name)+'</td><td><span class="bar" style="width:'+Math.max(3,Math.round(100*val(r)/mx))+'%;max-width:100%;background:'+cfg.color+'"></span></td>'+cols.map(c=>'<td class="'+(c.cls||'')+'">'+c.f(r,i)+'</td>').join('')+'</tr>').join('');
+ let tot='';
+ if(cfg.total)tot='<tr class="tot"><td>'+(cfg.total.label||'Total')+'</td><td></td>'+cols.map((c,j)=>'<td class="'+(c.cls||'')+'">'+(cfg.total.cells[j]==null?'':cfg.total.cells[j])+'</td>').join('')+'</tr>';
+ return '<table class="tbl">'+cg+head+'<tbody>'+body+tot+'</tbody></table><div id="det_'+key+'"></div>';
+}
+function showDet(key){
+ const box=document.getElementById('det_'+key);if(!box)return;
+ const s=SEL[key];if(!s){box.innerHTML='';return}
+ const [i,v]=s.split('|'),r=(REG[key]||[])[+i];if(!r){box.innerHTML='';return}
+ const cfg=TTL[key]||{};
+ const items=v==='new'?(r.newItems||[]):(r.items||[]),total=v==='new'?(r.newLeads||0):(r.count||0);
+ box.innerHTML='<div class="det"><h4>'+esc(r.name)+' · '+(v==='new'?'New leads only':(cfg.what||'Leads'))+' · '+total+(total>items.length?' <span style="color:var(--mute);font-weight:500">('+items.length+' shown)</span>':'')+'</h4>'+
+  '<table class="tbl"><thead><tr><th style="width:55%">Lead</th><th>Detail</th></tr></thead><tbody>'+
+  (items.length?items.map(x=>'<tr><td><a href="'+esc(x.link)+'" target="_blank" rel="noopener">'+esc(x.label)+'</a></td><td>'+esc(x.sub)+'</td></tr>').join(''):'<tr><td colspan="2" style="color:var(--mute)">No records.</td></tr>')+'</tbody></table></div>';
+}
+function kp(v,l,c,d){return '<div class="kp" style="--c:'+c+'"><b>'+v+'</b><span>'+l+'</span>'+(d?'<small>'+d+'</small>':'')+'</div>'}
+function panel(title,sub,inner,right){return '<div class="panel"><div class="ph"><div><h3>'+title+'</h3>'+(sub?'<p>'+sub+'</p>':'')+'</div>'+(right||'')+'</div>'+inner+'</div>'}
+const sumN=(rows,f)=>(rows||[]).reduce((s,r)=>s+(f(r)||0),0);
+
+/* ---------- Performance ---------- */
+function renderPerf(){
+ const d=P,c=d.conversions||{total:{}},q=d.quality||{},L=d.leads||{};
+ $('#sub').textContent=(d.periodLabel||'')+' · '+(DV==='both'?'FIT + GIT':DV.toUpperCase())+' · '+d.startDate+' → '+d.endDate;
+ const pct=c.conversionPct==null?'—':c.conversionPct.toFixed(1)+'%';
+ const lo=L.byOwner||[];
+ $('#perfBody').innerHTML=
+  '<div class="kps">'+kp(L.total||0,'Leads created','var(--leis)')+kp((c.total&&c.total.count)||0,'Confirmations','var(--good)')+kp(pct,'Conversion','var(--good)')+kp(inr((c.total&&c.total.revenue)||0),'Revenue','var(--good)')+kp(q.junk||0,'Junk leads','var(--bad)')+kp(q.justExploring||0,'Just exploring','var(--warn)')+'</div>'+
+  panel('Leads by owner','Click a number to see the leads · each opens in Zoho CRM · New = still in stage New',
+   T('lo',lo,{color:'var(--leis)',nameW:'24%',cols:[{h:'Leads',w:'12%',cls:'r',f:(r,i)=>B('lo',i,'all',r.count)},{h:'New leads',w:'12%',cls:'r',f:(r,i)=>B('lo',i,'new',r.newLeads,'warn')}],total:{label:'All owners',cells:[sumN(lo,r=>r.count),sumN(lo,r=>r.newLeads)]}}))+
+  '<div class="two">'+panel('Leads by source','',T('src',L.bySource,{color:'var(--leis)',nameW:'34%',cols:[{h:'Leads',w:'16%',cls:'r',f:(r,i)=>B('src',i,'all',r.count)}]}))+
+   panel('Leads by branch','',T('br',L.byBranch,{color:'var(--grp)',nameW:'34%',cols:[{h:'Leads',w:'16%',cls:'r',f:(r,i)=>B('br',i,'all',r.count)}]}))+'</div>'+
+  '<div class="two">'+panel('Confirmations by owner','',convT('co',c.byOwner))+panel('Confirmations by branch','',convT('cb',c.byBranch))+'</div>';
+}
+function convT(key,rows){return T(key,rows,{color:'var(--good)',val:r=>r.revenue||0,what:'Confirmations',empty:'No confirmations in this view.',cols:[{h:'Confirmed',w:'15%',cls:'r',f:(r,i)=>B(key,i,'all',r.count)},{h:'Pax',w:'9%',cls:'r',f:r=>r.pax||0},{h:'Revenue',w:'17%',cls:'r',f:r=>'<b>'+inr(r.revenue)+'</b>'}]})}
+
+/* ---------- Live pipeline + follow-up discipline ---------- */
+function hotList(){
+ const hw=PL.hotWarm||{},rows=(HB&&hw.byBucket&&hw.byBucket[HB])?hw.byBucket[HB]:(hw.byOwner||[]);
+ return T('hot',rows,{color:'var(--bad)',what:'Hot/Warm leads',cols:[{h:'Leads',w:'14%',cls:'r',f:(r,i)=>B('hot',i,'all',r.count)}]});
+}
+function renderPipe(){
+ const d=PL,hw=d.hotWarm||{aging:{}},ag=hw.aging||{};
+ $('#pipeSub').textContent='as of '+(d.asOf||'now')+' · independent of the period';
+ const fun=(d.funnel||[]).map(f=>({name:f.stage,count:f.count,items:f.items}));
+ const tiles=['0-3','4-7','8-14','15+'].map(k=>'<button data-b="'+k+'" class="'+(HB===k?'on':'')+'"><b style="color:'+(k==='0-3'?'var(--good)':k==='4-7'?'var(--warn)':'var(--bad)')+'">'+(ag[k]||0)+'</b><span>'+k+' days</span></button>').join('');
+ $('#pipeBody').innerHTML='<div class="two">'+
+  panel('Pipeline funnel','working stages · click a number to see the leads',T('fun',fun,{color:'var(--leis)',nameW:'32%',nameH:'Stage',what:'Leads in this stage',cols:[{h:'Leads',w:'14%',cls:'r',f:(r,i)=>B('fun',i,'all',r.count)}],limit:20,total:{label:'Working stages',cells:[sumN(fun,r=>r.count)]}}))+
+  panel('Open Hot / Warm · '+(hw.total||0)+' leads','aging since last stage move · click an age to filter · click again to clear','<div class="age" id="age">'+tiles+'</div><div id="hotList">'+hotList()+'</div>')+'</div>';
+ document.querySelectorAll('#age button').forEach(b=>b.onclick=()=>{HB=(HB===b.dataset.b)?null:b.dataset.b;SEL.hot=null;document.querySelectorAll('#age button').forEach(x=>x.classList.toggle('on',x.dataset.b===HB));$('#hotList').innerHTML=hotList()});
+}
+const UCFG={
+ calls:{title:'Untouched by calls (Tata Tele)',sub:'Open leads created from 1 Sep 2026 till yesterday, by last Tata Tele call · all owners',a:'Not touched today',ad:'open leads with no call today',n:'Never called',nd:'no call ever recorded',e:'Called before, not today',ed:'last call yesterday or earlier',last:'Last call',noun:'called'},
+ wz:{title:'Untouched by WhatsApp (Wazzup)',sub:'',a:'Not messaged today',ad:'open leads with no WhatsApp message today',n:'Never messaged',nd:'no WhatsApp message ever sent',e:'Messaged before, not today',ed:'last message yesterday or earlier',last:'Last WhatsApp',noun:'messaged'}
+};
+function untBlock(U,cfg,ns){
+ if(!U||!U.rows)return '<div class="msg">'+cfg.title+' could not be loaded just now.</div>';
+ const Tt=U.totals||{never:0,earlier:0},tot=(Tt.never||0)+(Tt.earlier||0);
+ REG['u'+ns]=U.rows;TTL['u'+ns]={cfg,U};
+ const mx=Math.max(1,...U.rows.map(r=>r.never.count+r.earlier.count));
+ const ub=(i,k,n,cls)=>n?`<button class="num ${cls}" data-u="${ns}" data-i="${i}" data-k="${k}">${n}</button>`:'<span class="zero">0</span>';
+ const rows=U.rows.map((r,i)=>{const n=r.never.count,e=r.earlier.count;return '<tr><td class="nm">'+esc(r.name)+'</td><td><span style="display:flex;align-items:center;gap:8px"><span style="display:flex;height:9px;border-radius:5px;overflow:hidden;gap:2px;width:'+Math.max(4,Math.round(100*(n+e)/mx))+'%"><i style="flex:'+n+';background:var(--bad)"></i><i style="flex:'+e+';background:var(--warn)"></i></span><b>'+(n+e)+'</b></span></td><td class="c">'+ub(i,'never',n,'bad')+'</td><td class="c">'+ub(i,'earlier',e,'warn')+'</td></tr>'}).join('');
+ return '<div class="kps k3" style="margin-top:10px">'+kp(tot,cfg.a,'var(--leis)',cfg.ad)+kp(Tt.never,cfg.n,'var(--bad)',cfg.nd)+kp(Tt.earlier,cfg.e,'var(--warn)',cfg.ed)+'</div>'+
+  (U.rows.length?'<table class="tbl"><colgroup><col style="width:24%"><col><col style="width:16%"><col style="width:20%"></colgroup><thead><tr><th>Owner</th><th>'+cfg.a+'</th><th class="c">'+cfg.n+'</th><th class="c">'+cfg.e+'</th></tr></thead><tbody>'+rows+
+   '<tr class="tot"><td>All owners</td><td>'+tot+'</td><td class="c">'+Tt.never+'</td><td class="c">'+Tt.earlier+'</td></tr></tbody></table>':'<div class="msg">No untouched leads for this selection.</div>')+'<div id="det_u'+ns+'"></div>';
+}
+function untDet(ns){
+ const box=document.getElementById('det_u'+ns);if(!box)return;const s=SEL['u'+ns];if(!s){box.innerHTML='';return}
+ const [i,k]=s.split('|'),{cfg}=TTL['u'+ns],r=REG['u'+ns][+i];if(!r){box.innerHTML='';return}
+ const items=r[k].items,total=r[k].count;
+ box.innerHTML='<div class="det"><h4>'+esc(r.name)+' · '+(k==='never'?'never '+cfg.noun:cfg.noun+' before, not today')+' · '+total+(total>items.length?' <span style="color:var(--mute);font-weight:500">(latest '+items.length+' shown)</span>':'')+'</h4><table class="tbl"><thead><tr><th style="width:15%">Lead Ref</th><th>Lead</th><th style="width:18%">Stage</th><th style="width:11%">Created</th><th style="width:15%">'+cfg.last+'</th></tr></thead><tbody>'+
+  items.map(x=>'<tr><td>'+esc(x.ref)+'</td><td><a href="'+esc(x.link)+'" target="_blank" rel="noopener">'+esc(x.label)+'</a></td><td>'+esc(x.stage)+'</td><td>'+esc(x.created)+'</td><td>'+(esc(x.last)||'—')+'</td></tr>').join('')+'</tbody></table></div>';
+}
+function renderUnt(){
+ const cfg=UCFG[UCH],box=$('#untBox');if(!box)return;
+ $('#untTitle').textContent=cfg.title;$('#untSub').textContent=cfg.sub;$('#untDept').style.display=UCH==='wz'?'inline-block':'none';
+ if(UCH==='calls'){box.innerHTML=untBlock(UC,cfg,'c');return}
+ if(!UW){box.innerHTML='<div class="msg">Loading WhatsApp data…</div>';loadWz();return}
+ const sd=new Date(UW.since+'T00:00:00Z'),mn=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+ $('#untSub').textContent='FIT leads, open stages, created or modified from '+sd.getUTCDate()+' '+mn[sd.getUTCMonth()]+' (Monday of last week) till yesterday · '+(UW.dept==='presales'?'Pre Sales owners':'all owners');
+ box.innerHTML=untBlock(UW,cfg,'w');
+}
+function loadWz(){
+ if(DEMO){UW=DM.wz;renderUnt();return}
+ fetch(API+'/api/sales-manager-untouched-wz?dept='+encodeURIComponent(UDEPT)+'&deviceId='+encodeURIComponent(id)).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(d=>{if(UCH!=='wz')return;UW=d;renderUnt()}).catch(e=>{$('#untBox').innerHTML='<div class="msg err">Could not load WhatsApp data ('+esc(e.message)+').</div>'});
+}
+function renderUntSection(){
+ UC=(PL.discipline||{}).untouchedTT;
+ $('#untBody').innerHTML=
+  panel('<span id="untTitle"></span>','<span id="untSub"></span>','<div id="untBox"></div>',
+   '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div class="seg" id="untCh"><button data-c="calls" class="on">Calls (Tata Tele)</button><button data-c="wz">WhatsApp (Wazzup)</button></div><select class="dd" id="untDept" style="display:none"><option value="presales">Pre Sales</option><option value="all">All teams</option></select></div>');
+ UCH='calls';UW=null;UDEPT='presales';renderUnt();
+ document.querySelectorAll('#untCh button').forEach(b=>b.onclick=()=>{UCH=b.dataset.c;document.querySelectorAll('#untCh button').forEach(x=>x.classList.toggle('on',x===b));renderUnt()});
+ $('#untDept').onchange=function(){UDEPT=this.value;UW=null;renderUnt()};
+}
+function renderDisc(){
+ const dis=PL.discipline||{stalled:{},untouched:{}},st=dis.stalled||{},un=dis.untouched||{};
+ $('#discBody').innerHTML=
+  '<div class="kps k2">'+kp(st.total||0,'Stalled leads','var(--bad)','Active lead with no stage movement in '+(dis.staleDays||3)+' working days.')+kp(un.total||0,'Untouched by stage (last '+(un.windowDays||7)+'d)','var(--warn)','New / Attempted leads from the last '+(un.windowDays||7)+' days not yet actioned.')+'</div>'+
+  '<div class="two">'+panel('Stalled by owner','',T('st',st.byOwner,{color:'var(--bad)',what:'Stalled leads',cols:[{h:'Leads',w:'14%',cls:'r',f:(r,i)=>B('st',i,'all',r.count)}]}))+
+   panel('Untouched by stage, by owner','',T('un',un.byOwner,{color:'var(--warn)',what:'Untouched leads',cols:[{h:'Leads',w:'14%',cls:'r',f:(r,i)=>B('un',i,'all',r.count)}]}))+'</div>'+
+  '<div class="foot">Pipeline covers this-FY leads · click any number to open the leads in CRM.</div>';
+}
+
+/* ---------- Call & quote activity ---------- */
+function actCard(key,title,o,color,kind){
+ o=o||{};const gs=o.groups||[],multi=gs.length>1,show=multi?gs.filter(g=>(g.count||0)>0):gs;
+ const total=kind==='call'?((o.total||{}).count||0)+' · '+((o.total||{}).dur||'0:00'):(o.total||0);
+ const inner=show.some(g=>(g.byOwner||[]).length)?show.map((g,gi)=>{
+   const k=key+'_'+gi,rows=g.byOwner||[];
+   const head=multi?'<div class="sub2">'+esc(g.div)+' <em>— '+(g.count||0)+(kind==='call'?' · '+(g.dur||'0:00'):'')+'</em></div>':'';
+   const cols=[{h:kind==='call'?'Calls':'Quotes',w:'13%',cls:'r',f:(r,i)=>B(k,i,'all',r.count)}];
+   if(kind==='call')cols.push({h:'Talk time',w:'17%',cls:'r',f:r=>r.dur||'0:00'});
+   return head+(rows.length?T(k,rows,{color:color,nameW:'30%',what:kind==='call'?'Calls':'Quotes created',cols,limit:15}):'<div class="msg" style="padding:4px 8px">None.</div>');
+ }).join(''):'<div class="msg">No data in this view.</div>';
+ return '<div class="panel"><div class="ph"><div><h3>'+esc(title)+'</h3></div><b style="font-family:var(--serif);font-weight:400;font-size:26px">'+total+'</b></div>'+inner+'</div>';
+}
+function renderAct(){
+ const d=AC,cl=d.calls||{};
+ $('#actBody').innerHTML='<div class="foot" style="margin:0 0 8px">'+esc(d.label||'')+' · '+d.startDate+(d.startDate!==d.endDate?' → '+d.endDate:'')+(d.computedAt?' · updated '+d.computedAt+' IST':'')+'</div>'+
+  '<div class="two">'+actCard('oa','Outgoing · Answered',cl.outAns,'var(--good)','call')+actCard('om','Outgoing · Missed',cl.outMiss,'var(--bad)','call')+'</div>'+
+  '<div class="two">'+actCard('ia','Incoming · Answered',cl.inAns,'var(--leis)','call')+actCard('im','Incoming · Missed',cl.inMiss,'var(--warn)','call')+'</div>'+
+  actCard('qt','Quotes created ('+(DV==='both'?'FIT + GIT':DV.toUpperCase())+')',d.quotes,'#6B46C1','count');
+}
+
+/* ---------- Incentives (as stored in CRM) ---------- */
+let IM=null,INC=null;
+const TEAMS=[['FIT','FIT team'],['FD','GIT team (FD)'],['Pre Sales','Pre Sales'],['Management','Management'],['Operations','Operations'],['Ticketing','Ticketing'],['Retention','Retention'],['Nashik Branch','Nashik Branch'],['Surat Branch','Surat Branch']];
+const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const ML=k=>MN[+k.slice(5)-1]+' '+k.slice(0,4);
+const pcol=p=>p>=100?'var(--good)':p>=50?'var(--warn)':'var(--bad)';
+function renderInc(){
+ const d=INC,rows=d.rows||[];IM=d.month;
+ $('#incM').innerHTML=(d.months||[]).map(m=>'<button data-m="'+m+'" class="'+(m===d.month?'on':'')+'">'+ML(m)+'</button>').join('');
+ document.querySelectorAll('#incM button').forEach(b=>b.onclick=()=>{IM=b.dataset.m;loadInc()});
+ if(!rows.length){$('#incBody').innerHTML='<div class="msg">No incentive records for '+ML(d.month)+' in this view.</div>';return}
+ const total=sumN(rows,r=>r.amount),earn=rows.filter(r=>r.amount>0),top=rows.slice().sort((a,b)=>b.amount-a.amount)[0];
+ const names=[...new Set(rows.map(r=>r.team))],order=TEAMS.map(t=>t[0]);
+ names.sort((a,b)=>{const x=order.indexOf(a),y=order.indexOf(b);return (x<0?99:x)-(y<0?99:y)});
+ const label=t=>(TEAMS.find(x=>x[0]===t)||[t,t||'Other'])[1];
+ const prog=p=>p==null?'<span class="zero">–</span>':'<span class="bar" style="width:'+Math.min(100,Math.max(3,p))+'%;max-width:70%;background:'+pcol(p)+'"></span> '+Math.round(p)+'%';
+ const groups=names.map(t=>{
+  const g=rows.filter(r=>r.team===t).sort((a,b)=>b.amount-a.amount||(b.achieved||0)-(a.achieved||0));
+  const body=g.map(r=>'<tr><td class="nm">'+esc(r.name)+'</td><td>'+esc(r.designation)+'</td><td class="r">'+(r.target==null?'–':r.target)+'</td><td class="r"><b>'+(r.achieved==null?'–':r.achieved)+'</b></td><td>'+prog(r.pct)+'</td><td class="r">'+(r.amount?'<b>'+inr(r.amount)+'</b>':'<span class="zero">–</span>')+'</td><td>'+esc(r.status||'–')+'</td></tr>').join('');
+  return '<div class="sub2">'+esc(label(t))+' <em>— '+g.length+' '+(g.length===1?'person':'people')+' · '+inr(sumN(g,r=>r.amount))+'</em></div>'+
+   '<table class="tbl"><colgroup><col style="width:17%"><col style="width:24%"><col style="width:8%"><col style="width:8%"><col style="width:17%"><col style="width:13%"><col style="width:13%"></colgroup><thead><tr><th>Name</th><th>Designation</th><th class="r">Target</th><th class="r">Booked</th><th>Progress</th><th class="r">Incentive</th><th>Status</th></tr></thead><tbody>'+body+'</tbody></table>';
+ }).join('');
+ $('#incBody').innerHTML='<div class="kps k3">'+kp(inr(total),'Total incentive · '+ML(d.month),'var(--good)','sum of every record in this view, as in CRM')+kp(earn.length+' of '+rows.length,'People earning incentive','var(--leis)','records with an amount above zero')+kp(top&&top.amount?inr(top.amount):'–','Highest incentive','var(--grp)',top&&top.amount?esc(top.name):'')+'</div>'+
+  panel('Incentive by team','PAX booked against target for the month, and the incentive calculated in CRM · "Booked" and "Target" are PAX',groups)+
+  '<div class="foot">Targets, achievements and incentives come from CRM as they stand now. People who sell both Group and Leisure have one combined record. Team follows the Both / GIT / FIT switch: GIT shows the FD team, FIT shows the FIT team, Both shows everyone.</div>';
+}
+function loadInc(){$('#incBody').innerHTML='<div class="msg">Loading…</div>';if(DEMO){INC=DM.inc;renderInc();return}getJ('/api/sales-manager-incentives?division='+encodeURIComponent(DV)+(IM?'&month='+encodeURIComponent(IM):'')).then(d=>{INC=d;renderInc()}).catch(e=>fail('#incBody','incentives',e))}
+
+/* ---------- loading ---------- */
+const getJ=u=>fetch(API+u+(u.includes('?')?'&':'?')+'deviceId='+encodeURIComponent(id)).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()});
+function fail(sel,what,e){$(sel).innerHTML='<div class="msg err">Could not load '+what+' ('+esc(e.message)+').</div>'}
+function loadPerf(){$('#perfBody').innerHTML='<div class="msg">Loading…</div>';if(DEMO){P=DM.perf;renderPerf();return}getJ('/api/sales-manager?period='+encodeURIComponent(R)+'&division='+encodeURIComponent(DV)).then(d=>{P=d;renderPerf()}).catch(e=>fail('#perfBody','sales manager data',e))}
+function loadPipe(){['#pipeBody','#untBody','#discBody'].forEach(x=>$(x).innerHTML='<div class="msg">Loading…</div>');HB=null;if(DEMO){PL=DM.pipe;renderPipe();renderUntSection();renderDisc();return}getJ('/api/sales-manager-pipeline?division='+encodeURIComponent(DV)).then(d=>{PL=d;renderPipe();renderUntSection();renderDisc()}).catch(e=>{fail('#pipeBody','pipeline',e);fail('#untBody','untouched leads',e);fail('#discBody','follow-up data',e)})}
+function loadAct(){$('#actBody').innerHTML='<div class="msg">Loading…</div>';if(DEMO){AC=DM.act;renderAct();return}getJ('/api/sales-manager-activity?sub='+encodeURIComponent(AS)+'&division='+encodeURIComponent(DV)).then(d=>{AC=d;renderAct()}).catch(e=>fail('#actBody','activity',e))}
+
+document.addEventListener('click',e=>{
+ const b=e.target.closest?e.target.closest('.num'):null;if(!b)return;
+ if(b.dataset.u){const k='u'+b.dataset.u,v=b.dataset.i+'|'+b.dataset.k;SEL[k]=SEL[k]===v?null:v;untDet(b.dataset.u);return}
+ if(b.dataset.k){const k=b.dataset.k,v=b.dataset.i+'|'+b.dataset.v;SEL[k]=SEL[k]===v?null:v;showDet(k)}
+});
+document.querySelectorAll('#rng button').forEach(b=>b.onclick=()=>{R=b.dataset.r;document.querySelectorAll('#rng button').forEach(x=>x.classList.toggle('on',x===b));loadPerf()});
+document.querySelectorAll('#dvs button').forEach(b=>b.onclick=()=>{DV=b.dataset.d;document.querySelectorAll('#dvs button').forEach(x=>x.classList.toggle('on',x===b));loadPerf();loadInc();loadPipe();loadAct()});
+document.querySelectorAll('#actSub button').forEach(b=>b.onclick=()=>{AS=b.dataset.s;document.querySelectorAll('#actSub button').forEach(x=>x.classList.toggle('on',x===b));loadAct()});
+(function(){
+ if(DEMO)$('#demo').style.display='block';
+ else{try{id=localStorage.getItem('tripoly_device_id')}catch(e){}
+  if(!id){['#perfBody','#incBody','#pipeBody','#untBody','#discBody','#actBody'].forEach(s=>$(s).innerHTML='<div class="msg err">This device does not have access. Open this from the Sales Manager tab on an approved device.</div>');return}}
+ loadPerf();loadInc();loadPipe();loadAct();
+})();
+</script>
+</body></html>

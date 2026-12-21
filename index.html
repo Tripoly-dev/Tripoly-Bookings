@@ -1122,7 +1122,8 @@ html,body{height:100%;background:var(--bg);color:var(--ink);font-family:'Inter',
 </div>
 
 <div class="view" id="viewSalesMgr">
-  <div class="mgmt-wrap">
+  <iframe id="smFrame" title="Sales Manager Dashboard" style="flex:1;width:100%;border:0;display:block;background:#fff;"></iframe>
+  <div class="mgmt-wrap" style="display:none">
     <div class="mgmt-head">
       <div class="mgmt-ret-toggle" id="smRange" style="flex-wrap:wrap;">
         <button data-r="today" class="on">Today</button><button data-r="week">This Week</button><button data-r="lastWeek">Last Week</button><button data-r="month">This Month</button><button data-r="lastMonth">Last Month</button><button data-r="currentFY">Current FY</button>
@@ -3077,6 +3078,8 @@ function loadSalesMgrActivity(){
 }
 
 function openSalesMgr(){
+  var f=document.getElementById('smFrame'); if(f && !f.getAttribute('src')) f.src='sales-manager.html?v=20261221a';
+  return; /* legacy in-page Sales Manager view below is kept hidden for rollback */
   if(smWired) return;
   smWired=true;
   var ab=document.getElementById('smActSub').querySelectorAll('button');
