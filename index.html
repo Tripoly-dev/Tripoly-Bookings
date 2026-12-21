@@ -2791,13 +2791,14 @@ function accBucketDetail(div,kind,mode){
   var color=kind==='in'?'#1A7A4A':'#C0392B';
   var title=(div==='Combined'?'All divisions':div)+' · '+(kind==='in'?'Inflow':'Outflow')+' · '+(d.overdue?'Overdue':mode);
   if(!rows.length)return '<div class="mgmt-msg" style="padding:12px;">No '+title+' movements in this range.</div>';
+  var rcv=!!(d.overdue&&kind==='in');
   function rowHtml(r){
     var ref=r.leadRef?(r.link?('<a href="'+r.link+'" target="_blank" rel="noopener">'+accEsc(r.leadRef)+'</a>'):accEsc(r.leadRef)):(r.link?('<a href="'+r.link+'" target="_blank" rel="noopener">open ↗</a>'):'—');
-    return '<tr><td class="met">'+ref+'</td><td>'+accEsc(r.name)+'</td><td>'+(r.date||'')+(r.daysLate?' · '+r.daysLate+'d late':'')+'</td><td>'+fmtAmtShort(r.amount)+'</td><td class="met">'+r.division+'</td><td>'+(r.travel||'')+'</td><td>'+(r.returnDate||'')+'</td></tr>';
+    return '<tr><td class="met">'+ref+'</td><td>'+accEsc(r.name)+'</td><td>'+(r.date||'')+(r.daysLate?' · '+r.daysLate+'d late':'')+'</td><td>'+fmtAmtShort(r.amount)+'</td><td class="met">'+r.division+'</td><td>'+(r.travel||'')+'</td><td>'+(r.returnDate||'')+'</td>'+(rcv?'<td>'+fmtAmtShort(r.received||0)+'</td><td>'+(r.lastReceived||'—')+'</td>':'')+'</tr>';
   }
   var tot=rows.reduce(function(s,r){return s+(r.amount||0);},0);
-  var head='<thead><tr><th colspan="7" style="color:'+color+';font-weight:800;padding:7px 10px;">'+title+' · '+rows.length+' item'+(rows.length===1?'':'s')+'</th></tr><tr><th>Lead Ref No</th><th>LEAD / VENDOR NAME</th><th>Date</th><th>Amount</th><th>Division</th><th>Travel Date</th><th>Return Date</th></tr></thead>';
-  var body=rows.map(rowHtml).join('')+'<tr style="font-weight:800;background:'+color+'14;"><td></td><td>Total</td><td></td><td style="color:'+color+';">'+fmtAmtShort(tot)+'</td><td colspan="3"></td></tr>';
+  var head='<thead><tr><th colspan="'+(rcv?9:7)+'" style="color:'+color+';font-weight:800;padding:7px 10px;">'+title+' · '+rows.length+' item'+(rows.length===1?'':'s')+'</th></tr><tr><th>Lead Ref No</th><th>LEAD / VENDOR NAME</th><th>Date</th><th>Amount</th><th>Division</th><th>Travel Date</th><th>Return Date</th>'+(rcv?'<th>Received So Far</th><th>Last Received</th>':'')+'</tr></thead>';
+  var body=rows.map(rowHtml).join('')+'<tr style="font-weight:800;background:'+color+'14;"><td></td><td>Total</td><td></td><td style="color:'+color+';">'+fmtAmtShort(tot)+'</td><td colspan="'+(rcv?5:3)+'"></td></tr>';
   return '<table class="mgmt-table" style="margin:4px 0;">'+head+'<tbody>'+body+'</tbody></table>';
 }
 function renderAccounts(){
