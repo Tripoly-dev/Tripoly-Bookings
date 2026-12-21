@@ -99,7 +99,7 @@ tr:last-child td{border-bottom:none;}
     <button class="refresh" id="refreshBtn">↻ Refresh</button>
   </div>
   <div class="tabs" id="adminTabs">
-    <button data-t="access" class="on">Access Management</button><button data-t="bday">Birthdays</button><button data-t="anni">Anniversaries</button>
+    <button data-t="access" class="on">Access Management</button><button data-t="pend">Pending Requests <span id="pendBadge" style="display:none;background:#B87D00;color:#fff;border-radius:20px;padding:1px 8px;font-size:11px;margin-left:4px;"></span></button><button data-t="bday">Birthdays</button><button data-t="anni">Anniversaries</button>
   </div>
   <div id="tabAccess"><div class="card">
     <div class="card-head">
@@ -110,6 +110,7 @@ tr:last-child td{border-bottom:none;}
       <div class="empty">Loading…</div>
     </div>
   </div></div>
+  <div id="tabPend" style="display:none;"><div class="card"><div class="card-head"><div class="title">Pending Requests</div></div><div id="pendWrap"><div class="empty">Loading…</div></div></div></div>
   <div id="tabBday" style="display:none;"><div class="cel-sub" id="bdaySub"></div><div class="cel-grid" id="bdayGrid"></div></div>
   <div id="tabAnni" style="display:none;"><div class="cel-sub" id="anniSub"></div><div class="cel-grid" id="anniGrid"></div></div>
 </div>
@@ -165,6 +166,7 @@ function loadDevices(){
       var pill = document.getElementById('pendingPill');
       if(d.pending > 0){ pill.style.display='inline-block'; pill.textContent = d.pending + ' pending request' + (d.pending!==1?'s':''); }
       else { pill.style.display='none'; }
+      loadPending();
 
       if(devices.length === 0){
         wrap.innerHTML = '<div class="empty">No devices have been granted access yet.</div>';
@@ -315,6 +317,41 @@ function saveTeamLead(email, el){
     }).catch(function(){ alert('Network error. Try again.'); loadDevices(); });
 }
 
+function loadPending(){
+  var wrap = document.getElementById('pendWrap');
+  fetch(PROXY_BASE + '/api/admin/pending', { headers: { 'x-admin-password': adminPw } })
+    .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+    .then(function(d){
+      var list = d.pending || [];
+      var bd = document.getElementById('pendBadge');
+      if(list.length){ bd.style.display='inline-block'; bd.textContent = list.length; } else { bd.style.display='none'; }
+      if(!list.length){ wrap.innerHTML = '<div class="empty">No pending requests.</div>'; return; }
+      wrap.innerHTML = '<table><thead><tr><th>User</th><th>Requested</th><th>Device</th><th>Approved devices for this email</th><th></th></tr></thead><tbody>' +
+        list.map(function(r){
+          return '<tr><td><div style="font-weight:600;">' + escapeHtml(r.name) + '</div><div style="font-size:12px;opacity:.65;">' + escapeHtml(r.email) + '</div></td>' +
+            '<td>' + fmtDate(r.createdAt) + '</td>' +
+            '<td style="font-family:monospace;font-size:12px;">…' + escapeHtml(r.dev) + '</td>' +
+            '<td style="text-align:center;">' + r.approvedDevicesForEmail + '</td>' +
+            '<td style="text-align:right;white-space:nowrap;"><button class="pend-act" data-a="approve" data-t="' + escapeHtml(r.token) + '" style="margin-right:6px;padding:5px 14px;border:0;border-radius:6px;background:#1E7B4B;color:#fff;font-weight:700;cursor:pointer;">Approve</button>' +
+            '<button class="pend-act revoke" data-a="deny" data-t="' + escapeHtml(r.token) + '">Deny</button></td></tr>';
+        }).join('') + '</tbody></table>';
+      var bs = wrap.querySelectorAll('.pend-act');
+      for(var i=0;i<bs.length;i++) bs[i].addEventListener('click', function(){ actPending(this.getAttribute('data-t'), this.getAttribute('data-a'), this); });
+    }).catch(function(e){ wrap.innerHTML = '<div class="empty">Could not load pending requests (' + escapeHtml(e.message) + ').</div>'; });
+}
+function actPending(token, action, el){
+  var row = el.closest('tr'), bs = row.querySelectorAll('button');
+  for(var i=0;i<bs.length;i++) bs[i].disabled = true;
+  fetch(PROXY_BASE + '/api/access/action', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ token: token, action: action })
+  }).then(function(r){ return r.json(); })
+    .then(function(d){
+      if(d.status === 'already_actioned') alert('This request was already approved or denied.');
+      else if(!d.ok) alert('Could not ' + action + ' this request. Try again.');
+      loadPending(); loadDevices();
+    }).catch(function(){ for(var i=0;i<bs.length;i++) bs[i].disabled = false; alert('Network error. Try again.'); });
+}
 function toggleTlAdmin(email, allowed, el){
   el.disabled = true;
   fetch(PROXY_BASE + '/api/admin/team-admin', {
@@ -377,10 +414,12 @@ document.getElementById('adminTabs').addEventListener('click',function(e){
   var t=b.getAttribute('data-t');
   [].forEach.call(this.querySelectorAll('button'),function(x){x.classList.toggle('on',x===b);});
   document.getElementById('tabAccess').style.display=(t==='access')?'block':'none';
+  document.getElementById('tabPend').style.display=(t==='pend')?'block':'none';
   document.getElementById('tabBday').style.display=(t==='bday')?'block':'none';
   document.getElementById('tabAnni').style.display=(t==='anni')?'block':'none';
-  document.getElementById('refreshBtn').style.visibility=(t==='access')?'visible':'hidden';
-  if(t!=='access') loadCelebrations();
+  document.getElementById('refreshBtn').style.visibility=(t==='access'||t==='pend')?'visible':'hidden';
+  if(t==='pend') loadPending();
+  if(t==='bday'||t==='anni') loadCelebrations();
 });
 
 // Wire up
