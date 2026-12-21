@@ -49,6 +49,10 @@ body{min-width:0}
 .det{background:var(--panel2);border-radius:8px;padding:6px 10px;margin:6px 0 8px}
 .det h4{font-size:13px;margin:2px 0 4px}
 .det .tbl td,.det .tbl th{padding:4px 8px}
+.det .dt{table-layout:fixed;width:100%}
+.det .dt td,.det .dt th{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+.det .dt .ref{font-variant-numeric:tabular-nums;color:var(--mute)}
+.det .dt .dd{color:var(--mute)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .msg{padding:14px;color:var(--mute);font-size:13.5px}
 .err{color:var(--bad)}
@@ -113,7 +117,8 @@ const REG={},TTL={},SEL={};
 
 /* ---------- sample data (preview only) ---------- */
 function demo(){
- const it=(n,s)=>({label:'Sample lead '+n,sub:s,link:'#'});
+ const SRC=['Meta Ads','Google Ads','Website','WhatsApp','Referral'],STG=['New','Quote Sent','Following Up','Negotiation'];
+ const it=(n,s)=>({ref:'TRIP-'+String(1000+n),label:'Sample lead '+n,stage:STG[n%4],source:SRC[n%5],owner:'Owner '+'ABCDE'[n%5],detail:s,sub:s,link:'#'});
  const rows=(a)=>a.map((x,i)=>({id:'o'+i,name:x[0],count:x[1],newLeads:x[2]||0,dur:x[3],pax:x[4],revenue:x[5],items:[it(i+1,'Quote Sent'),it(i+2,'New')].slice(0,Math.min(2,x[1])),newItems:x[2]?[it(i+3,'Meta Ads · 2026-12-21')]:[]}));
  const O=['Owner A','Owner B','Owner C','Owner D','Owner E'];
  const call=(n)=>({total:{count:n*3,dur:'1:12:30'},groups:[{div:'FIT',count:n*2,dur:'48:10',byOwner:rows(O.slice(0,4).map((o,i)=>[o,n-i,0,'12:0'+i]))},{div:'GIT',count:n,dur:'24:20',byOwner:rows(O.slice(0,3).map((o,i)=>[o,Math.max(1,n-i-2),0,'08:1'+i]))}]});
@@ -126,7 +131,7 @@ function demo(){
    funnel:rows([['New',142],['Attempted to Contact',96],['Following Up',74],['Quote Requested',41],['Quote Sent',58],['Negotiation',19],['Finalizing Availability',8]]).map(r=>({stage:r.name,count:r.count,items:r.items})),
    hotWarm:{total:63,aging:{'0-3':21,'4-7':18,'8-14':14,'15+':10},byOwner:rows([[O[0],19],[O[1],16],[O[2],12],[O[3],10],[O[4],6]]),byBucket:{'0-3':rows([[O[0],7],[O[1],6],[O[2],8]]),'4-7':rows([[O[0],6],[O[1],5],[O[3],7]]),'8-14':rows([[O[1],5],[O[2],4],[O[4],5]]),'15+':rows([[O[0],6],[O[3],3],[O[4],1]])}},
    discipline:{staleDays:3,stalled:{total:47,byOwner:rows([[O[0],15],[O[1],12],[O[2],9],[O[3],7],[O[4],4]])},untouched:{total:23,windowDays:7,byOwner:rows([[O[0],9],[O[1],7],[O[3],5],[O[4],2]])},
-    untouchedTT:{totals:{never:31,earlier:57},rows:[{id:'o0',name:O[0],never:{count:12,items:[{ref:'TRIP-0001',label:'Sample lead',stage:'New',created:'2026-12-10',last:'',link:'#'}]},earlier:{count:19,items:[]}},{id:'o1',name:O[1],never:{count:9,items:[]},earlier:{count:17,items:[]}},{id:'o2',name:O[2],never:{count:6,items:[]},earlier:{count:12,items:[]}},{id:'o3',name:O[3],never:{count:4,items:[]},earlier:{count:9,items:[]}}]}}},
+    untouchedTT:{totals:{never:31,earlier:57},rows:[{id:'o0',name:O[0],never:{count:12,items:[{ref:'TRIP-0001',label:'Sample lead',stage:'New',source:'Meta Ads',owner:'Owner A',created:'2026-12-10',last:'',link:'#'}]},earlier:{count:19,items:[]}},{id:'o1',name:O[1],never:{count:9,items:[]},earlier:{count:17,items:[]}},{id:'o2',name:O[2],never:{count:6,items:[]},earlier:{count:12,items:[]}},{id:'o3',name:O[3],never:{count:4,items:[]},earlier:{count:9,items:[]}}]}}},
   act:{label:'Today (sample)',startDate:'2026-12-21',endDate:'2026-12-21',computedAt:'17:50',calls:{outAns:call(14),outMiss:call(6),inAns:call(5),inMiss:call(3)},quotes:{total:27,groups:[{div:'FIT',count:18,byOwner:rows([[O[0],7],[O[1],6],[O[2],5]])},{div:'GIT',count:9,byOwner:rows([[O[0],4],[O[3],5]])}]}},
   inc:{month:'2026-12',months:['2026-10','2026-11','2026-12'],rows:[
    {id:'a',name:'Person A',designation:'Travel Expert - FIT Sales',team:'FIT',target:30,achieved:32,pct:106.67,amount:8000,status:'Calculated'},
@@ -137,7 +142,7 @@ function demo(){
    {id:'f',name:'Person F',designation:'Team Lead - GIT Sales',team:'FD',target:82,achieved:16,pct:19.51,amount:0,status:'Calculated'},
    {id:'g',name:'Person G',designation:'Manager - Sales',team:'Management',target:289,achieved:146,pct:50.52,amount:3650,status:'Calculated'},
    {id:'h',name:'Person H',designation:'Pre Sales Executive',team:'Pre Sales',target:null,achieved:null,pct:null,amount:100,status:'Calculated'}]},
-  wz:{dept:'presales',since:'2026-12-14',totals:{never:7,earlier:12},rows:[{id:'p1',name:'Pre Sales Owner',never:{count:7,items:[{ref:'TRIP-0002',label:'Sample lead',stage:'New',created:'2026-12-18',last:'',link:'#'}]},earlier:{count:12,items:[]}}]}
+  wz:{dept:'presales',since:'2026-12-14',totals:{never:7,earlier:12},rows:[{id:'p1',name:'Pre Sales Owner',never:{count:7,items:[{ref:'TRIP-0002',label:'Sample lead',stage:'New',source:'WhatsApp',owner:'Pre Sales Owner',created:'2026-12-18',last:'',link:'#'}]},earlier:{count:12,items:[]}}]}
  };
 }
 const DM=DEMO?demo():null;
@@ -163,8 +168,8 @@ function showDet(key){
  const cfg=TTL[key]||{};
  const items=v==='new'?(r.newItems||[]):(r.items||[]),total=v==='new'?(r.newLeads||0):(r.count||0);
  box.innerHTML='<div class="det"><h4>'+esc(r.name)+' · '+(v==='new'?'New leads only':(cfg.what||'Leads'))+' · '+total+(total>items.length?' <span style="color:var(--mute);font-weight:500">('+items.length+' shown)</span>':'')+'</h4>'+
-  '<table class="tbl"><thead><tr><th style="width:55%">Lead</th><th>Detail</th></tr></thead><tbody>'+
-  (items.length?items.map(x=>'<tr><td><a href="'+esc(x.link)+'" target="_blank" rel="noopener">'+esc(x.label)+'</a></td><td>'+esc(x.sub)+'</td></tr>').join(''):'<tr><td colspan="2" style="color:var(--mute)">No records.</td></tr>')+'</tbody></table></div>';
+  '<table class="tbl dt"><colgroup><col style="width:12%"><col style="width:20%"><col style="width:16%"><col style="width:14%"><col style="width:15%"><col style="width:23%"></colgroup><thead><tr><th>Lead Ref</th><th>Lead</th><th>Stage</th><th>Source</th><th>Owner</th><th>Detail</th></tr></thead><tbody>'+
+  (items.length?items.map(x=>'<tr><td class="ref">'+(esc(x.ref)||'—')+'</td><td title="'+esc(x.label)+'"><a href="'+esc(x.link)+'" target="_blank" rel="noopener">'+esc(x.label)+'</a></td><td title="'+esc(x.stage)+'">'+(esc(x.stage)||'—')+'</td><td title="'+esc(x.source)+'">'+(esc(x.source)||'—')+'</td><td title="'+esc(x.owner||r.name)+'">'+esc(x.owner||r.name)+'</td><td class="dd" title="'+esc(x.detail||x.sub)+'">'+esc(x.detail||x.sub||'')+'</td></tr>').join(''):'<tr><td colspan="6" style="color:var(--mute)">No records.</td></tr>')+'</tbody></table></div>';
 }
 function kp(v,l,c,d){return '<div class="kp" style="--c:'+c+'"><b>'+v+'</b><span>'+l+'</span>'+(d?'<small>'+d+'</small>':'')+'</div>'}
 function panel(title,sub,inner,right){return '<div class="panel"><div class="ph"><div><h3>'+title+'</h3>'+(sub?'<p>'+sub+'</p>':'')+'</div>'+(right||'')+'</div>'+inner+'</div>'}
@@ -220,8 +225,8 @@ function untDet(ns){
  const box=document.getElementById('det_u'+ns);if(!box)return;const s=SEL['u'+ns];if(!s){box.innerHTML='';return}
  const [i,k]=s.split('|'),{cfg}=TTL['u'+ns],r=REG['u'+ns][+i];if(!r){box.innerHTML='';return}
  const items=r[k].items,total=r[k].count;
- box.innerHTML='<div class="det"><h4>'+esc(r.name)+' · '+(k==='never'?'never '+cfg.noun:cfg.noun+' before, not today')+' · '+total+(total>items.length?' <span style="color:var(--mute);font-weight:500">(latest '+items.length+' shown)</span>':'')+'</h4><table class="tbl"><thead><tr><th style="width:15%">Lead Ref</th><th>Lead</th><th style="width:18%">Stage</th><th style="width:11%">Created</th><th style="width:15%">'+cfg.last+'</th></tr></thead><tbody>'+
-  items.map(x=>'<tr><td>'+esc(x.ref)+'</td><td><a href="'+esc(x.link)+'" target="_blank" rel="noopener">'+esc(x.label)+'</a></td><td>'+esc(x.stage)+'</td><td>'+esc(x.created)+'</td><td>'+(esc(x.last)||'—')+'</td></tr>').join('')+'</tbody></table></div>';
+ box.innerHTML='<div class="det"><h4>'+esc(r.name)+' · '+(k==='never'?'never '+cfg.noun:cfg.noun+' before, not today')+' · '+total+(total>items.length?' <span style="color:var(--mute);font-weight:500">(latest '+items.length+' shown)</span>':'')+'</h4><table class="tbl dt"><colgroup><col style="width:12%"><col style="width:19%"><col style="width:15%"><col style="width:13%"><col style="width:15%"><col style="width:10%"><col style="width:16%"></colgroup><thead><tr><th>Lead Ref</th><th>Lead</th><th>Stage</th><th>Source</th><th>Owner</th><th>Created</th><th>'+cfg.last+'</th></tr></thead><tbody>'+
+  (items.length?items.map(x=>'<tr><td class="ref">'+(esc(x.ref)||'—')+'</td><td title="'+esc(x.label)+'"><a href="'+esc(x.link)+'" target="_blank" rel="noopener">'+esc(x.label)+'</a></td><td title="'+esc(x.stage)+'">'+(esc(x.stage)||'—')+'</td><td title="'+esc(x.source)+'">'+(esc(x.source)||'—')+'</td><td title="'+esc(x.owner||r.name)+'">'+esc(x.owner||r.name)+'</td><td>'+esc(x.created)+'</td><td>'+(esc(x.last)||'—')+'</td></tr>').join(''):'<tr><td colspan="7" style="color:var(--mute)">No records.</td></tr>')+'</tbody></table></div>';
 }
 function renderUnt(){
  const cfg=UCFG[UCH],box=$('#untBox');if(!box)return;
