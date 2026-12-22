@@ -582,6 +582,70 @@ html,body{height:100%;background:var(--bg);color:var(--ink);font-family:'Inter',
 #viewMarketing .mkx-mlabel{font-family:'Inter Tight',sans-serif;font-size:14px;font-weight:800;min-width:118px;text-align:center;color:var(--ink);}
 @media(max-width:760px){#viewMarketing .mkx-seg{width:100%;}#viewMarketing .mkx-seg button{flex:1;padding:7px 6px;}}
 
+/* ── Gamification tab: Season Boost "Passport" look (light theme). All sizes in em so it scales from laptop to TV. ── */
+@font-face{font-family:'Big Shoulders Display';font-weight:100 900;font-display:swap;src:url('fonts/big-shoulders-display.woff2') format('woff2')}
+@font-face{font-family:'Geist';font-weight:100 900;font-display:swap;src:url('fonts/geist.woff2') format('woff2')}
+@font-face{font-family:'Instrument Serif';font-style:normal;font-display:swap;src:url('fonts/instrument-serif.woff2') format('woff2')}
+@font-face{font-family:'Instrument Serif';font-style:italic;font-display:swap;src:url('fonts/instrument-serif-italic.woff2') format('woff2')}
+@font-face{font-family:'JetBrains Mono';font-weight:100 800;font-display:swap;src:url('fonts/jetbrains-mono.woff2') format('woff2')}
+#gamScroll{flex:1;min-height:0;overflow:auto;--bg:#F4F1EA;--ink:#14221B;--mut:#4F5F56;--soft:#3A4A41;--dim:#6B7A71;--green:#1E7A52;--gold:#1E7A52;--fg:20 34 27;--hi:#14221B;--panel:255 255 255;
+ --serif:'Instrument Serif',Georgia,serif;--disp:'Big Shoulders Display',Impact,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;--sans:'Geist','Inter',system-ui,sans-serif;
+ font-family:var(--sans);color:var(--ink);-webkit-font-smoothing:antialiased;font-size:clamp(15px,1.15vw,28px);padding:1em 2em 2em;
+ background:#F4F1EA;background:radial-gradient(70em 48em at 85% -10%,rgba(30,122,82,.10),transparent 62%),var(--bg)}
+#gamScroll *{box-sizing:border-box}
+#gamScroll .gp-head{display:flex;justify-content:space-between;align-items:flex-end;gap:2em;margin-bottom:.9em}
+#gamScroll .gp-eyebrow{font:600 .9em/1 var(--mono);letter-spacing:.22em;color:var(--green);text-transform:uppercase;margin-bottom:.7em}
+#gamScroll .gp-title{margin:0;font:400 3em/.9 var(--serif);letter-spacing:-.01em;color:var(--hi)}
+#gamScroll .gp-title em{font-style:italic;color:var(--mut)}
+#gamScroll .gp-wk{min-width:19em;font:600 .9em/1 var(--mono);letter-spacing:.14em;color:var(--mut)}
+#gamScroll .gp-wk div{display:flex;justify-content:space-between;margin-bottom:.7em}
+#gamScroll .gp-wk b{color:var(--hi);font-weight:600}
+#gamScroll .gp-wk .t{height:.35em;border-radius:99px;background:rgb(var(--fg) / .1);overflow:hidden;display:block;margin:0}
+#gamScroll .gp-wk .t i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#22D37C,#19B8C9,#2F6BFF)}
+#gamScroll .gp-crews{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1em;margin-bottom:1.3em}
+#gamScroll .gp-crew{--fg:255 255 255;--hi:#fff;--gold:#9FE3C0;--ink:#EDF5F0;--mut:#C4D6CC;--soft:#DCE9E2;--dim:#A9C0B4;--green:#2FD48A;color:var(--ink);position:relative;border-radius:1.2em;overflow:hidden;padding:.9em 1.2em;border:1px solid rgb(var(--fg) / .14);box-shadow:0 .1em 0 rgba(20,34,27,.08),0 1.6em 3.2em rgba(20,34,27,.18);display:flex;flex-direction:column;gap:.7em}
+#gamScroll .gp-crew::before{content:"";position:absolute;inset:0;background:var(--c);background:linear-gradient(160deg,var(--c),color-mix(in srgb,var(--c) 38%,#07081A))}
+#gamScroll .gp-crew::after{content:"";position:absolute;inset:.55em;border:1px solid rgb(159 227 192 / .35);border-radius:.85em;pointer-events:none}
+#gamScroll .gp-crew>*{position:relative}
+#gamScroll .gp-crew .top{display:flex;justify-content:space-between;align-items:flex-start}
+#gamScroll .gp-crew .code{font:600 .9em/1.4 var(--mono);letter-spacing:.2em;color:var(--gold)}
+#gamScroll .gp-crew .code span{color:rgb(var(--fg) / .65)}
+#gamScroll .gp-crew .rk{font:900 3em/.8 var(--disp);color:transparent;-webkit-text-stroke:.03em rgb(var(--fg) / .6)}
+#gamScroll .gp-crew .head{display:flex;align-items:center;gap:.8em}
+#gamScroll .gp-crew .nm{font:400 1.9em/.95 var(--serif);color:var(--hi)}
+#gamScroll .gp-crew .cap{font:500 .95em/1.2 var(--mono);letter-spacing:.06em;color:rgb(var(--fg) / .88);margin-top:.3em;text-transform:uppercase}
+#gamScroll .gp-crew .lead{display:inline-block;margin-top:.4em;padding:.2em .6em;border:.09em solid #fff;border-radius:.4em;font:700 .9em/1.2 var(--mono);letter-spacing:.1em;color:#fff;transform:rotate(-3deg)}
+#gamScroll .gp-crew .score{display:flex;align-items:flex-end;justify-content:space-between;gap:.6em}
+#gamScroll .gp-crew .score b{font:900 3.9em/.8 var(--disp);color:var(--hi)}
+#gamScroll .gp-crew .score span{font:600 .9em/1.3 var(--mono);letter-spacing:.14em;color:rgb(var(--fg) / .85);padding-left:.4em}
+#gamScroll .gp-crew .meta{display:flex;flex-direction:column;gap:.3em;text-align:right;font:600 .95em/1.2 var(--mono);letter-spacing:.12em;color:rgb(var(--fg) / .9)}
+#gamScroll .gp-av{border-radius:50%;object-fit:cover;background:#E4DFD3;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;font-weight:700;color:var(--soft);border:.16em solid #9B8E80;border:.16em solid var(--c,rgb(255 255 255 / .5))}
+#gamScroll .gp-av.cap{width:3.9em;height:3.9em;border-color:rgb(255 255 255 / .85)}
+#gamScroll .gp-sec{font:600 .9em/1 var(--mono);letter-spacing:.22em;color:var(--green);text-transform:uppercase;margin:0 0 .8em}
+#gamScroll .gp-board{border-radius:1.2em;overflow:hidden;border:1px solid rgb(var(--fg) / .1);background:rgb(var(--panel) / .85);box-shadow:0 .1em 0 rgba(20,34,27,.06),0 1.2em 2.6em rgba(20,34,27,.10)}
+#gamScroll .gp-bh,#gamScroll .gp-br{display:grid;grid-template-columns:3.2em minmax(0,2.4fr) minmax(0,2.3fr) 4.2em 4.2em 5.6em;gap:1em;align-items:center;padding:.5em 1.4em}
+#gamScroll .gp-bh{padding-top:.8em;padding-bottom:.8em;font:600 .9em/1 var(--mono);letter-spacing:.14em;color:var(--dim);border-bottom:1px solid rgb(var(--fg) / .1)}
+#gamScroll .gp-bh span:nth-child(n+4),#gamScroll .gp-br .px,#gamScroll .gp-br .pt,#gamScroll .gp-br .mv{text-align:right}
+#gamScroll .gp-br{padding-top:.35em;padding-bottom:.35em;border-bottom:1px solid rgb(var(--fg) / .06)}
+#gamScroll .gp-br:last-child{border-bottom:0}
+#gamScroll .gp-br .rk{font:900 1.9em/1 var(--disp);color:var(--hi)}
+#gamScroll .gp-br .who{display:flex;align-items:center;gap:.8em;min-width:0}
+#gamScroll .gp-br .who .gp-av{width:3.2em;height:3.2em}
+#gamScroll .gp-br .nm{font:600 1.2em/1.1 var(--sans);color:var(--hi);display:flex;align-items:center;gap:.5em;flex-wrap:wrap}
+#gamScroll .gp-br .tm{margin-top:.3em;font:500 .9em/1.25 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+#gamScroll .gp-br .tm span+span::before{content:" · ";color:var(--dim)}
+#gamScroll .gp-br .barwrap{display:flex;align-items:center;gap:.9em}
+#gamScroll .gp-br .bar{flex:1;height:.55em;border-radius:99px;background:rgb(var(--fg) / .08);overflow:hidden}
+#gamScroll .gp-br .bar i{display:block;height:100%;border-radius:99px;background:var(--green)}
+#gamScroll .gp-br .barwrap .t{min-width:13em;font:500 .95em/1.1 var(--mono);color:var(--mut);white-space:nowrap}
+#gamScroll .gp-br .px{font:600 1.05em/1 var(--mono);color:var(--soft)}
+#gamScroll .gp-br .pt{font:900 2.2em/1 var(--disp);color:var(--hi)}
+#gamScroll .gp-br .mv{font:600 1em/1 var(--mono);color:var(--dim)}
+#gamScroll .gp-br .mv.up{color:var(--green)}
+#gamScroll .gp-foot{font:500 .9em/1.4 var(--mono);letter-spacing:.06em;color:var(--dim);margin-top:.9em}
+#gamScroll .gp-err,#gamScroll .gp-note{border-radius:.8em;padding:1em 1.3em;font:500 1em/1.4 var(--sans)}
+#gamScroll .gp-err{border:1px solid rgba(192,57,43,.4);background:rgba(192,57,43,.1);color:#9B2C20}
+#gamScroll .gp-note{color:var(--mut)}
 </style>
 </head>
 <body>
@@ -657,6 +721,7 @@ html,body{height:100%;background:var(--bg);color:var(--ink);font-family:'Inter',
   <button class="tab-btn" id="tabLast" onclick="switchTab('last')">Last Month</button>
   <button class="tab-btn" id="tabFY" onclick="switchTab('fy')" style="display:none;">FY 2026–27</button>
   <button class="tab-btn" id="tabPerf" onclick="switchTab('performance')">Performance</button>
+  <button class="tab-btn" id="tabGamification" onclick="switchTab('gamification')">Gamification</button>
   <button class="tab-btn" id="tabMarketing" onclick="switchTab('marketing')" style="display:none;">Marketing Analytics</button>
   <button class="tab-btn" id="tabManagement" onclick="switchTab('management')" style="display:none;">Management Dashboard</button>
   <button class="tab-btn" id="tabCEO" onclick="switchTab('ceo')" style="display:none;">CEO Dashboard</button>
@@ -1172,6 +1237,8 @@ html,body{height:100%;background:var(--bg);color:var(--ink);font-family:'Inter',
 </div>
 
 <!-- ══ PERFORMANCE VIEW ══ -->
+<div class="view" id="viewGamification"><div id="gamScroll"></div></div>
+
 <div class="view" id="viewPerf">
   <div class="perf-wrap" id="perfWrap">
     <div class="perf-kpi" id="perfKPI">
@@ -1384,7 +1451,7 @@ function isQualifying(r){
 // ── Tab switching ──
 function switchTab(period){
   activePeriod=period;
-  ['Current','Last','FY','Perf','Marketing','Management','CEO','Sales','Accounts','SalesMgr','Team'].forEach(function(t){
+  ['Current','Last','FY','Perf','Gamification','Marketing','Management','CEO','Sales','Accounts','SalesMgr','Team'].forEach(function(t){
     var el=document.getElementById('tab'+t);
     if(el) el.classList.remove('active');
   });
@@ -1449,6 +1516,11 @@ function switchTab(period){
     document.getElementById('viewSalesMgr').classList.add('active');
     document.getElementById('headerSub').textContent='Sales Manager Dashboard';
     openSalesMgr();
+  } else if(period==='gamification'){
+    document.getElementById('tabGamification').classList.add('active');
+    document.getElementById('viewGamification').classList.add('active');
+    document.getElementById('headerSub').textContent='Season Boost 2026';
+    gamOpen();
   }
 
   if(period!=='performance') stopPerfScroll();
@@ -3243,6 +3315,7 @@ function confetti(){
 
 // ── Celebrate ──
 function celebrate(ownerName,dest,amount,col){
+  gamOnBooking();
   var avEl=document.getElementById('celAvatar');
   avEl.style.background=col?col.bg:'#E8613A';
   avEl.textContent=initials(ownerName);
@@ -3898,6 +3971,160 @@ function fetchPerformanceData(monthKey){
   });
 }
 
+// ══ GAMIFICATION (Season Boost standings) ══
+/* GAM:BEGIN */
+var GAM_RUN_MS = 5 * 60 * 1000;     // how long the tab stays up each hour
+var GAM_HOLD_MS = 5 * 60 * 1000;    // after a booking, stay on Current Month this long first
+var GAM_PASS_MS = 60 * 1000;        // one slow top-to-bottom pass per minute
+var GAM_EDGE_MS = 3000;             // pause at the top and at the bottom of each pass
+var GAM_HIDE = ['Dhanashree'];      // flyers kept off this screen only
+var gamData = null, gamPhotos = {}, gamPhotosTried = false;
+var gam = { lastBooking: 0, doneHour: '', runEnd: 0, runStart: 0, runHour: '', raf: null, timer: null };
+
+function gamHourKey(d){ return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate() + '-' + d.getHours(); }
+function gamN1(n){ return Math.round(Number(n) * 10) % 10 === 0 ? String(Math.round(Number(n))) : Number(n).toFixed(1); }
+function gamPad2(n){ return (n < 10 ? '0' : '') + n; }
+
+// Where the list should be, t ms into a run: hold at top, glide down, hold at bottom, then the next pass.
+function gamScrollPos(elapsed, max){
+  if (max <= 0) return 0;
+  var t = elapsed % GAM_PASS_MS, span = GAM_PASS_MS - 2 * GAM_EDGE_MS;
+  if (t < GAM_EDGE_MS) return 0;
+  if (t >= GAM_PASS_MS - GAM_EDGE_MS) return max;
+  return max * (t - GAM_EDGE_MS) / span;
+}
+
+// What the scheduler should do right now. s = { tab, running, runEnd, lastBooking, doneHour, hidden }
+function gamDecide(now, s){
+  if (s.running){
+    if (s.tab !== 'gamification') return 'abort';   // someone clicked away: leave them alone
+    if (now >= s.runEnd) return 'finish';
+    return 'none';
+  }
+  if (s.tab === 'current' && !s.hidden && gamHourKey(new Date(now)) !== s.doneHour && now - s.lastBooking >= GAM_HOLD_MS) return 'start';
+  return 'none';
+}
+
+// Hide excluded flyers and keep each crew's flyer count honest.
+function gamView(d){
+  var hide = {}, removed = {}, i;
+  for (i = 0; i < GAM_HIDE.length; i++) hide[GAM_HIDE[i]] = true;
+  var people = d.people.filter(function(p){
+    if (!hide[p.name]) return true;
+    (p.teams || []).forEach(function(t){ removed[t.teamId] = (removed[t.teamId] || 0) + 1; });
+    return false;
+  });
+  var teams = d.teams.map(function(t){
+    var c = {}; for (var k in t) c[k] = t[k];
+    c.entryCount = Math.max(0, t.entryCount - (removed[t.teamId] || 0));
+    return c;
+  });
+  return { generatedAt: d.generatedAt, season: d.season, weekNo: d.weekNo, teams: teams, people: people };
+}
+
+function gamAv(name, color, cls){
+  var c = color || '#9B8E80';
+  if (gamPhotos[name]) return '<img class="gp-av ' + (cls || '') + '" style="--c:' + c + '" src="' + gamPhotos[name] + '" alt="">';
+  return '<span class="gp-av ' + (cls || '') + '" style="--c:' + c + '">' + mkEsc((name || '?').charAt(0)) + '</span>';
+}
+
+function gamHtml(raw){
+  var d = gamView(raw), s = d.season, col = {}, i;
+  for (i = 0; i < d.teams.length; i++) col[d.teams[i].teamId] = (d.teams[i].theme && d.teams[i].theme.primary) || '#2F6BFF';
+  var pct = Math.round(100 * (s.lastClosedWeekNo || 0) / s.totalWeeks);
+  var any = d.teams.some(function(t){ return t.points > 0; });
+  var crews = d.teams.map(function(t, idx){
+    var lead = any && t.rank === 1 && t.points > 0;
+    return '<div class="gp-crew" style="--c:' + col[t.teamId] + '">' +
+      '<div class="top"><div class="code">CREW PASSPORT<br><span>' + mkEsc(t.name.slice(0, 3).toUpperCase()) + '-0' + t.teamId + '</span></div><div class="rk">' + gamPad2(any ? t.rank : idx + 1) + '</div></div>' +
+      '<div class="head">' + gamAv(t.leaderName, '#fff', 'cap') + '<div><div class="nm">' + mkEsc(t.name) + '</div><div class="cap">Captain · ' + mkEsc(t.leaderName) + '</div>' + (lead ? '<div class="lead">IN THE LEAD</div>' : '') + '</div></div>' +
+      '<div class="score"><div style="display:flex;align-items:flex-end"><b>' + gamN1(t.points) + '</b><span>POINTS</span></div><div class="meta"><span>' + gamN1(t.pax) + ' PAX</span><span>' + t.entryCount + ' FLYERS</span></div></div></div>';
+  }).join('');
+  var rows = d.people.map(function(p){
+    var c = col[(p.teams[0] || {}).teamId] || '#6E7199', nx = p.next, bar = '';
+    if (p.legend) bar = '<span class="t">SEASON LEGEND</span>';
+    else if (nx) bar = '<div class="bar"><i style="width:' + Math.round(100 * p.points / nx.threshold) + '%"></i></div><span class="t">' + nx.remaining + ' TO ' + nx.emoji + ' ' + mkEsc(nx.tag.toUpperCase()) + '</span>';
+    var crewNames = p.teams.map(function(t){ return '<span style="color:' + col[t.teamId] + '">' + mkEsc(t.name) + '</span>'; }).join('');
+    return '<div class="gp-br"><span class="rk">' + (any ? p.rank : '–') + '</span>' +
+      '<div class="who">' + gamAv(p.name, c) + '<div style="min-width:0"><div class="nm">' + mkEsc(p.name) + '</div><div class="tm">' + crewNames + '</div></div></div>' +
+      '<div class="barwrap">' + bar + '</div><span class="px">' + gamN1(p.pax) + '</span><span class="pt">' + gamN1(p.points) + '</span>' +
+      '<span class="mv' + (p.weekPoints ? ' up' : '') + '">' + (p.weekPoints ? '+' + gamN1(p.weekPoints) : '–') + '</span></div>';
+  }).join('');
+  return '<div class="gp-head"><div><div class="gp-eyebrow">Season Boost 2026 · After week ' + s.lastClosedWeekNo + '</div><h2 class="gp-title">Crew <em>standings</em></h2></div>' +
+    '<div class="gp-wk"><div><span>WEEK <b>' + gamPad2(s.lastClosedWeekNo) + '</b> OF ' + s.totalWeeks + '</span><span>' + pct + '%</span></div><span class="t"><i style="width:' + pct + '%"></i></span></div></div>' +
+    '<div class="gp-crews">' + crews + '</div>' +
+    '<div class="gp-sec">Flyer points</div>' +
+    '<div class="gp-board"><div class="gp-bh"><span>RANK</span><span>FLYER</span><span>NEXT MILESTONE</span><span>PAX</span><span>PTS</span><span>WEEK ' + gamPad2(d.weekNo) + '</span></div>' + rows + '</div>' +
+    '<div class="gp-foot">RANKED BY POINTS, THEN PASSENGERS FLOWN · FLYERS ON TWO CREWS SHOW BOTH</div>';
+}
+
+function gamPaint(){
+  var el = document.getElementById('gamScroll'), y = el.scrollTop;
+  el.innerHTML = gamHtml(gamData);
+  el.scrollTop = y;
+}
+
+function gamLoad(){
+  var el = document.getElementById('gamScroll');
+  if (!gamData) el.innerHTML = '<div class="gp-note">Loading standings…</div>';
+  var id = encodeURIComponent(getDeviceId());
+  fetch(PROXY_BASE + '/api/gamification-standings?deviceId=' + id)
+    .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(function(d){ gamData = d; gamPaint(); })
+    .catch(function(e){ if (!gamData) el.innerHTML = '<div class="gp-err">Standings are not available right now (' + mkEsc(e.message) + '). Try again in a minute.</div>'; });
+  if (!gamPhotosTried){
+    gamPhotosTried = true;
+    fetch(PROXY_BASE + '/api/gamification-photos?deviceId=' + id)
+      .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function(p){ gamPhotos = p || {}; if (gamData) gamPaint(); })
+      .catch(function(){ gamPhotosTried = false; });   // try again next time the tab opens
+  }
+}
+function gamOpen(){ gamLoad(); }
+
+function gamStopScroll(){ if (gam.raf){ cancelAnimationFrame(gam.raf); gam.raf = null; } }
+function gamScrollLoop(){
+  var el = document.getElementById('gamScroll');
+  gamStopScroll();
+  el.scrollTop = 0;
+  function frame(){
+    if (!gam.runEnd){ gam.raf = null; return; }
+    el.scrollTop = gamScrollPos(Date.now() - gam.runStart, el.scrollHeight - el.clientHeight);
+    gam.raf = requestAnimationFrame(frame);
+  }
+  gam.raf = requestAnimationFrame(frame);
+}
+
+// A booking always wins: show Current Month (celebration), and hold the Gamification slot for GAM_HOLD_MS.
+function gamOnBooking(){
+  gam.lastBooking = Date.now();
+  if (gam.runEnd){
+    gam.runEnd = 0; gamStopScroll();
+    if (activePeriod === 'gamification') switchTab('current');
+  }
+}
+
+function gamTick(now){
+  now = now || Date.now();
+  var act = gamDecide(now, { tab: activePeriod, running: gam.runEnd > 0, runEnd: gam.runEnd, lastBooking: gam.lastBooking, doneHour: gam.doneHour, hidden: document.hidden });
+  if (act === 'start'){
+    gam.runStart = now; gam.runEnd = now + GAM_RUN_MS; gam.runHour = gamHourKey(new Date(now));
+    switchTab('gamification');
+    gamScrollLoop();
+  } else if (act === 'finish'){
+    gam.runEnd = 0; gam.doneHour = gam.runHour; gamStopScroll();
+    switchTab('current');
+  } else if (act === 'abort'){
+    gam.runEnd = 0; gam.doneHour = gam.runHour; gamStopScroll();
+  }
+}
+function gamStart(){
+  if (gam.timer) return;
+  gam.doneHour = gamHourKey(new Date());    // first slot is the next full hour, not the moment the page opened
+  gam.timer = setInterval(function(){ gamTick(); }, 5000);
+}
+/* GAM:END */
+
 // ── Performance auto-scroll ──
 function startPerfScroll(){
   stopPerfScroll();
@@ -3937,6 +4164,7 @@ function startDashboard(){
   Promise.all([fetchUserMap(),fetchGroupDepartureMap()]).then(function(){
     buildPerfMonths();
     switchTab('current');
+    gamStart();
   });
 }
 
