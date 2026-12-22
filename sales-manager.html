@@ -55,6 +55,13 @@ body{min-width:0}
 .det .dt .dd{color:var(--mute)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .msg{padding:14px;color:var(--mute);font-size:13.5px}
+#evtSel{font:inherit;font-size:13px;font-weight:700;padding:5px 12px;border-radius:999px;border:1px solid var(--line2);background:var(--panel);color:var(--ink);margin-left:auto}
+.evb{font:inherit;font-weight:700;border:1px solid var(--line2);background:var(--panel);color:var(--ink);border-radius:999px;padding:2px 11px;min-width:42px;cursor:pointer}
+.evb.on{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.evb.warn{border-color:var(--warn);color:var(--warn)}.evb.bad{border-color:var(--bad);color:var(--bad)}
+.evq{font:inherit;font-size:13px;padding:5px 12px;border-radius:999px;border:1px solid var(--line2);background:var(--panel);color:var(--ink);min-width:220px}
+.evw{background:var(--panel2);border-left:3px solid var(--warn);border-radius:6px;padding:8px 12px;font-size:12.5px;color:var(--ink2);margin-bottom:12px}
+.evt{color:var(--good);font-weight:800}
 .err{color:var(--bad)}
 .age{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 8px}
 .age button{flex:1;min-width:88px;font:inherit;text-align:center;background:var(--panel2);border:2px solid transparent;border-radius:10px;padding:8px;cursor:pointer;color:var(--ink)}
@@ -80,7 +87,7 @@ select.dd{font:inherit;font-size:12.5px;padding:4px 9px;border-radius:8px;border
     <div class="dv" id="dvs"><button data-d="both" class="on">Both</button><button data-d="git">GIT</button><button data-d="fit">FIT</button></div>
    </div>
   </div>
-  <div class="nav"><a href="#perf">Performance</a><a href="#pipe">Live pipeline</a><a href="#unt">Untouched by calls</a><a href="#act">Call &amp; quote activity</a><a href="#disc">Follow-up discipline</a><a href="#inc">Incentives</a></div>
+  <div class="nav"><a href="#perf">Performance</a><a href="#pipe">Live pipeline</a><a href="#unt">Untouched by calls</a><a href="#act">Call &amp; quote activity</a><a href="#disc">Follow-up discipline</a><a href="#evt">Event dashboard</a><a href="#inc">Incentives</a></div>
  </div>
  <div class="demo" id="demo" style="display:none"><b>Layout preview.</b> Every number on this page is sample data, so you can judge the design in one go. The real page loads live data from the dashboard.</div>
 
@@ -99,6 +106,9 @@ select.dd{font:inherit;font-size:12.5px;padding:4px 9px;border-radius:8px;border
 
  <div class="sect" id="disc"><h2>Follow-up discipline</h2><span>who has not been worked, by owner</span></div>
  <div id="discBody"><div class="msg">Loading…</div></div>
+
+ <div class="sect" id="evt"><h2>Event dashboard</h2><span id="evtSub">registrations and follow-up for one event</span><select id="evtSel" aria-label="Event"></select></div>
+ <div id="evtBody"><div class="msg">Loading…</div></div>
 
  <div class="sect" id="inc"><h2>Incentives</h2><span id="incSub">as stored in CRM · not recalculated here</span></div>
  <div class="mini" id="incM" style="margin-bottom:10px"></div>
@@ -309,6 +319,58 @@ function renderInc(){
 }
 function loadInc(){$('#incBody').innerHTML='<div class="msg">Loading…</div>';if(DEMO){INC=DM.inc;renderInc();return}getJ('/api/sales-manager-incentives?division='+encodeURIComponent(DV)+(IM?'&month='+encodeURIComponent(IM):'')).then(d=>{INC=d;renderInc()}).catch(e=>fail('#incBody','incentives',e))}
 
+
+/* ---------- Event dashboard ---------- */
+let EV=null,EVN=null,EVF={status:null,owner:null,q:'',all:false};
+const evKey=r=>r.closed?'Closed':(r.type==='event'?r.noteCategory:'Lead: '+r.status);
+const evDate=v=>v?(v.slice(8,10)+' '+MN[+v.slice(5,7)-1]):'';
+function loadEvt(){
+ $('#evtBody').innerHTML='<div class="msg">Loading…</div>';
+ if(DEMO){$('#evtBody').innerHTML='<div class="msg">Event data is not part of the layout preview.</div>';return}
+ getJ('/api/event-dashboard'+(EVN?'?event='+encodeURIComponent(EVN):'')).then(d=>{EV=d;EVN=d.event;EVF={status:null,owner:null,q:'',all:false};renderEvt()}).catch(e=>fail('#evtBody','event data',e))
+}
+function evRows(){
+ const q=EVF.q.trim().toLowerCase();
+ return (EV.rows||[]).filter(r=>(!EVF.status||evKey(r)===EVF.status)&&(!EVF.owner||r.owner===EVF.owner)&&(!q||((r.name||'')+' '+(r.refs||[]).join(' ')+' '+(r.lastNote||'')).toLowerCase().includes(q)));
+}
+function renderEvt(){
+ const d=EV,k=d.kpis,f=d.funnel,rows=d.rows||[];
+ $('#evtSel').innerHTML=(d.events||[]).map(x=>'<option value="'+esc(x)+'"'+(x===d.event?' selected':'')+'>'+esc(x)+'</option>').join('');
+ $('#evtSub').textContent=d.event+' · data as of '+new Date(d.generatedAt).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+(k.testHidden?' · '+k.testHidden+' test record'+(k.testHidden>1?'s':'')+' hidden':'');
+ if(!f.registrations){$('#evtBody').innerHTML='<div class="msg">No registrations for '+esc(d.event)+' yet. Test records are hidden.</div>';return}
+ const never=rows.filter(r=>r.reach==='No lead linked'||r.reach==='No call logged').length,stale=rows.filter(r=>r.reach==='Not called 3+ days').length;
+ const inactive=rows.filter(r=>/inactive/i.test(r.owner||'')),booked=rows.filter(r=>r.alreadyBooked).length;
+ let h='<div class="kps">'+kp(f.registrations,'Registrations','var(--leis)',k.page+' from the page · '+k.ads+' from Meta ads')+kp(k.inPerson,'In person','var(--grp)','Office set: Thane '+k.offices.Thane+' · Nashik '+k.offices.Nashik+' · Surat '+k.offices.Surat)+kp(k.online,'Online','var(--leis)',k.notSet+' with mode not set')+kp(f.quotes,'Quotes','var(--warn)',(Math.round(f.quotes/f.registrations*1000)/10)+'% of registrations')+kp(f.confirmations,'Confirmations','var(--good)',f.confirmedValue?inr(f.confirmedValue):'none yet')+kp(never+stale,'Not being called','var(--bad)',never+' never called · '+stale+' not called for 3+ days')+'</div>';
+ if(inactive.length)h+='<div class="evw"><b>'+inactive.length+' registration'+(inactive.length>1?'s are':' is')+' owned by an inactive user</b> and may not be getting followed up.</div>';
+ if(booked)h+='<div class="evw"><b>'+booked+' note'+(booked>1?'s say':' says')+' the client has already booked.</b> Check that the booking is recorded as a confirmation.</div>';
+ const sc=d.statusCounts||{},sk=Object.keys(sc).sort((a,b)=>sc[b]-sc[a]),smx=Math.max(1,...sk.map(x=>sc[x]));
+ const stat='<table class="tbl"><colgroup><col style="width:36%"><col style="width:12%"><col style="width:52%"></colgroup><thead><tr><th>Status</th><th class="r">People</th><th></th></tr></thead><tbody>'+sk.map(x=>'<tr><td class="nm">'+esc(x)+'</td><td class="r"><button class="evb'+(EVF.status===x?' on':'')+'" data-evs="'+esc(x)+'">'+sc[x]+'</button></td><td><span class="bar" style="width:'+(sc[x]/smx*100)+'%;background:'+(x==='Closed'?'var(--mute)':'var(--leis)')+'"></span></td></tr>').join('')+'</tbody></table>';
+ const ow='<table class="tbl"><colgroup><col style="width:22%"><col style="width:8%"><col style="width:16%"><col style="width:18%"><col style="width:10%"><col style="width:12%"><col style="width:14%"></colgroup><thead><tr><th>Owner</th><th class="r">People</th><th class="r">No call logged</th><th class="r">Not called 3+ days</th><th class="r">Quotes</th><th class="r">No quote</th><th class="r">Confirmed</th></tr></thead><tbody>'+(d.owners||[]).map(o=>'<tr><td class="nm"><button class="evb'+(EVF.owner===o.owner?' on':'')+'" data-evo="'+esc(o.owner)+'" style="border-radius:8px;text-align:left;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(o.owner)+'</button></td><td class="r">'+o.total+'</td><td class="r">'+(o.noCall?'<span class="evb bad" style="cursor:default">'+o.noCall+'</span>':'<span class="zero">0</span>')+'</td><td class="r">'+(o.stale?'<span class="evb warn" style="cursor:default">'+o.stale+'</span>':'<span class="zero">0</span>')+'</td><td class="r">'+o.quotes+'</td><td class="r">'+o.noQuote+'</td><td class="r">'+o.confirmed+'</td></tr>').join('')+'</tbody></table>';
+ h+='<div class="two">'+panel('What is happening to them','Latest note for page registrations, lead stage for ad leads. Click a number to filter the list below.',stat)+panel('Follow-up by owner','"No call logged" means the lead has no Tata Tele call yet. Click a name to filter the list below.',ow)+'</div>';
+ h+='<div id="evList"></div>';
+ $('#evtBody').innerHTML=h;
+ renderEvList();
+}
+function renderEvList(){
+ const all=evRows(),LIM=100,show=EVF.all?all:all.slice(0,LIM);
+ const rc=r=>r.reach==='No lead linked'?'<span class="zero">No lead yet</span>':r.reach==='No call logged'?'<span class="evb bad" style="cursor:default">No call logged</span>':esc(r.reach)+(r.lastCalled?' · '+evDate(r.lastCalled):'');
+ const body=show.map(r=>'<tr><td class="nm" title="'+esc(r.name)+'">'+esc(r.name)+'</td><td class="dd">'+esc((r.refs&&r.refs[0])||'')+(r.leads>1?' +'+(r.leads-1):'')+'</td><td>'+esc(r.owner)+'</td><td>'+esc(r.mode==='Not set'?'—':r.mode)+(r.office?' · '+esc(r.office):'')+'</td><td>'+esc(evKey(r).replace('Lead: ',''))+(r.alreadyBooked?' <span class="evb warn" style="cursor:default">booked?</span>':'')+'</td><td title="'+esc(r.lastNote)+'">'+esc(r.lastNote)+'</td><td>'+rc(r)+'</td><td class="c">'+(r.quote?'<span class="evt">✓</span>':'<span class="zero">–</span>')+'</td><td class="c">'+(r.confirmed?'<span class="evt">✓</span>':'<span class="zero">–</span>')+'</td></tr>').join('');
+ const chips=(EVF.status?'<button class="evb on" data-evc="status">'+esc(EVF.status)+' ✕</button> ':'')+(EVF.owner?'<button class="evb on" data-evc="owner">'+esc(EVF.owner)+' ✕</button> ':'');
+ $('#evList').innerHTML=panel('All registrations',all.length+' of '+(EV.rows||[]).length+' shown'+(EV.truncated?' · list is capped, the totals above are complete':''),
+  '<div class="mini" style="margin:4px 0 10px;align-items:center"><input class="evq" id="evq" type="search" placeholder="Search name, lead ref or note" value="'+esc(EVF.q)+'">'+chips+'</div>'+
+  (all.length?'<table class="tbl"><colgroup><col style="width:13%"><col style="width:9%"><col style="width:11%"><col style="width:10%"><col style="width:12%"><col style="width:20%"><col style="width:15%"><col style="width:5%"><col style="width:5%"></colgroup><thead><tr><th>Name</th><th>Lead</th><th>Owner</th><th>Attendance</th><th>Status</th><th>Latest note</th><th>Last call</th><th class="c">Quote</th><th class="c">Booked</th></tr></thead><tbody>'+body+'</tbody></table>'+(all.length>LIM?'<div style="margin-top:10px"><button class="evb" id="evmore">'+(EVF.all?'Show first '+LIM:'Show all '+all.length)+'</button></div>':''):'<div class="msg">Nobody matches this filter.</div>'));
+}
+document.addEventListener('click',e=>{
+ const t=e.target.closest?e.target.closest('[data-evs],[data-evo],[data-evc],#evmore'):null;if(!t||!EV)return;
+ if(t.dataset.evs!==undefined){EVF.status=EVF.status===t.dataset.evs?null:t.dataset.evs}
+ else if(t.dataset.evo!==undefined){EVF.owner=EVF.owner===t.dataset.evo?null:t.dataset.evo}
+ else if(t.dataset.evc!==undefined){EVF[t.dataset.evc]=null}
+ else if(t.id==='evmore'){EVF.all=!EVF.all}
+ EVF.all=t.id==='evmore'?EVF.all:false;renderEvt();
+});
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='evq'&&EV){EVF.q=e.target.value;EVF.all=false;const pos=e.target.selectionStart;renderEvList();const i=$('#evq');i.focus();try{i.setSelectionRange(pos,pos)}catch(x){}}});
+$('#evtSel').addEventListener('change',e=>{EVN=e.target.value;loadEvt()});
+
 /* ---------- loading ---------- */
 const getJ=u=>fetch(API+u+(u.includes('?')?'&':'?')+'deviceId='+encodeURIComponent(id)).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()});
 function fail(sel,what,e){$(sel).innerHTML='<div class="msg err">Could not load '+what+' ('+esc(e.message)+').</div>'}
@@ -327,8 +389,8 @@ document.querySelectorAll('#actSub button').forEach(b=>b.onclick=()=>{AS=b.datas
 (function(){
  if(DEMO)$('#demo').style.display='block';
  else{try{id=localStorage.getItem('tripoly_device_id')}catch(e){}
-  if(!id){['#perfBody','#incBody','#pipeBody','#untBody','#discBody','#actBody'].forEach(s=>$(s).innerHTML='<div class="msg err">This device does not have access. Open this from the Sales Manager tab on an approved device.</div>');return}}
- loadPerf();loadInc();loadPipe();loadAct();
+  if(!id){['#perfBody','#incBody','#pipeBody','#untBody','#discBody','#actBody','#evtBody'].forEach(s=>$(s).innerHTML='<div class="msg err">This device does not have access. Open this from the Sales Manager tab on an approved device.</div>');return}}
+ loadPerf();loadInc();loadPipe();loadAct();loadEvt();
 })();
 </script>
 </body></html>

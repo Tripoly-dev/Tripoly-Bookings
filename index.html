@@ -380,6 +380,26 @@ html,body{height:100%;background:var(--bg);color:var(--ink);font-family:'Inter',
 #viewMarketing .mk-pills{display:flex;gap:6px;}
 #viewMarketing .mk-pill{border:1px solid var(--mx-line);background:#fff;border-radius:9px;padding:8px 13px;font:700 11px 'Inter',sans-serif;color:var(--ink-mid);cursor:pointer;}
 #viewMarketing .mk-pill.active{background:var(--orange);color:#fff;border-color:var(--orange);}
+/* Event dashboard (Marketing tab) */
+#viewMarketing .evd-funnel{display:grid;gap:15px;}
+#viewMarketing .evd-fr{display:grid;grid-template-columns:130px 1fr 120px;gap:12px;align-items:center;}
+#viewMarketing .evd-fl{font-weight:700;font-size:12px;}#viewMarketing .evd-fl small{display:block;font-weight:400;color:var(--mx-muted);font-size:10px;}
+#viewMarketing .evd-fb{height:26px;background:var(--paper);border-radius:8px;overflow:hidden;}#viewMarketing .evd-fb i{display:block;height:100%;border-radius:8px;}
+#viewMarketing .evd-fn{text-align:right;font:800 16px 'Inter Tight',sans-serif;}#viewMarketing .evd-fn small{display:block;font:400 10px 'Inter',sans-serif;color:var(--mx-muted);}
+#viewMarketing .mkx-kpis.evd-kpis6{grid-template-columns:repeat(6,minmax(0,1fr));}
+#viewMarketing .mkx-kpis.evd-kpis5{grid-template-columns:repeat(5,minmax(0,1fr));}
+#viewMarketing .evd-kpi-dim .mkx-kpi-value{color:var(--ink-light);}
+#viewMarketing .evd-days{display:flex;align-items:flex-end;gap:8px;height:150px;padding-top:6px;overflow-x:auto;}
+#viewMarketing .evd-days div{flex:1;min-width:26px;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;gap:2px;height:100%;}
+#viewMarketing .evd-days i{display:block;border-radius:5px 5px 0 0;min-height:2px;}
+#viewMarketing .evd-days em{font-style:normal;text-align:center;font:800 11px 'Inter Tight',sans-serif;margin-bottom:3px;}
+#viewMarketing .evd-dl{display:flex;gap:8px;font-size:10px;color:var(--mx-muted);margin-top:6px;overflow-x:auto;}#viewMarketing .evd-dl span{flex:1;min-width:26px;text-align:center;}
+#viewMarketing .evd-legend{display:flex;gap:12px;font-size:10px;color:var(--ink-mid);margin-top:10px;}#viewMarketing .evd-sw{width:8px;height:8px;border-radius:3px;display:inline-block;margin-right:5px;}
+#viewMarketing .evd-bar{display:grid;grid-template-columns:170px 1fr 40px;gap:10px;align-items:center;margin:7px 0;font-size:12px;}
+#viewMarketing .evd-bar .tr{height:14px;background:var(--paper);border-radius:7px;overflow:hidden;}#viewMarketing .evd-bar .tr i{display:block;height:100%;border-radius:7px;}
+#viewMarketing .evd-bar b{text-align:right;font:800 13px 'Inter Tight',sans-serif;}
+#viewMarketing .evd-empty{background:var(--paper);border:1px dashed var(--mx-line);border-radius:12px;padding:16px;color:var(--ink-mid);font-size:12px;margin-bottom:13px;}
+@media(max-width:1150px){#viewMarketing .mkx-kpis.evd-kpis6,#viewMarketing .mkx-kpis.evd-kpis5{grid-template-columns:repeat(3,minmax(0,1fr));}}
 #viewMarketing .mk-select{border:1px solid var(--mx-line);background:#fff;border-radius:9px;padding:8px 10px;color:var(--ink-mid);font:500 11px 'Inter',sans-serif;min-width:110px;}
 #viewMarketing .mk-camp{max-width:260px;min-width:150px;}
 #viewMarketing .mkx-to{color:var(--mx-muted);font-size:11px;}
@@ -796,6 +816,7 @@ html,body{height:100%;background:var(--bg);color:var(--ink);font-family:'Inter',
         <button data-t="mkxInsights"><i>✧</i>Insights</button>
         <button data-t="mkxMonthly"><i>▤</i>Campaign summary</button>
         <button data-t="mkxData"><i>⛓</i>Data quality</button>
+        <button data-t="mkxEvent"><i>✦</i>Event dashboard</button>
       </nav>
       <div class="mkx-sidefoot"><strong>Data freshness</strong>Meta spend<span id="mkSyncMeta">—</span>CRM<span id="mkSyncCrm">—</span></div>
     </aside>
@@ -947,6 +968,9 @@ html,body{height:100%;background:var(--bg);color:var(--ink);font-family:'Inter',
         <div class="mkx-opt" id="mkxData2" style="grid-template-columns:minmax(240px,360px);"></div>
         <div class="mkx-note" id="mkOvNote"></div>
       </div>
+      <!-- Event dashboard sits outside the overview body so it shows even when the overview filters or data fail -->
+        <div class="mkx-head" data-c="orange" id="mkxEvent"><div><h2>Event dashboard</h2><p id="evSub">Registrations, quotes and confirmations for one event.</p></div><select class="mk-select" id="evSel" aria-label="Event"></select></div>
+        <div id="evBody"><div class="mkx-note">Loading…</div></div>
 
     </main>
   </div>
@@ -1477,6 +1501,7 @@ function mkPeriodText(per){return per.label+(per.running?' · '+mkDayTxt(per.fd)
 function openMarketing(){
   mkxWire();
   openMkOverview();
+  if(!mkEv)mkEvLoad();
 }
 // The campaign summary block reads the same data as the rest of the page (the selected period).
 function mkMonthlyShape(d,label,division){
@@ -1842,7 +1867,7 @@ function renderMkOverview(d,pd,trend){
   renderMarketing(mkMonthlyShape(d,mkPeriodText(per),dvn));
 }
 function mkShort2(v){v=Number(v);if(v>=10000000)return (v/10000000).toFixed(1)+'Cr';if(v>=100000)return (v/100000).toFixed(1)+'L';if(v>=1000)return (v/1000).toFixed(0)+'K';return String(v);}
-function mkRefresh(){ mkCache={};mkUnCache={};mkAn={}; if(mkOvWired)loadMkOverview(); }
+function mkRefresh(){ mkCache={};mkUnCache={};mkAn={}; if(mkOvWired)loadMkOverview(); if(mkEv)mkEvLoad(); }
 
 // ── Campaign optimisation: zero-booking spend, unmatched records, campaigns requiring attention ──
 var mkxFilter=null,mkxLast=null,mkxAttnAll=false,mkUnCache={},mkUnData=null,mkUnTab='leads';
@@ -2215,8 +2240,69 @@ function mkxWireOpt(){
   document.getElementById('mkxThrReset').addEventListener('click',function(){Object.keys(MKX_DEF).forEach(function(k){mkxCfg[k]=MKX_DEF[k];});mkxSaveCfg();if(mkxLast){mkxRenderAttention(mkxLast);mkxRenderOpt(mkxLast);mkxRenderRank();}});
   document.getElementById('mkxAttnMore').addEventListener('click',function(){mkxAttnAll=!mkxAttnAll;if(mkxLast){mkxRenderAttention(mkxLast);mkxRenderOpt(mkxLast);mkxRenderRank();}});
 }
+
+// ── Marketing · Event dashboard (reads /api/event-dashboard) ──
+var mkEv=null,mkEvName=null,mkEvWired=false;
+function mkEvPct(a,b){return b>0?(Math.round(a/b*1000)/10)+'%':'—';}
+function mkEvKpi(l,v,f,ic,tint,ac,dim){return '<div class="mkx-kpi'+(dim?' evd-kpi-dim':'')+'" style="--tint:'+(tint||'var(--orange-lt)')+';--accent:'+(ac||'#E8613A')+'"><div class="mkx-kpi-top"><span class="mkx-kpi-label">'+l+'</span><span class="mkx-kpi-icon">'+ic+'</span></div><div class="mkx-kpi-value">'+v+'</div><div class="mkx-kpi-foot">'+f+'</div></div>';}
+function mkEvLoad(){
+  var body=document.getElementById('evBody');
+  body.innerHTML='<div class="mkx-note">Loading…</div>';
+  fetch(PROXY_BASE+'/api/event-dashboard'+(mkEvName?'?event='+encodeURIComponent(mkEvName)+'&':'?')+'deviceId='+encodeURIComponent(getDeviceId()))
+    .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
+    .then(function(d){mkEv=d;mkEvName=d.event;mkEvRender();})
+    .catch(function(e){body.innerHTML='<div class="evd-empty">Could not load the event dashboard ('+mkEsc(e.message)+').</div>';});
+}
+function mkEvRender(){
+  var d=mkEv,k=d.kpis,f=d.funnel,a=d.ad||{found:false},rows=d.rows||[],body=document.getElementById('evBody'),sel=document.getElementById('evSel');
+  sel.innerHTML=(d.events||[]).map(function(x){return '<option value="'+mkEsc(x)+'"'+(x===d.event?' selected':'')+'>Event: '+mkEsc(x)+'</option>';}).join('');
+  var when=new Date(d.generatedAt).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+  document.getElementById('evSub').textContent=d.event+' · registrations, quotes and confirmations · data as of '+when+(k.testHidden?' · '+k.testHidden+' test record'+(k.testHidden>1?'s':'')+' hidden':'');
+  if(!f.registrations){body.innerHTML='<div class="evd-empty"><b>No registrations for '+mkEsc(d.event)+' yet.</b> Test records are hidden. This fills in as soon as the first registration arrives.</div>'+mkEvAd(a,d);return;}
+  var reg=f.registrations,h='';
+  h+='<div class="mkx-panel"><div class="evd-funnel">'
+   +'<div class="evd-fr"><div class="evd-fl">App visits<small>Vercel Web Analytics</small></div><div class="evd-fb"><i style="width:0"></i></div><div class="evd-fn" style="color:var(--ink-light)">—<small>not connected yet</small></div></div>'
+   +'<div class="evd-fr"><div class="evd-fl">Registrations<small>page + Meta ad leads</small></div><div class="evd-fb"><i style="width:100%;background:#E8613A"></i></div><div class="evd-fn">'+mkNum(reg)+'</div></div>'
+   +'<div class="evd-fr"><div class="evd-fl">Quotes<small>quote created</small></div><div class="evd-fb"><i style="width:'+(f.quotes/reg*100)+'%;background:#C9952A"></i></div><div class="evd-fn">'+mkNum(f.quotes)+'<small>'+mkEvPct(f.quotes,reg)+' of registrations</small></div></div>'
+   +'<div class="evd-fr"><div class="evd-fl">Confirmations<small>Margin records</small></div><div class="evd-fb"><i style="width:'+(f.confirmations/reg*100)+'%;background:#1A7A4A"></i></div><div class="evd-fn">'+mkNum(f.confirmations)+'<small>'+mkEvPct(f.confirmations,reg)+' of registrations</small></div></div>'
+   +'</div></div>';
+  h+='<div class="mkx-head" data-c="blue"><div><h2>Registrations</h2><p>Registration page + Meta ad leads, each person counted once</p></div></div>';
+  h+='<div class="mkx-kpis evd-kpis6">'+mkEvKpi('Total',mkNum(k.total),'all sources','∑','#F0EDE7','#1A1208')+mkEvKpi('Page',mkNum(k.page),'registration page','▣')+mkEvKpi('Meta ads',mkNum(k.ads),'ad-created leads','◎','var(--blue-lt)','#185FA5',k.ads===0)+mkEvKpi('In person',mkNum(k.inPerson),'attendance mode','⌂')+mkEvKpi('Online',mkNum(k.online),'consultation','▶','var(--blue-lt)','#185FA5')+mkEvKpi('Not set',mkNum(k.notSet),'mode not filled','?','#F0EDE7','#4A3F32')+'</div>';
+  var byDay={};rows.forEach(function(r){var dt=(r.created||'').slice(0,10);if(!dt)return;byDay[dt]=byDay[dt]||{page:0,ad:0};byDay[dt][r.type==='ad'?'ad':'page']++;});
+  var days=Object.keys(byDay).sort(),mx=1;days.forEach(function(x){mx=Math.max(mx,byDay[x].page+byDay[x].ad);});
+  var dl=function(x){return new Date(x+'T00:00:00').toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'});};
+  h+='<div class="mkx-grid" style="margin-top:15px"><div class="mkx-panel"><div class="mkx-ptitle">Registrations per day</div><div class="mkx-psub" style="margin-bottom:14px">By the day the registration was created</div><div class="evd-days">'
+   +days.map(function(x){var v=byDay[x],t=v.page+v.ad;return '<div title="'+mkEsc(dl(x))+': '+v.page+' page, '+v.ad+' Meta ad"><em>'+t+'</em>'+(v.ad?'<i style="height:'+(v.ad/mx*110)+'px;background:#185FA5"></i>':'')+'<i style="height:'+(v.page/mx*110)+'px;background:#E8613A"></i></div>';}).join('')
+   +'</div><div class="evd-dl">'+days.map(function(x){return '<span>'+mkEsc(dl(x).replace(',',''))+'</span>';}).join('')+'</div><div class="evd-legend"><span><i class="evd-sw" style="background:#E8613A"></i>Registration page</span><span><i class="evd-sw" style="background:#185FA5"></i>Meta ad</span></div></div>'
+   +'<div class="mkx-panel"><div class="mkx-ptitle">Offices</div><div class="mkx-psub">Anyone with an Office set, whatever the attendance mode</div><table class="mkx-table"><thead><tr><th>Office</th><th class="num">Registrations</th></tr></thead><tbody>'
+   +['Thane','Nashik','Surat'].map(function(x){return '<tr><td>'+x+'</td><td class="num">'+mkNum(k.offices[x])+'</td></tr>';}).join('')
+   +'</tbody></table><div class="mkx-psub" style="margin-top:12px">Date and time-slot grid: waiting for slot data. The CRM API does not return Event Date and Time Slot yet.</div></div></div>';
+  var sc=d.statusCounts||{},sk=Object.keys(sc).sort(function(x,y){return sc[y]-sc[x];}),smx=1;sk.forEach(function(x){smx=Math.max(smx,sc[x]);});
+  h+='<div class="mkx-head" data-c="gold"><div><h2>What is happening to them</h2><p>Latest note for page registrations, lead stage for ad leads. Closed leads show as Closed.</p></div></div><div class="mkx-panel">'
+   +sk.map(function(x){return '<div class="evd-bar"><span>'+mkEsc(x)+'</span><div class="tr"><i style="width:'+(sc[x]/smx*100)+'%;background:'+(x==='Closed'?'#9B8E80':'#E8613A')+'"></i></div><b>'+sc[x]+'</b></div>';}).join('')+'</div>';
+  h+=mkEvAd(a,d);
+  h+='<div class="mkx-head" data-c="green"><div><h2>Registrations by source</h2><p>Which source turns into quotes and confirmations</p></div></div><div class="mkx-panel"><div class="mkx-twrap"><table class="mkx-table"><thead><tr><th>Source</th><th class="num">Registrations</th><th class="num">Quotes</th><th class="num">Quote %</th><th class="num">Confirmed</th><th class="num">Conversion %</th></tr></thead><tbody>'
+   +(d.bySource||[]).map(function(s){return '<tr><td>'+mkEsc(s.source)+'</td><td class="num">'+mkNum(s.total)+'</td><td class="num">'+mkNum(s.quotes)+'</td><td class="num">'+mkEvPct(s.quotes,s.total)+'</td><td class="num">'+mkNum(s.confirmed)+'</td><td class="num">'+mkEvPct(s.confirmed,s.total)+'</td></tr>';}).join('')+'</tbody></table></div>';
+  var ls={};rows.forEach(function(r){var x=r.source||'No lead linked yet';ls[x]=ls[x]||{t:0,q:0};ls[x].t++;if(r.quote)ls[x].q++;});
+  h+='<div class="mkx-psub" style="margin:16px 0 8px"><b>By CRM lead source</b></div><div class="mkx-twrap"><table class="mkx-table"><thead><tr><th>Lead source</th><th class="num">Registrations</th><th class="num">Quotes</th></tr></thead><tbody>'
+   +Object.keys(ls).sort(function(x,y){return ls[y].t-ls[x].t;}).map(function(x){return '<tr><td>'+mkEsc(x)+'</td><td class="num">'+ls[x].t+'</td><td class="num">'+ls[x].q+'</td></tr>';}).join('')+'</tbody></table></div></div>';
+  body.innerHTML=h;
+}
+function mkEvAd(a,d){
+  var D=function(v){return v==null?'—':mkInr(v);},h='<div class="mkx-head" data-c="gold"><div><h2>Meta ad performance</h2><p>'+(a.found?'Campaign totals, synced nightly. Last spend day '+mkEsc(a.lastDay||'')+'.':'Campaign named exactly like the event, synced nightly from Meta')+'</p></div></div>';
+  if(a.error)h+='<div class="evd-empty">Ad stats are unavailable right now.</div>';
+  else if(!a.found)h+='<div class="evd-empty"><b>No ad spend recorded for this event.</b> Cost per lead appears once a Meta campaign named "'+mkEsc(d.event)+'" has synced.</div>';
+  h+='<div class="mkx-kpis evd-kpis5">'
+   +mkEvKpi('Spend',a.found?D(a.spend):'—','since campaign start','₹','var(--blue-lt)','#C9952A',!a.found)
+   +mkEvKpi('Impressions · Clicks',a.found?mkNum(a.impressions)+' · '+mkNum(a.clicks):'—',a.found&&a.ctr!=null?'CTR '+(a.ctr*100).toFixed(1)+'% · CPC '+D(a.cpc):'no data','◎','var(--blue-lt)','#C9952A',!a.found)
+   +mkEvKpi('Cost per lead',D(a.costPerLead),mkNum(a.leads||0)+' ad-created leads','↓','var(--orange-lt)','#E8613A',a.costPerLead==null)
+   +mkEvKpi('Cost per quote',D(a.costPerQuote),mkNum(a.quotes||0)+' quotes from ad leads','▤','var(--orange-lt)','#E8613A',a.costPerQuote==null)
+   +mkEvKpi('Cost per confirmation',D(a.costPerConfirmation),mkNum(a.confirmations||0)+' confirmations from ad leads','✓','var(--green-lt)','#1A7A4A',a.costPerConfirmation==null)+'</div>';
+  return h;
+}
 function mkxWire(){
   if(mkxWired)return;mkxWired=true;
+  document.getElementById("evSel").addEventListener("change",function(){mkEvName=this.value;mkEvLoad();});
   var main=document.getElementById('mkxMain'),btns=[].slice.call(document.querySelectorAll('#mkxNav button'));
   btns.forEach(function(b){b.addEventListener('click',function(){var el=document.getElementById(b.getAttribute('data-t'));if(el&&el.offsetParent!==null)el.scrollIntoView({behavior:'smooth',block:'start'});});});
   main.addEventListener('scroll',function(){
@@ -3079,7 +3165,7 @@ function loadSalesMgrActivity(){
 }
 
 function openSalesMgr(){
-  var f=document.getElementById('smFrame'); if(f && !f.getAttribute('src')) f.src='sales-manager.html?v=20261222b';
+  var f=document.getElementById('smFrame'); if(f && !f.getAttribute('src')) f.src='sales-manager.html?v=20261222c';
   return; /* legacy in-page Sales Manager view below is kept hidden for rollback */
   if(smWired) return;
   smWired=true;
