@@ -234,7 +234,8 @@ function renderUnt(){
  if(UCH==='calls'){box.innerHTML=untBlock(UC,cfg,'c');return}
  if(!UW){box.innerHTML='<div class="msg">Loading WhatsApp data…</div>';loadWz();return}
  const sd=new Date(UW.since+'T00:00:00Z'),mn=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
- $('#untSub').textContent='FIT leads, open stages, created or modified from '+sd.getUTCDate()+' '+mn[sd.getUTCMonth()]+' (Monday of last week) till yesterday · '+(UW.dept==='presales'?'Pre Sales owners':'all owners');
+ const sdt=sd.getUTCDate()+' '+mn[sd.getUTCMonth()];
+ $('#untSub').textContent=UW.dept==='fitsales'?'FIT leads, open stages, created or modified from '+sdt+' onwards (today included) · Vishal and Maithili, as owner or assisted by':'FIT leads, open stages, created or modified from '+sdt+' (Monday of last week) till yesterday · '+(UW.dept==='presales'?'Pre Sales owners':'all owners');
  box.innerHTML=untBlock(UW,cfg,'w');
 }
 function loadWz(){
@@ -245,7 +246,7 @@ function renderUntSection(){
  UC=(PL.discipline||{}).untouchedTT;
  $('#untBody').innerHTML=
   panel('<span id="untTitle"></span>','<span id="untSub"></span>','<div id="untBox"></div>',
-   '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div class="seg" id="untCh"><button data-c="calls" class="on">Calls (Tata Tele)</button><button data-c="wz">WhatsApp (Wazzup)</button></div><select class="dd" id="untDept" style="display:none"><option value="presales">Pre Sales</option><option value="all">All teams</option></select></div>');
+   '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div class="seg" id="untCh"><button data-c="calls" class="on">Calls (Tata Tele)</button><button data-c="wz">WhatsApp (Wazzup)</button></div><select class="dd" id="untDept" style="display:none"><option value="presales">Pre Sales</option><option value="fitsales">FIT Sales (Vishal, Maithili)</option><option value="all">All teams</option></select></div>');
  UCH='calls';UW=null;UDEPT='presales';renderUnt();
  document.querySelectorAll('#untCh button').forEach(b=>b.onclick=()=>{UCH=b.dataset.c;document.querySelectorAll('#untCh button').forEach(x=>x.classList.toggle('on',x===b));renderUnt()});
  $('#untDept').onchange=function(){UDEPT=this.value;UW=null;renderUnt()};
