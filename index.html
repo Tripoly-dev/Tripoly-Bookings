@@ -4233,6 +4233,7 @@ var DEVICE_LS_KEY = 'tripoly_device_id';
 var gatePollTimer = null;
 var canSeeMarketing = false;
 var canSeeManagement = false;
+var canSeeCeo = false;
 var canSeeSales = false;
 var canSeeAccounts = false;
 var canSeeSalesMgr = false;
@@ -4256,6 +4257,7 @@ function cachedAccessValid(){
     if(obj && obj.expiresAt && obj.expiresAt > Date.now()){
       canSeeMarketing = (obj.marketing === true);
       canSeeManagement = (obj.management === true);
+      canSeeCeo = (obj.ceo === undefined) ? (obj.management === true) : (obj.ceo === true); // older saved access has no ceo flag yet: keep the CEO tab until the next status check
       canSeeSales = (obj.sales === true);
       canSeeAccounts = (obj.accounts === true);
       canSeeSalesMgr = (obj.salesManager === true);
@@ -4266,14 +4268,15 @@ function cachedAccessValid(){
   } catch(e){ return false; }
 }
 
-function cacheAccess(expiresAt, marketing, management, sales, accounts, salesManager, teamLead){
+function cacheAccess(expiresAt, marketing, management, sales, accounts, salesManager, teamLead, ceo){
+  canSeeCeo = (ceo === true);
   canSeeTeam = (teamLead === true);
   canSeeMarketing = (marketing === true);
   canSeeManagement = (management === true);
   canSeeSales = (sales === true);
   canSeeAccounts = (accounts === true);
   canSeeSalesMgr = (salesManager === true);
-  try { localStorage.setItem(ACCESS_LS_KEY, JSON.stringify({expiresAt:expiresAt, marketing:canSeeMarketing, management:canSeeManagement, sales:canSeeSales, accounts:canSeeAccounts, salesManager:canSeeSalesMgr, teamLead:canSeeTeam})); } catch(e){}
+  try { localStorage.setItem(ACCESS_LS_KEY, JSON.stringify({expiresAt:expiresAt, marketing:canSeeMarketing, management:canSeeManagement, ceo:canSeeCeo, sales:canSeeSales, accounts:canSeeAccounts, salesManager:canSeeSalesMgr, teamLead:canSeeTeam})); } catch(e){}
 }
 
 function applyMarketingTab(){
@@ -4285,7 +4288,7 @@ function applyManagementTab(){
   var t = document.getElementById('tabManagement');
   if(t) t.style.display = canSeeManagement ? 'inline-block' : 'none';
   var c = document.getElementById('tabCEO');
-  if(c) c.style.display = canSeeManagement ? 'inline-block' : 'none';
+  if(c) c.style.display = canSeeCeo ? 'inline-block' : 'none';
 }
 var ceoLoaded=false;
 function openCEO(){ var f=document.getElementById('ceoFrame'); if(f && !ceoLoaded){ f.src='ceo-pulse.html?v=20261130n'; ceoLoaded=true; } }
@@ -4314,7 +4317,7 @@ function applySalesMgrTab(){
 // After a cached fast-path start, re-check the server so access changes
 // (admin toggled someone on/off) take effect without clearing cache.
 function clearAccessCache(){
-  canSeeMarketing = false; canSeeManagement = false; canSeeSales = false; canSeeAccounts = false; canSeeSalesMgr = false; canSeeTeam = false;
+  canSeeMarketing = false; canSeeManagement = false; canSeeCeo = false; canSeeSales = false; canSeeAccounts = false; canSeeSalesMgr = false; canSeeTeam = false;
   try { localStorage.removeItem(ACCESS_LS_KEY); } catch(e){}
 }
 
@@ -4324,7 +4327,7 @@ function refreshAccessFlags(){
       .then(function(r){ return r.json(); })
       .then(function(d){
         if(d.status === 'approved'){
-          cacheAccess(d.expiresAt, d.marketing, d.management, d.sales, d.accounts, d.salesManager, d.teamLead);
+          cacheAccess(d.expiresAt, d.marketing, d.management, d.sales, d.accounts, d.salesManager, d.teamLead, d.ceo);
           applyMarketingTab();
           applyManagementTab();
           applySalesTab();
@@ -4362,7 +4365,7 @@ function startGatePolling(){
       .then(function(d){
         if(d.status === 'approved'){
           clearInterval(gatePollTimer);
-          cacheAccess(d.expiresAt, d.marketing, d.management, d.sales, d.accounts, d.salesManager, d.teamLead);
+          cacheAccess(d.expiresAt, d.marketing, d.management, d.sales, d.accounts, d.salesManager, d.teamLead, d.ceo);
           startDashboard();
         } else if(d.status === 'none'){
           // request was denied (removed from pending without approval)
@@ -4390,7 +4393,7 @@ function submitAccessRequest(){
   }).then(function(r){ return r.json(); }).then(function(d){
     btn.disabled = false; btn.textContent = 'Request Access';
     if(d.status === 'approved'){
-      cacheAccess(d.expiresAt, d.marketing, d.management, d.sales, d.accounts, d.salesManager, d.teamLead); startDashboard();
+      cacheAccess(d.expiresAt, d.marketing, d.management, d.sales, d.accounts, d.salesManager, d.teamLead, d.ceo); startDashboard();
     } else if(d.status === 'pending'){
       showGateState('waiting'); startGatePolling();
     } else {
@@ -4420,7 +4423,7 @@ function initAccessGate(){
     .then(function(r){ return r.json(); })
     .then(function(d){
       if(d.status === 'approved'){
-        cacheAccess(d.expiresAt, d.marketing, d.management, d.sales, d.accounts, d.salesManager, d.teamLead); startDashboard();
+        cacheAccess(d.expiresAt, d.marketing, d.management, d.sales, d.accounts, d.salesManager, d.teamLead, d.ceo); startDashboard();
       } else if(d.status === 'pending'){
         showGateState('waiting'); startGatePolling();
       } else {
