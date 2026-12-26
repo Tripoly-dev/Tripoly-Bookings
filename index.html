@@ -2332,6 +2332,13 @@ function mkEvLoad(){
     .then(function(d){mkEv=d;mkEvName=d.event;mkEvRender();})
     .catch(function(e){body.innerHTML='<div class="evd-empty">Could not load the event dashboard ('+mkEsc(e.message)+').</div>';});
 }
+function mkEvVisitsRow(v){
+  var l='<div class="evd-fl">App visits<small>Vercel Web Analytics</small></div>',off='<div class="evd-fb"><i style="width:0"></i></div>';
+  if(!v)return '<div class="evd-fr">'+l+off+'<div class="evd-fn" style="color:var(--ink-light)">—<small>not tracked for this event</small></div></div>';
+  if(v.error)return '<div class="evd-fr">'+l+off+'<div class="evd-fn" style="color:var(--ink-light)">—<small>unavailable ('+mkEsc(v.error)+')</small></div></div>';
+  var sd=new Date(v.since).toLocaleDateString('en-IN',{day:'numeric',month:'short'});
+  return '<div class="evd-fr">'+l+'<div class="evd-fb"><i style="width:100%;background:#185FA5"></i></div><div class="evd-fn">'+mkNum(v.visitors)+'<small>visitors · '+mkNum(v.pageviews)+' page views since '+sd+'</small></div></div>';
+}
 function mkEvRender(){
   var d=mkEv,k=d.kpis,f=d.funnel,a=d.ad||{found:false},rows=d.rows||[],body=document.getElementById('evBody'),sel=document.getElementById('evSel');
   sel.innerHTML=(d.events||[]).map(function(x){return '<option value="'+mkEsc(x)+'"'+(x===d.event?' selected':'')+'>Event: '+mkEsc(x)+'</option>';}).join('');
@@ -2340,7 +2347,7 @@ function mkEvRender(){
   if(!f.registrations){body.innerHTML='<div class="evd-empty"><b>No registrations for '+mkEsc(d.event)+' yet.</b> Test records are hidden. This fills in as soon as the first registration arrives.</div>'+mkEvAd(a,d);return;}
   var reg=f.registrations,h='';
   h+='<div class="mkx-panel"><div class="evd-funnel">'
-   +'<div class="evd-fr"><div class="evd-fl">App visits<small>Vercel Web Analytics</small></div><div class="evd-fb"><i style="width:0"></i></div><div class="evd-fn" style="color:var(--ink-light)">—<small>not connected yet</small></div></div>'
+   +mkEvVisitsRow(d.appVisits)
    +'<div class="evd-fr"><div class="evd-fl">Registrations<small>page + Meta ad leads</small></div><div class="evd-fb"><i style="width:100%;background:#E8613A"></i></div><div class="evd-fn">'+mkNum(reg)+'</div></div>'
    +'<div class="evd-fr"><div class="evd-fl">Quotes<small>quote created</small></div><div class="evd-fb"><i style="width:'+(f.quotes/reg*100)+'%;background:#C9952A"></i></div><div class="evd-fn">'+mkNum(f.quotes)+'<small>'+mkEvPct(f.quotes,reg)+' of registrations</small></div></div>'
    +'<div class="evd-fr"><div class="evd-fl">Confirmations<small>Margin records</small></div><div class="evd-fb"><i style="width:'+(f.confirmations/reg*100)+'%;background:#1A7A4A"></i></div><div class="evd-fn">'+mkNum(f.confirmations)+'<small>'+mkEvPct(f.confirmations,reg)+' of registrations</small></div></div>'
