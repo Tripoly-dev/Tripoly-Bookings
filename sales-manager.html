@@ -75,7 +75,32 @@ body{min-width:0}
 .seg button.on{background:var(--ink);color:var(--panel)}
 select.dd{font:inherit;font-size:12.5px;padding:4px 9px;border-radius:8px;border:1px solid var(--line2);background:var(--panel);color:var(--ink)}
 .foot{font-size:12px;color:var(--mute);margin-top:6px}
-@media(max-width:1100px){.kps{grid-template-columns:repeat(3,1fr)}.two{grid-template-columns:1fr}}
+/* Group departures */
+.kps.k5{grid-template-columns:repeat(5,1fr)}
+.gd-ctl{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.gd-q{font:inherit;font-size:13px;padding:6px 14px;border-radius:999px;border:1px solid var(--line2);background:var(--panel);color:var(--ink);min-width:230px}
+.gd-n{font-size:12.5px;color:var(--mute);margin-left:auto}
+.gd{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.gd-h,.gd-r,.gd-g{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,2fr) .8fr .8fr .8fr minmax(0,2.4fr);gap:14px;align-items:center;padding:0 20px}
+.gd-h{padding-top:11px;padding-bottom:11px;font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--mute);border-bottom:1px solid var(--line2);background:var(--panel2)}
+.gd-h .r,.gd-r .r,.gd-g .r{text-align:right}
+.gd-g{width:100%;text-align:left;font:inherit;color:inherit;border:0;border-top:1px solid var(--line2);border-bottom:1px solid var(--line);background:var(--panel2);padding-top:13px;padding-bottom:13px;cursor:pointer}
+.gd-g:hover{background:#F3EDDF}.gd-g:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+.gd-gn{grid-column:1/3;display:flex;align-items:center;gap:12px;min-width:0}
+.gd-ch{flex:none;width:9px;height:9px;border-right:2px solid var(--ink2);border-bottom:2px solid var(--ink2);transform:rotate(-45deg);transition:transform .15s;margin:0 4px 0 2px}
+.gd-g[aria-expanded=true] .gd-ch{transform:rotate(45deg)}
+.gd-gt{min-width:0}.gd-gt h3{font-family:var(--serif);font-weight:400;font-size:26px;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gd-gt small{display:block;font-size:12px;color:var(--ink2);font-weight:600;margin-top:3px}.gd-gt small.soon{color:var(--bad)}
+.gd-body[hidden]{display:none}
+.gd-r{padding-top:11px;padding-bottom:11px;border-bottom:1px solid var(--line)}.gd-r:hover{background:var(--panel2)}.gd-body .gd-r:last-child{border-bottom:0}
+.gd-r>.gd-d{padding-left:35px}
+.gd-d b{display:block;font-family:var(--serif);font-weight:400;font-size:24px;line-height:1}.gd-d small{font-size:11.5px;color:var(--mute);font-weight:600}.gd-d.soon small{color:var(--bad)}
+.gd-cd{font-size:13px;font-weight:600;color:var(--ink2);letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.gd-x{font-size:15px;font-variant-numeric:tabular-nums;font-weight:600;color:var(--ink2)}.gd-g .gd-x{font-size:16px}.gd-x.pax{color:var(--ink);font-weight:800}.gd-x.nil{color:var(--mute);font-weight:500}
+.gd-p{display:flex;align-items:center;gap:10px}.gd-bar{flex:1;height:9px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);overflow:hidden}.gd-bar i{display:block;height:100%;border-radius:99px;background:var(--c,var(--mute))}.gd-p b{width:42px;text-align:right;font-size:14px;font-weight:800;font-variant-numeric:tabular-nums}
+.gd-lg{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--mute);margin:10px 4px 0}.gd-lg i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:var(--c)}
+.gd-e{padding:34px;text-align:center;color:var(--mute);font-size:14px}
+@media(max-width:1100px){.kps,.kps.k5{grid-template-columns:repeat(3,1fr)}.two{grid-template-columns:1fr}}
 </style></head>
 <body>
 <div class="wrap">
@@ -87,7 +112,7 @@ select.dd{font:inherit;font-size:12.5px;padding:4px 9px;border-radius:8px;border
     <div class="dv" id="dvs"><button data-d="both" class="on">Both</button><button data-d="git">GIT</button><button data-d="fit">FIT</button></div>
    </div>
   </div>
-  <div class="nav"><a href="#perf">Performance</a><a href="#pipe">Live pipeline</a><a href="#unt">Untouched by calls</a><a href="#act">Call &amp; quote activity</a><a href="#disc">Follow-up discipline</a><a href="#evt">Event dashboard</a><a href="#inc">Incentives</a></div>
+  <div class="nav"><a href="#perf">Performance</a><a href="#pipe">Live pipeline</a><a href="#gdep">Group departures</a><a href="#unt">Untouched by calls</a><a href="#act">Call &amp; quote activity</a><a href="#disc">Follow-up discipline</a><a href="#evt">Event dashboard</a><a href="#inc">Incentives</a></div>
  </div>
  <div class="demo" id="demo" style="display:none"><b>Layout preview.</b> Every number on this page is sample data, so you can judge the design in one go. The real page loads live data from the dashboard.</div>
 
@@ -96,6 +121,9 @@ select.dd{font:inherit;font-size:12.5px;padding:4px 9px;border-radius:8px;border
 
  <div class="sect" id="pipe"><h2>Live pipeline</h2><span id="pipeSub">as of now, independent of the period</span></div>
  <div id="pipeBody"><div class="msg">Loading…</div></div>
+
+ <div class="sect" id="gdep"><h2>Group departures</h2><span>seats sold and seats left, every upcoming Self departure</span></div>
+ <div id="gdBody"><div class="msg">Loading…</div></div>
 
  <div class="sect" id="unt"><h2>Untouched by calls</h2><span>open leads nobody has reached, by owner</span></div>
  <div id="untBody"><div class="msg">Loading…</div></div>
@@ -378,6 +406,54 @@ function loadPerf(){$('#perfBody').innerHTML='<div class="msg">Loading…</div>'
 function loadPipe(){['#pipeBody','#untBody','#discBody'].forEach(x=>$(x).innerHTML='<div class="msg">Loading…</div>');HB=null;if(DEMO){PL=DM.pipe;renderPipe();renderUntSection();renderDisc();return}getJ('/api/sales-manager-pipeline?division='+encodeURIComponent(DV)).then(d=>{PL=d;renderPipe();renderUntSection();renderDisc()}).catch(e=>{fail('#pipeBody','pipeline',e);fail('#untBody','untouched leads',e);fail('#discBody','follow-up data',e)})}
 function loadAct(){$('#actBody').innerHTML='<div class="msg">Loading…</div>';if(DEMO){AC=DM.act;renderAct();return}getJ('/api/sales-manager-activity?sub='+encodeURIComponent(AS)+'&division='+encodeURIComponent(DV)).then(d=>{AC=d;renderAct()}).catch(e=>fail('#actBody','activity',e))}
 
+/* ---------- group departures (Self, upcoming; grouped by departure name) ---------- */
+var GDX=null,GDQ='',GDO={},GDR=[];
+var GD_MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],GD_DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+function gdPrep(d){var t0=Date.parse(d.today+'T00:00:00Z');return (d.rows||[]).map(function(x){var ok=x.t!=null&&x.a!=null&&x.t>0,s=ok?Math.max(0,x.t-x.a):null;return{n:x.n,code:x.code,d:x.d,t:ok?x.t:null,a:ok?x.a:null,s:s,p:ok?s/x.t:null,dd:Math.round((Date.parse(x.d+'T00:00:00Z')-t0)/864e5)}})}
+function gdHealth(r){if(r.p==null)return null;if(r.dd<=42)return r.p<.4?'var(--bad)':r.p<.6?'var(--warn)':'var(--good)';return 'var(--leis)'}
+function gdSum(a){return a.reduce(function(z,r){return z+(r.t||0)},0)}
+function gdSold(a){return a.reduce(function(z,r){return z+(r.s||0)},0)}
+function gdPc(s,t){return t?Math.round(100*s/t):0}
+function gdFd(r){var dt=new Date(r.d+'T00:00:00Z');return dt.getUTCDate()+' '+GD_MON[dt.getUTCMonth()]+' '+dt.getUTCFullYear()}
+function gdSkel(){
+ $('#gdBody').innerHTML='<div class="kps k5" id="gdKps"></div>'+
+  '<div class="gd-ctl"><input class="gd-q" id="gdq" type="search" placeholder="Search departure or tour code"><div class="mini"><button id="gdEx">Expand all</button><button id="gdCo">Collapse all</button></div><span class="gd-n" id="gdCnt"></span></div>'+
+  '<div class="gd" id="gdTbl"></div>'+
+  '<div class="gd-lg"><span><i style="--c:var(--good)"></i>60%+ sold, leaving within 6 weeks</span><span><i style="--c:var(--warn)"></i>40–60%, leaving within 6 weeks</span><span><i style="--c:var(--bad)"></i>under 40%, leaving within 6 weeks</span><span><i style="--c:var(--leis)"></i>leaving later</span></div>'+
+  '<div class="foot">Pax = total seats minus available seats, as held in CRM. Self departures only. Departures with no seat count in CRM show a dash.</div>';
+ $('#gdq').addEventListener('input',function(e){GDQ=e.target.value;drawGd()});
+ $('#gdEx').onclick=function(){GDR.forEach(function(g){GDO[g.k]=true});drawGd()};
+ $('#gdCo').onclick=function(){GDR.forEach(function(g){GDO[g.k]=false});drawGd()};
+ $('#gdTbl').addEventListener('click',function(e){var b=e.target.closest?e.target.closest('.gd-g'):null;if(!b)return;var g=GDR[+b.dataset.i],o=b.getAttribute('aria-expanded')!=='true';GDO[g.k]=o;b.setAttribute('aria-expanded',o);b.nextElementSibling.hidden=!o});
+}
+function drawGd(){
+ var q=GDQ.trim().toLowerCase(),L=GDX.filter(function(r){return !q||r.n.toLowerCase().indexOf(q)>=0||r.code.toLowerCase().indexOf(q)>=0}),G={};
+ GDR=[];L.forEach(function(r){var k=r.n.toUpperCase();if(!G[k]){G[k]={k:k,name:r.n,rows:[]};GDR.push(G[k])}G[k].rows.push(r)});
+ var T=gdSum(L),S=gdSold(L);
+ $('#gdKps').innerHTML=
+  '<div class="kp" style="--c:var(--ink)"><b>'+GDR.length+'</b><span>Tours</span><small>'+L.length+' departures</small></div>'+
+  '<div class="kp" style="--c:var(--mute)"><b>'+T.toLocaleString('en-IN')+'</b><span>Total seats</span><small>across all of them</small></div>'+
+  '<div class="kp" style="--c:var(--good)"><b>'+S.toLocaleString('en-IN')+'</b><span>Pax booked</span><small>seats sold</small></div>'+
+  '<div class="kp" style="--c:var(--grp)"><b>'+(T-S).toLocaleString('en-IN')+'</b><span>Seats left</span><small>still to sell</small></div>'+
+  '<div class="kp" style="--c:var(--leis)"><b>'+gdPc(S,T)+'%</b><span>Sold</span><small>of total seats</small></div>';
+ $('#gdCnt').textContent=GDR.length+' tours · '+L.length+' departures';
+ if(!L.length){$('#gdTbl').innerHTML='<div class="gd-e">'+(GDX.length?'No departures match.':'No upcoming Self departures in CRM.')+'</div>';return}
+ var h='<div class="gd-h"><div>Tour / departure date</div><div>Tour code</div><div class="r">Total seats</div><div class="r">Pax</div><div class="r">Seats left</div><div>Sold</div></div>';
+ GDR.forEach(function(g,i){
+  var gt=gdSum(g.rows),gs=gdSold(g.rows),open=q?true:!!GDO[g.k],nx=g.rows[0],soon=nx.dd<=42&&nx.dd>=0,gp=gdPc(gs,gt);
+  h+='<button class="gd-g" data-i="'+i+'" aria-expanded="'+open+'"><div class="gd-gn"><i class="gd-ch"></i><div class="gd-gt"><h3 title="'+esc(g.name)+'">'+esc(g.name)+'</h3><small class="'+(soon?'soon':'')+'">'+g.rows.length+' departure'+(g.rows.length===1?'':'s')+' · next '+gdFd(nx)+'</small></div></div>'+
+   '<div class="gd-x r">'+gt+'</div><div class="gd-x r pax">'+gs+'</div><div class="gd-x r">'+(gt-gs)+'</div><div class="gd-p" style="--c:var(--leis)"><div class="gd-bar"><i style="width:'+Math.min(100,gp)+'%"></i></div><b>'+gp+'%</b></div></button>'+
+   '<div class="gd-body"'+(open?'':' hidden')+'>';
+  g.rows.forEach(function(r){
+   var dt=new Date(r.d+'T00:00:00Z'),sn=r.dd<=42&&r.dd>=0,when=r.dd===0?'today':r.dd===1?'tomorrow':'in '+r.dd+' days';
+   h+='<div class="gd-r"><div class="gd-d'+(sn?' soon':'')+'"><b>'+gdFd(r)+'</b><small>'+GD_DOW[dt.getUTCDay()]+' · '+when+'</small></div><div class="gd-cd">'+esc(r.code)+'</div>'+
+    (r.t==null?'<div class="gd-x r nil">—</div><div class="gd-x r nil">—</div><div class="gd-x r nil">—</div><div class="gd-p"><span style="font-size:12px;color:var(--mute)">no seat data in CRM</span></div>':
+    '<div class="gd-x r">'+r.t+'</div><div class="gd-x r pax">'+r.s+'</div><div class="gd-x r">'+r.a+'</div><div class="gd-p" style="--c:'+gdHealth(r)+'"><div class="gd-bar"><i style="width:'+Math.min(100,Math.round(r.p*100))+'%"></i></div><b>'+Math.round(r.p*100)+'%</b></div>')+'</div>'});
+  h+='</div>'});
+ $('#gdTbl').innerHTML=h;
+}
+function loadGd(){$('#gdBody').innerHTML='<div class="msg">Loading…</div>';if(DEMO){$('#gdBody').innerHTML='<div class="msg">Not part of the layout preview.</div>';return}getJ('/api/sales-manager-departures').then(function(d){GDX=gdPrep(d);GDQ='';GDO={};gdSkel();drawGd()}).catch(function(e){fail('#gdBody','group departures',e)})}
+
 document.addEventListener('click',e=>{
  const b=e.target.closest?e.target.closest('.num'):null;if(!b)return;
  if(b.dataset.u){const k='u'+b.dataset.u,v=b.dataset.i+'|'+b.dataset.k;SEL[k]=SEL[k]===v?null:v;untDet(b.dataset.u);return}
@@ -389,8 +465,8 @@ document.querySelectorAll('#actSub button').forEach(b=>b.onclick=()=>{AS=b.datas
 (function(){
  if(DEMO)$('#demo').style.display='block';
  else{try{id=localStorage.getItem('tripoly_device_id')}catch(e){}
-  if(!id){['#perfBody','#incBody','#pipeBody','#untBody','#discBody','#actBody','#evtBody'].forEach(s=>$(s).innerHTML='<div class="msg err">This device does not have access. Open this from the Sales Manager tab on an approved device.</div>');return}}
- loadPerf();loadInc();loadPipe();loadAct();loadEvt();
+  if(!id){['#perfBody','#incBody','#pipeBody','#gdBody','#untBody','#discBody','#actBody','#evtBody'].forEach(s=>$(s).innerHTML='<div class="msg err">This device does not have access. Open this from the Sales Manager tab on an approved device.</div>');return}}
+ loadPerf();loadInc();loadPipe();loadGd();loadAct();loadEvt();
 })();
 </script>
 </body></html>
