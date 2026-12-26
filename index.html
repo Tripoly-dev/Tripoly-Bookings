@@ -582,6 +582,21 @@ html,body{height:100%;background:var(--bg);color:var(--ink);font-family:'Inter',
 #viewMarketing .mkx-mlabel{font-family:'Inter Tight',sans-serif;font-size:14px;font-weight:800;min-width:118px;text-align:center;color:var(--ink);}
 @media(max-width:760px){#viewMarketing .mkx-seg{width:100%;}#viewMarketing .mkx-seg button{flex:1;padding:7px 6px;}}
 
+/* Marketing event dashboard: App traffic */
+.evt-chart{display:flex;align-items:flex-end;gap:10px;height:170px;padding:22px 6px 4px}
+.evt-col{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+.evt-cb{width:100%;max-width:56px;background:#185FA5;border-radius:4px 4px 0 0}
+.evt-cv{font-size:11px;font-weight:700;margin-bottom:3px;color:var(--ink,#1A1208)}
+.evt-cl{font-size:10px;margin-top:5px;opacity:.6;white-space:nowrap}
+.evt-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:14px 0 20px}
+.evt-box{background:var(--card,#fff);border:1px solid var(--border,#E6E1D8);border-radius:12px;padding:12px 14px}
+.evt-hd{display:flex;justify-content:space-between;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.6;margin-bottom:8px}
+.evt-row{position:relative;display:flex;justify-content:space-between;align-items:center;padding:5px 8px;margin-bottom:3px;font-size:13px;border-radius:6px;overflow:hidden}
+.evt-bar{position:absolute;left:0;top:0;bottom:0;background:#E3EEF9;z-index:0}
+.evt-nm,.evt-v{position:relative;z-index:1}
+.evt-nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:10px}
+.evt-v{font-weight:700}
+.evt-none{font-size:12px;opacity:.55;padding:6px 2px}
 /* ── Gamification tab: Season Boost "Passport" look (light theme). All sizes in em so it scales from laptop to TV. ── */
 @font-face{font-family:'Big Shoulders Display';font-weight:100 900;font-display:swap;src:url('fonts/big-shoulders-display.woff2') format('woff2')}
 @font-face{font-family:'Geist';font-weight:100 900;font-display:swap;src:url('fonts/geist.woff2') format('woff2')}
@@ -2339,6 +2354,28 @@ function mkEvVisitsRow(v){
   var sd=new Date(v.since).toLocaleDateString('en-IN',{day:'numeric',month:'short'});
   return '<div class="evd-fr">'+l+'<div class="evd-fb"><i style="width:100%;background:#185FA5"></i></div><div class="evd-fn">'+mkNum(v.visitors)+'<small>visitors · '+mkNum(v.pageviews)+' page views since '+sd+'</small></div></div>';
 }
+var MK_EV_REGION=null;
+function mkEvCountry(c){
+  try{if(MK_EV_REGION===null)MK_EV_REGION=(window.Intl&&Intl.DisplayNames)?new Intl.DisplayNames(['en'],{type:'region'}):false;if(MK_EV_REGION&&c)return MK_EV_REGION.of(c)||c;}catch(e){}
+  return c||'Unknown';
+}
+function mkEvTrList(title,rows,labelFn){
+  var tot=0,mx=1;rows.forEach(function(r){tot+=r.visitors;mx=Math.max(mx,r.visitors);});
+  var body=rows.length?rows.map(function(r){return '<div class="evt-row"><span class="evt-bar" style="width:'+Math.round(r.visitors/mx*100)+'%"></span><span class="evt-nm">'+mkEsc(labelFn?labelFn(r.name):(r.name||'—'))+'</span><span class="evt-v">'+mkNum(r.visitors)+'</span></div>';}).join(''):'<div class="evt-none">No data yet</div>';
+  return '<div class="evt-box"><div class="evt-hd"><span>'+title+'</span><span>Visitors</span></div>'+body+'</div>';
+}
+function mkEvTraffic(v){
+  if(!v||v.error)return '';
+  var sd=new Date(v.since).toLocaleDateString('en-IN',{day:'numeric',month:'short'});
+  var dly=v.daily||[],mx=1;dly.forEach(function(x){mx=Math.max(mx,x.visitors);});
+  var bars=dly.map(function(x){var lb=new Date(x.date+'T00:00:00Z').toLocaleDateString('en-IN',{day:'numeric',month:'short',timeZone:'UTC'});return '<div class="evt-col" title="'+lb+': '+x.visitors+' visitors, '+x.pageviews+' page views"><span class="evt-cv">'+x.visitors+'</span><div class="evt-cb" style="height:'+Math.max(2,Math.round(x.visitors/mx*100))+'%"></div><span class="evt-cl">'+lb+'</span></div>';}).join('');
+  var rsvp=0,rsvpV=0;(v.events||[]).forEach(function(e){if(e.name==='rsvp_submitted'){rsvp=e.count;rsvpV=e.visitors;}});
+  var h='<div class="mkx-head" data-c="blue"><div><h2>App traffic</h2><p>Registration site visits from Vercel Web Analytics, since '+sd+'</p></div></div>';
+  h+='<div class="mkx-kpis">'+mkEvKpi('Visitors',mkNum(v.visitors),'unique people','◉','var(--blue-lt)','#185FA5')+mkEvKpi('Page views',mkNum(v.pageviews),'all pages','▤')+mkEvKpi('RSVP submissions',mkNum(rsvp),rsvpV?mkNum(rsvpV)+' visitors':'form submitted','✓','#EAF6EE','#1A7A4A')+'</div>';
+  h+='<div class="mkx-panel"><div class="evt-chart">'+(bars||'<div class="evt-none">No data yet</div>')+'</div></div>';
+  h+='<div class="evt-grid">'+mkEvTrList('Pages',v.pages||[],function(n){return n||'/';})+mkEvTrList('Referrers',v.referrers||[],function(n){return n||'Direct / none';})+mkEvTrList('Countries',v.countries||[],mkEvCountry)+mkEvTrList('Devices',v.devices||[],function(n){return n?n.charAt(0).toUpperCase()+n.slice(1):'Unknown';})+mkEvTrList('Operating systems',v.os||[],function(n){return n||'Unknown';})+mkEvTrList('Events',(v.events||[]).map(function(e){return {name:e.name,visitors:e.visitors};}),null)+'</div>';
+  return h;
+}
 function mkEvRender(){
   var d=mkEv,k=d.kpis,f=d.funnel,a=d.ad||{found:false},rows=d.rows||[],body=document.getElementById('evBody'),sel=document.getElementById('evSel');
   sel.innerHTML=(d.events||[]).map(function(x){return '<option value="'+mkEsc(x)+'"'+(x===d.event?' selected':'')+'>Event: '+mkEsc(x)+'</option>';}).join('');
@@ -2352,6 +2389,7 @@ function mkEvRender(){
    +'<div class="evd-fr"><div class="evd-fl">Quotes<small>quote created</small></div><div class="evd-fb"><i style="width:'+(f.quotes/reg*100)+'%;background:#C9952A"></i></div><div class="evd-fn">'+mkNum(f.quotes)+'<small>'+mkEvPct(f.quotes,reg)+' of registrations</small></div></div>'
    +'<div class="evd-fr"><div class="evd-fl">Confirmations<small>Margin records</small></div><div class="evd-fb"><i style="width:'+(f.confirmations/reg*100)+'%;background:#1A7A4A"></i></div><div class="evd-fn">'+mkNum(f.confirmations)+'<small>'+mkEvPct(f.confirmations,reg)+' of registrations</small></div></div>'
    +'</div></div>';
+  h+=mkEvTraffic(d.appVisits);
   h+='<div class="mkx-head" data-c="blue"><div><h2>Registrations</h2><p>Registration page + Meta ad leads, each person counted once</p></div></div>';
   h+='<div class="mkx-kpis evd-kpis6">'+mkEvKpi('Total',mkNum(k.total),'all sources','∑','#F0EDE7','#1A1208')+mkEvKpi('Page',mkNum(k.page),'registration page','▣')+mkEvKpi('Meta ads',mkNum(k.ads),'ad-created leads','◎','var(--blue-lt)','#185FA5',k.ads===0)+mkEvKpi('In person',mkNum(k.inPerson),'attendance mode','⌂')+mkEvKpi('Online',mkNum(k.online),'consultation','▶','var(--blue-lt)','#185FA5')+mkEvKpi('Not set',mkNum(k.notSet),'mode not filled','?','#F0EDE7','#4A3F32')+'</div>';
   var byDay={};rows.forEach(function(r){var dt=(r.created||'').slice(0,10);if(!dt)return;byDay[dt]=byDay[dt]||{page:0,ad:0};byDay[dt][r.type==='ad'?'ad':'page']++;});
