@@ -3407,7 +3407,8 @@ document.getElementById('testBtn').addEventListener('click',function(){celebrate
 var BDAY = { list: [], loaded: false };
 var ANNI = { list: [], loaded: false };
 var REEL = { queue: [], timerId: null, pauseId: null, countdown: 60 };
-var CELEB_SLOTS = [ {h:11,m:30,k:'all'}, {h:18,m:40,k:'bday'}, {h:18,m:45,k:'anni'} ];
+var CELEB_SLOTS = [ {h:11,m:30,k:'all'}, {h:11,m:40,k:'sbday'}, {h:11,m:45,k:'sanni'}, {h:18,m:10,k:'sbday'}, {h:18,m:15,k:'sanni'}, {h:18,m:40,k:'bday'}, {h:18,m:45,k:'anni'} ];
+// Sunday carry-over: birthdays/anniversaries that fell on Sunday are celebrated on Monday - birthdays 11:40 & 18:10, anniversaries 11:45 & 18:15 IST (k 'sbday' / 'sanni').
 // One-off: on 24 Nov 2026 only, run the morning slot at 1:30 PM instead of 11:30 (auto-reverts tomorrow; safe to delete after today).
 var SLOTST = { day:'', done:[] };
 try { var _s=JSON.parse(localStorage.getItem('celebSlots3')||'null'); if(_s&&_s.day){ SLOTST=_s; } } catch(e){}
@@ -3419,6 +3420,7 @@ function loadAnniversaries(){ fetch('anniversaries.json?v='+Date.now()).then(fun
 loadBirthdays(); loadAnniversaries();
 function bdayToday(){ var t=istNow().mmdd; return BDAY.list.filter(function(p){ return (p.date||'').trim()===t; }); }
 function anniToday(){ var n=istNow(); return ANNI.list.filter(function(p){ return (p.date||'').trim()===n.mmdd; }).map(function(p){ var dy=parseInt((p.doj||'').slice(0,4),10); return { name:p.name, photo:p.photo, years:(n.yr-dy) }; }).filter(function(p){ return p.years>=1; }); }
+function sundayCarry(){ var n=new Date(Date.now()+5.5*3600*1000); if(n.getUTCDay()!==1) return {b:[],a:[]}; var y=new Date(n.getTime()-86400000); var md=('0'+(y.getUTCMonth()+1)).slice(-2)+'-'+('0'+y.getUTCDate()).slice(-2), yr=y.getUTCFullYear(); return { b:BDAY.list.filter(function(p){ return (p.date||'').trim()===md; }), a:ANNI.list.filter(function(p){ return (p.date||'').trim()===md; }).map(function(p){ var dy=parseInt((p.doj||'').slice(0,4),10); return { name:p.name, photo:p.photo, years:(yr-dy) }; }).filter(function(p){ return p.years>=1; }) }; }
 function daysAgo(mmdd){ var pp=(mmdd||'').split('-'); if(pp.length<2)return 1e9; var mo=parseInt(pp[0],10)-1, da=parseInt(pp[1],10); var n=new Date(Date.now()+5.5*3600*1000); var today=Date.UTC(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate()); var thisYr=Date.UTC(n.getUTCFullYear(),mo,da); var d=thisYr<=today?thisYr:Date.UTC(n.getUTCFullYear()-1,mo,da); return Math.round((today-d)/86400000); }
 function lastBirthdays(){ if(!BDAY.list.length)return []; var a=BDAY.list.map(function(p){return {p:p,ago:daysAgo(p.date)};}); var m=Math.min.apply(null,a.map(function(x){return x.ago;})); return a.filter(function(x){return x.ago===m;}).map(function(x){return x.p;}); }
 function lastAnniversaries(){ if(!ANNI.list.length)return []; var n=istNow(); var a=ANNI.list.map(function(p){return {p:p,ago:daysAgo(p.date)};}); var m=Math.min.apply(null,a.map(function(x){return x.ago;})); return a.filter(function(x){return x.ago===m;}).map(function(x){ var dy=parseInt((x.p.doj||'').slice(0,4),10); return { name:x.p.name, photo:x.p.photo, years:Math.max(1,n.yr-dy) }; }); }
@@ -3467,9 +3469,14 @@ function checkCelebSchedule(){
   CELEB_SLOTS.forEach(function(s){
     if((s.h*60+s.m)<=nowMin && SLOTST.done.indexOf(slotKey(s))<0){ SLOTST.done.push(slotKey(s)); kinds[s.k]=true; }
   });
-  if(kinds.all || (kinds.bday && kinds.anni)){ saveSlots(); playTodayAll(); }
-  else if(kinds.bday){ saveSlots(); var b=bdayToday(); if(b.length) reelPlay(toBdayItems(b)); }
-  else if(kinds.anni){ saveSlots(); var a=anniToday(); if(a.length) reelPlay(toAnniItems(a)); }
+  var any=false; for(var kk in kinds){ any=true; } if(!any) return;
+  saveSlots();
+  var pl=[]; function chain(x){ if(!x.length) return; if(pl.length) pl.push({mode:'gap',ms:300000}); pl=pl.concat(x); }
+  if(kinds.all || (kinds.bday && kinds.anni)){ chain(toBdayItems(bdayToday())); chain(toAnniItems(anniToday())); }
+  else if(kinds.bday){ chain(toBdayItems(bdayToday())); }
+  else if(kinds.anni){ chain(toAnniItems(anniToday())); }
+  if(kinds.sbday || kinds.sanni){ var sc=sundayCarry(); if(kinds.sbday && kinds.sanni){ chain(toBdayItems(sc.b)); chain(toAnniItems(sc.a)); } else if(kinds.sbday){ chain(toBdayItems(sc.b)); } else { chain(toAnniItems(sc.a)); } }
+  if(pl.length) reelPlay(pl);
 }
 setInterval(checkCelebSchedule, 20000);
 document.getElementById('bday-overlay').addEventListener('click', reelStopAll);
