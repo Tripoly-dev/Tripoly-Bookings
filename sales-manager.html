@@ -12,6 +12,8 @@ body{min-width:0}
 .nav{display:flex;gap:18px;margin-top:10px;font-size:13px;font-weight:700}
 .nav a{color:var(--ink2);text-decoration:none;padding-bottom:3px;border-bottom:2px solid transparent}
 .nav a:hover{color:var(--ink);border-bottom-color:var(--ink)}
+.nav{gap:26px;font-size:14px}.nav a{cursor:pointer;padding-bottom:6px}.nav a.on{color:var(--ink);border-bottom-color:var(--ink)}
+.tabpane[hidden]{display:none}
 .ctl{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .mp{display:flex;gap:6px;flex-wrap:wrap}
 .mp button,.mini button{font:inherit;font-size:13px;font-weight:600;padding:5px 13px;border-radius:999px;border:1px solid var(--line2);background:var(--panel);color:var(--ink2);cursor:pointer}
@@ -112,35 +114,45 @@ select.dd{font:inherit;font-size:12.5px;padding:4px 9px;border-radius:8px;border
     <div class="dv" id="dvs"><button data-d="both" class="on">Both</button><button data-d="git">GIT</button><button data-d="fit">FIT</button></div>
    </div>
   </div>
-  <div class="nav"><a href="#perf">Performance</a><a href="#pipe">Live pipeline</a><a href="#gdep">Group departures</a><a href="#unt">Untouched by calls</a><a href="#act">Call &amp; quote activity</a><a href="#disc">Follow-up discipline</a><a href="#evt">Event dashboard</a><a href="#inc">Incentives</a></div>
+  <div class="nav" id="tabs"><a href="#overview" data-tab="overview" class="on">Overview</a><a href="#pipeline" data-tab="pipeline">Pipeline</a><a href="#calls" data-tab="calls">Calls &amp; quotes</a><a href="#departures" data-tab="departures">Group departures</a><a href="#events" data-tab="events">Events</a><a href="#incentives" data-tab="incentives">Incentives</a></div>
  </div>
  <div class="demo" id="demo" style="display:none"><b>Layout preview.</b> Every number on this page is sample data, so you can judge the design in one go. The real page loads live data from the dashboard.</div>
 
+ <section class="tabpane" id="tab-overview" data-tab="overview">
  <div class="sect" id="perf"><h2>Performance</h2><span>follows the period above</span></div>
  <div id="perfBody"><div class="msg">Loading…</div></div>
+ </section>
 
+ <section class="tabpane" id="tab-pipeline" data-tab="pipeline" hidden>
  <div class="sect" id="pipe"><h2>Live pipeline</h2><span id="pipeSub">as of now, independent of the period</span></div>
  <div id="pipeBody"><div class="msg">Loading…</div></div>
-
- <div class="sect" id="gdep"><h2>Group departures</h2><span>seats sold and seats left, every upcoming Self departure</span></div>
- <div id="gdBody"><div class="msg">Loading…</div></div>
-
  <div class="sect" id="unt"><h2>Untouched by calls</h2><span>open leads nobody has reached, by owner</span></div>
  <div id="untBody"><div class="msg">Loading…</div></div>
+ <div class="sect" id="disc"><h2>Follow-up discipline</h2><span>who has not been worked, by owner</span></div>
+ <div id="discBody"><div class="msg">Loading…</div></div>
+ </section>
 
+ <section class="tabpane" id="tab-calls" data-tab="calls" hidden>
  <div class="sect" id="act"><h2>Call &amp; quote activity</h2><span>its own range · calls are not split by FIT/GIT</span></div>
  <div class="mini" id="actSub" style="margin-bottom:10px"><button data-s="today" class="on">Today</button><button data-s="yesterday">Yesterday</button><button data-s="week">This Week</button><button data-s="lastweek">Last Week</button><button data-s="month">This Month</button><button data-s="lastmonth">Last Month</button></div>
  <div id="actBody"><div class="msg">Loading…</div></div>
+ </section>
 
- <div class="sect" id="disc"><h2>Follow-up discipline</h2><span>who has not been worked, by owner</span></div>
- <div id="discBody"><div class="msg">Loading…</div></div>
+ <section class="tabpane" id="tab-departures" data-tab="departures" hidden>
+ <div class="sect" id="gdep"><h2>Group departures</h2><span>seats sold and seats left, every upcoming Self departure</span></div>
+ <div id="gdBody"><div class="msg">Loading…</div></div>
+ </section>
 
+ <section class="tabpane" id="tab-events" data-tab="events" hidden>
  <div class="sect" id="evt"><h2>Event dashboard</h2><span id="evtSub">registrations and follow-up for one event</span><select id="evtSel" aria-label="Event"></select></div>
  <div id="evtBody"><div class="msg">Loading…</div></div>
+ </section>
 
+ <section class="tabpane" id="tab-incentives" data-tab="incentives" hidden>
  <div class="sect" id="inc"><h2>Incentives</h2><span id="incSub">as stored in CRM · not recalculated here</span></div>
  <div class="mini" id="incM" style="margin-bottom:10px"></div>
  <div id="incBody"><div class="msg">Loading…</div></div>
+ </section>
 </div>
 
 <script>
@@ -460,13 +472,31 @@ document.addEventListener('click',e=>{
  if(b.dataset.k){const k=b.dataset.k,v=b.dataset.i+'|'+b.dataset.v;SEL[k]=SEL[k]===v?null:v;showDet(k)}
 });
 document.querySelectorAll('#rng button').forEach(b=>b.onclick=()=>{R=b.dataset.r;document.querySelectorAll('#rng button').forEach(x=>x.classList.toggle('on',x===b));loadPerf()});
-document.querySelectorAll('#dvs button').forEach(b=>b.onclick=()=>{DV=b.dataset.d;document.querySelectorAll('#dvs button').forEach(x=>x.classList.toggle('on',x===b));loadPerf();loadInc();loadPipe();loadAct()});
+document.querySelectorAll('#dvs button').forEach(b=>b.onclick=()=>{DV=b.dataset.d;document.querySelectorAll('#dvs button').forEach(x=>x.classList.toggle('on',x===b));reloadDv()});
 document.querySelectorAll('#actSub button').forEach(b=>b.onclick=()=>{AS=b.dataset.s;document.querySelectorAll('#actSub button').forEach(x=>x.classList.toggle('on',x===b));loadAct()});
+/* ---------- tabs (each tab loads its data the first time it is opened) ---------- */
+var TABS={overview:{rng:1,dv:1},pipeline:{dv:1},calls:{dv:1},departures:{},events:{},incentives:{dv:1}};
+var TAB_OLD={perf:'overview',pipe:'pipeline',unt:'pipeline',disc:'pipeline',act:'calls',gdep:'departures',evt:'events',inc:'incentives'};
+var TAB_LOAD={overview:function(){loadPerf()},pipeline:function(){loadPipe()},calls:function(){loadAct()},departures:function(){loadGd()},events:function(){loadEvt()},incentives:function(){loadInc()}};
+var TAB_CUR='overview',TAB_LOADED={},TAB_READY=false;
+function tabEnsure(t){if(TAB_READY&&!TAB_LOADED[t]){TAB_LOADED[t]=true;TAB_LOAD[t]()}}
+function reloadDv(){Object.keys(TABS).forEach(function(k){if(TABS[k].dv)TAB_LOADED[k]=false});tabEnsure(TAB_CUR)}
+function showTab(t,push){
+ if(!TABS[t])t='overview';TAB_CUR=t;
+ document.querySelectorAll('.tabpane').forEach(function(p){p.hidden=p.dataset.tab!==t});
+ document.querySelectorAll('#tabs a').forEach(function(a){a.classList.toggle('on',a.dataset.tab===t)});
+ $('#rng').style.display=TABS[t].rng?'':'none';$('#dvs').style.display=TABS[t].dv?'':'none';
+ if(push){try{history.replaceState(null,'','#'+t)}catch(e){}window.scrollTo(0,0)}
+ tabEnsure(t);
+}
+document.querySelectorAll('#tabs a').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();showTab(a.dataset.tab,true)})});
+function initTab(){TAB_READY=true;var h=(location.hash||'').replace('#','');showTab(TAB_OLD[h]||h||'overview',false)}
+
 (function(){
  if(DEMO)$('#demo').style.display='block';
  else{try{id=localStorage.getItem('tripoly_device_id')}catch(e){}
   if(!id){['#perfBody','#incBody','#pipeBody','#gdBody','#untBody','#discBody','#actBody','#evtBody'].forEach(s=>$(s).innerHTML='<div class="msg err">This device does not have access. Open this from the Sales Manager tab on an approved device.</div>');return}}
- loadPerf();loadInc();loadPipe();loadGd();loadAct();loadEvt();
+ initTab();
 })();
 </script>
 </body></html>
