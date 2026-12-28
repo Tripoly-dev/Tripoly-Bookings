@@ -3438,7 +3438,7 @@ function reelNext(){
   var anni=it.mode==='anni';
   ov.classList.toggle('anni', anni);
   setFloats(it.mode);
-  document.querySelector('#bday-overlay .bday-tag').textContent = anni ? ('🎉 '+it.years+' Year'+(it.years>1?'s':'')+' at Tripoly') : '🎂 Happy Birthday';
+  document.querySelector('#bday-overlay .bday-tag').textContent = anni ? ('🎉 '+it.years+' Year'+(it.years>1?'s':'')+' at Tripoly') : (it.belated ? '🎂 Belated Happy Birthday' : '🎂 Happy Birthday');
   document.querySelector('#bday-overlay .bday-sub').textContent = anni ? ('Thank you for '+it.years+' wonderful year'+(it.years>1?'s':'')+' with Team Tripoly 🎊') : 'Wishing you a wonderful year ahead — from everyone at Tripoly 🎉';
   var img=document.getElementById('bdayPhoto'); img.src=it.photo||''; img.style.display=it.photo?'block':'none';
   document.getElementById('bdayName').textContent=it.name||'';
@@ -3454,7 +3454,7 @@ function reelNext(){
     if(REEL.countdown<=0){ clearInterval(REEL.timerId); celebSound(false); if(REEL.queue.length){ reelNext(); } else { reelClose(); } }
   },1000);
 }
-function toBdayItems(list){ return list.map(function(p){ return {mode:'bday',name:p.name,photo:p.photo}; }); }
+function toBdayItems(list,belated){ return list.map(function(p){ return {mode:'bday',name:p.name,photo:p.photo,belated:!!belated}; }); }
 function toAnniItems(list){ return list.map(function(p){ return {mode:'anni',name:p.name,photo:p.photo,years:p.years}; }); }
 function playBirthdaySequence(list){ var t=list&&list.length?list:bdayToday(); if(!t.length){ celebToast('No birthdays today 🎂'); return; } reelPlay(toBdayItems(t)); }
 function playAnniSequence(list){ var t=list&&list.length?list:anniToday(); if(!t.length){ celebToast('No anniversaries today 🎉'); return; } reelPlay(toAnniItems(t)); }
@@ -3475,7 +3475,7 @@ function checkCelebSchedule(){
   if(kinds.all || (kinds.bday && kinds.anni)){ chain(toBdayItems(bdayToday())); chain(toAnniItems(anniToday())); }
   else if(kinds.bday){ chain(toBdayItems(bdayToday())); }
   else if(kinds.anni){ chain(toAnniItems(anniToday())); }
-  if(kinds.sbday || kinds.sanni){ var sc=sundayCarry(); if(kinds.sbday && kinds.sanni){ chain(toBdayItems(sc.b)); chain(toAnniItems(sc.a)); } else if(kinds.sbday){ chain(toBdayItems(sc.b)); } else { chain(toAnniItems(sc.a)); } }
+  if(kinds.sbday || kinds.sanni){ var sc=sundayCarry(); if(kinds.sbday && kinds.sanni){ chain(toBdayItems(sc.b,true)); chain(toAnniItems(sc.a)); } else if(kinds.sbday){ chain(toBdayItems(sc.b,true)); } else { chain(toAnniItems(sc.a)); } }
   if(pl.length) reelPlay(pl);
 }
 setInterval(checkCelebSchedule, 20000);
