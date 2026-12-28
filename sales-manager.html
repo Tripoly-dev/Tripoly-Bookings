@@ -60,6 +60,12 @@ body{min-width:0}
 .det .dt .ref{font-variant-numeric:tabular-nums;color:var(--mute)}
 .det .dt .dd{color:var(--mute)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.tbl th.g{text-align:center;color:var(--ink2);font-size:11px;letter-spacing:.06em;text-transform:uppercase;border-bottom:1px solid var(--line2);padding-bottom:4px}
+.tbl .gs{border-left:1px solid var(--line)}
+.tbl tr.gh th{border-bottom:0}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:1250px){.trio{grid-template-columns:1fr 1fr}}
+@media(max-width:800px){.trio{grid-template-columns:1fr}}
 .msg{padding:14px;color:var(--mute);font-size:13.5px}
 #evtSel{font:inherit;font-size:13px;font-weight:700;padding:5px 12px;border-radius:999px;border:1px solid var(--line2);background:var(--panel);color:var(--ink);margin-left:auto}
 .evb{font:inherit;font-weight:700;border:1px solid var(--line2);background:var(--panel);color:var(--ink);border-radius:999px;padding:2px 11px;min-width:42px;cursor:pointer}
@@ -114,7 +120,7 @@ select.dd{font:inherit;font-size:12.5px;padding:4px 9px;border-radius:8px;border
   <div class="row">
    <div><h1>Sales Manager</h1><p id="sub">Loading…</p></div>
    <div class="ctl">
-    <div class="mp" id="rng"><button data-r="today" class="on">Today</button><button data-r="week">This Week</button><button data-r="lastWeek">Last Week</button><button data-r="month">This Month</button><button data-r="lastMonth">Last Month</button><button data-r="currentFY">Current FY</button><button data-r="prevFY">Last FY</button></div>
+    <div class="mp" id="rng"><button data-r="today" class="on">Today</button><button data-r="yesterday">Yesterday</button><button data-r="week">This Week</button><button data-r="lastWeek">Last Week</button><button data-r="month">This Month</button><button data-r="lastMonth">Last Month</button><button data-r="currentFY">Current FY</button><button data-r="prevFY">Last FY</button></div>
     <div class="dv" id="dvs"><button data-d="both" class="on">Both</button><button data-d="git">GIT</button><button data-d="fit">FIT</button></div>
    </div>
   </div>
@@ -166,7 +172,7 @@ const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;',
 const $=s=>document.querySelector(s);
 const inr=v=>{v=Number(v)||0;return v>=1e7?'₹'+(v/1e7).toFixed(2)+'Cr':v>=1e5?'₹'+(v/1e5).toFixed(2)+'L':'₹'+Math.round(v).toLocaleString('en-IN')};
 let R='today',DV='both',AS='today',id=null;
-let P=null,PL=null,AC=null,UC=null,UW=null,UCH='calls',UDEPT='presales',HB=null;
+let P=null,PL=null,AC=null,ACO=null,PLO=null,UC=null,UW=null,UCH='calls',UDEPT='presales',HB=null;
 const REG={},TTL={},SEL={};
 
 /* ---------- sample data (preview only) ---------- */
@@ -237,13 +243,56 @@ function renderPerf(){
  const lo=L.byOwner||[];
  $('#perfBody').innerHTML=
   '<div class="kps">'+kp(L.total||0,'Leads created','var(--leis)')+kp((c.total&&c.total.count)||0,'Confirmations','var(--good)')+kp(pct,'Conversion','var(--good)')+kp(inr((c.total&&c.total.revenue)||0),'Revenue','var(--good)')+kp(q.junk||0,'Junk leads','var(--bad)')+kp(q.justExploring||0,'Just exploring','var(--warn)')+'</div>'+
-  panel('Leads by owner','Click a number to see the leads · each opens in Zoho CRM · New = still in stage New',
-   T('lo',lo,{color:'var(--neu)',nameW:'24%',cols:[{h:'Leads',w:'12%',cls:'r',f:(r,i)=>B('lo',i,'all',r.count)},{h:'New leads',w:'12%',cls:'r',f:(r,i)=>B('lo',i,'new',r.newLeads,'warn')}],total:{label:'All owners',cells:[sumN(lo,r=>r.count),sumN(lo,r=>r.newLeads)]}}))+
-  '<div class="two">'+panel('Leads by source','',T('src',L.bySource,{color:'var(--neu)',nameW:'34%',cols:[{h:'Leads',w:'16%',cls:'r',f:(r,i)=>B('src',i,'all',r.count)}]}))+
-   panel('Leads by branch','',T('br',L.byBranch,{color:'var(--neu)',nameW:'34%',cols:[{h:'Leads',w:'16%',cls:'r',f:(r,i)=>B('br',i,'all',r.count)}]}))+'</div>'+
-  '<div class="two">'+panel('Confirmations by owner','',convT('co',c.byOwner))+panel('Confirmations by branch','',convT('cb',c.byBranch))+'</div>';
+  panel('Team scorecard','One row per owner · New = still in stage New · Conv. = confirmations ÷ leads',scoreT(lo,c.byOwner||[],c))+panel('Calls scorecard','Same owners · calls and quotes follow the period above · the last three columns are as of now',scoreC(lo,c.byOwner||[]))+
+  '<div class="trio">'+panel('Leads by source','',T('src',L.bySource,{color:'var(--neu)',nameW:'38%',cols:[{h:'Leads',w:'18%',cls:'r',f:(r,i)=>B('src',i,'all',r.count)}]}))+
+   panel('Leads by branch','',T('br',L.byBranch,{color:'var(--neu)',nameW:'38%',cols:[{h:'Leads',w:'18%',cls:'r',f:(r,i)=>B('br',i,'all',r.count)}]}))+
+   panel('Confirmations by branch','',convT('cb',c.byBranch))+'</div>';
 }
-function convT(key,rows){return T(key,rows,{color:'var(--good)',val:r=>r.revenue||0,what:'Confirmations',empty:'No confirmations in this view.',cols:[{h:'Confirmed',w:'15%',cls:'r',f:(r,i)=>B(key,i,'all',r.count)},{h:'Pax',w:'9%',cls:'r',f:r=>r.pax||0},{h:'Revenue',w:'17%',cls:'r',f:r=>'<b>'+inr(r.revenue)+'</b>'}]})}
+function dsec(r){if(r.sec!=null)return r.sec;var p=(r.dur||'').split(':').map(Number),t=0;p.forEach(function(x){t=t*60+(x||0)});return p.length>1?t:0}
+function fdur(t){if(!t)return '—';var h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return h?h+'h '+('0'+m).slice(-2)+'m':m?m+'m '+('0'+s).slice(-2)+'s':s+'s'}
+function owX(){
+ const A=DEMO?DM.act:ACO,Pp=DEMO?DM.pipe:PLO,ok=r=>r.key||r.id||r.name,X={oa:{},om:{},ia:{},im:{},sec:{},quotes:{},stalled:{},hot:{},nc:{},names:{},have:{a:!!A,p:!!Pp}};
+ const nm=o=>{X.names[ok(o)]=o.name};
+ if(A){['oa:outAns','om:outMiss','ia:inAns','im:inMiss'].forEach(function(z){var k=z.split(':')[0],cat=z.split(':')[1];(((A.calls||{})[cat]||{}).groups||[]).forEach(g=>(g.byOwner||[]).forEach(o=>{nm(o);X[k][ok(o)]=(X[k][ok(o)]||0)+o.count;if(k==='oa'||k==='ia')X.sec[ok(o)]=(X.sec[ok(o)]||0)+dsec(o)}))});((A.quotes||{}).groups||[]).forEach(g=>(g.byOwner||[]).forEach(o=>{nm(o);X.quotes[ok(o)]=(X.quotes[ok(o)]||0)+o.count}))}
+ if(Pp){const dsc=Pp.discipline||{};((dsc.stalled||{}).byOwner||[]).forEach(o=>{nm(o);X.stalled[ok(o)]=o.count});((((Pp.hotWarm||{}).byBucket||{})['15+'])||[]).forEach(o=>{nm(o);X.hot[ok(o)]=o.count});((dsc.untouchedTT||{}).rows||[]).forEach(o=>{nm(o);X.nc[ok(o)]=((o.never||{}).count||0)+((o.earlier||{}).count||0)})}
+ return X;
+}
+function ownRows(lo,co,X){
+ const ok=r=>r.key||r.id||r.name,m={};
+ lo.forEach((r,i)=>{m[ok(r)]={k:ok(r),name:r.name,l:r,li:i}});
+ co.forEach((r,i)=>{const o=m[ok(r)]||(m[ok(r)]={k:ok(r),name:r.name});o.c=r;o.ci=i});
+ ['oa','om','ia','im','quotes','stalled','hot','nc'].forEach(n=>Object.keys(X[n]).forEach(k=>{if(!m[k])m[k]={k:k,name:X.names[k]||k}}));
+ return Object.keys(m).map(k=>m[k]).sort((a,b)=>((b.l&&b.l.count)||0)-((a.l&&a.l.count)||0)||((b.c&&b.c.revenue)||0)-((a.c&&a.c.revenue)||0)||(X.oa[b.k]||0)-(X.oa[a.k]||0));
+}
+function scoreT(lo,co,c){
+ const X=owX(),rows=ownRows(lo,co,X),z='<span class="zero">0</span>';
+ REG.lo=lo;REG.co=co;TTL.lo={what:'Leads'};TTL.co={what:'Confirmations'};
+ if(!rows.length)return '<div class="msg">No data in this view.</div>';
+ const w=[22,11,11,13,10,18,15];
+ const cg='<colgroup>'+w.map(x=>'<col style="width:'+x+'%">').join('')+'</colgroup>';
+ const head='<thead><tr><th>Owner</th><th class="r">Leads</th><th class="r">New</th><th class="r">Confirmed</th><th class="r">Pax</th><th class="r">Revenue</th><th class="r">Conv.</th></tr></thead>';
+ const body=rows.map(o=>{const ln=(o.l&&o.l.count)||0,cn=(o.c&&o.c.count)||0;
+  return '<tr><td class="nm" title="'+esc(o.name)+'">'+esc(o.name)+'</td><td class="r">'+(o.l?B('lo',o.li,'all',o.l.count):z)+'</td><td class="r">'+(o.l?B('lo',o.li,'new',o.l.newLeads,'warn'):z)+'</td><td class="r">'+(o.c?B('co',o.ci,'all',o.c.count):z)+'</td><td class="r">'+((o.c&&o.c.pax)||0)+'</td><td class="r">'+(o.c&&o.c.revenue?'<b>'+inr(o.c.revenue)+'</b>':z)+'</td><td class="r">'+(ln?(100*cn/ln).toFixed(1)+'%':'—')+'</td></tr>'}).join('');
+ const tl=sumN(lo,r=>r.count),tn=sumN(lo,r=>r.newLeads),tc=((c.total||{}).count)||0;
+ const tot='<tr class="tot"><td>All owners</td><td class="r">'+tl+'</td><td class="r">'+tn+'</td><td class="r">'+tc+'</td><td class="r">'+(((c.total||{}).pax)||sumN(co,r=>r.pax||0))+'</td><td class="r">'+inr(((c.total||{}).revenue)||0)+'</td><td class="r">'+(c.conversionPct==null?'—':c.conversionPct.toFixed(1)+'%')+'</td></tr>';
+ return '<table class="tbl">'+cg+head+'<tbody>'+body+tot+'</tbody></table><div id="det_lo"></div><div id="det_co"></div>';
+}
+function scoreC(lo,co){
+ const X=owX(),rows=ownRows(lo,co,X),fy=(R==='currentFY'||R==='prevFY');
+ if(fy)return '<div class="msg">Call figures are not available for financial-year periods. Pick Today, This Week, Last Week, This Month or Last Month.</div>';
+ if(!X.have.a)return '<div class="msg">Loading call data…</div>';
+ const z='<span class="zero">0</span>',g=(n,t)=>n?'<button class="num" data-go="'+t+'">'+n+'</button>':z,sm=mp=>Object.keys(mp).reduce((t,k)=>t+(mp[k]||0),0);
+ const dl=k=>(X.oa[k]||0)+(X.om[k]||0),pu=(a,d)=>d?Math.round(100*a/d)+'%':'—';
+ const pg=v=>X.have.p?g(v||0,'pipeline'):'<span class="zero">…</span>';
+ const w=[15,8,8,8,9,9,10,8,8,9,8];
+ const cg='<colgroup>'+w.map(x=>'<col style="width:'+x+'%">').join('')+'</colgroup>';
+ const head='<thead><tr class="gh"><th></th><th class="g" colspan="7">Calls &amp; quotes · same period</th><th class="g gs" colspan="3">Right now</th></tr><tr><th>Owner</th><th class="r">Dialled</th><th class="r">Picked up</th><th class="r">Pick-up %</th><th class="r">Incoming answered</th><th class="r">Incoming missed</th><th class="r">Talk time</th><th class="r">Quotes</th><th class="r gs">Stalled</th><th class="r">Hot 15+ days</th><th class="r">Not called today</th></tr></thead>';
+ const body=rows.map(o=>{const k=o.k;return '<tr><td class="nm" title="'+esc(o.name)+'">'+esc(o.name)+'</td><td class="r">'+g(dl(k),'calls')+'</td><td class="r">'+g(X.oa[k]||0,'calls')+'</td><td class="r">'+pu(X.oa[k]||0,dl(k))+'</td><td class="r">'+g(X.ia[k]||0,'calls')+'</td><td class="r">'+g(X.im[k]||0,'calls')+'</td><td class="r">'+fdur(X.sec[k]||0)+'</td><td class="r">'+g(X.quotes[k]||0,'calls')+'</td><td class="r gs">'+pg(X.stalled[k])+'</td><td class="r">'+pg(X.hot[k])+'</td><td class="r">'+pg(X.nc[k])+'</td></tr>'}).join('');
+ const td=sm(X.oa)+sm(X.om);
+ const tot='<tr class="tot"><td>All owners</td><td class="r">'+td+'</td><td class="r">'+sm(X.oa)+'</td><td class="r">'+pu(sm(X.oa),td)+'</td><td class="r">'+sm(X.ia)+'</td><td class="r">'+sm(X.im)+'</td><td class="r">'+fdur(sm(X.sec))+'</td><td class="r">'+sm(X.quotes)+'</td><td class="r gs">'+(X.have.p?sm(X.stalled):'—')+'</td><td class="r">'+(X.have.p?sm(X.hot):'—')+'</td><td class="r">'+(X.have.p?sm(X.nc):'—')+'</td></tr>';
+ return '<table class="tbl">'+cg+head+'<tbody>'+body+tot+'</tbody></table><div class="foot">Dialled = outgoing calls made · Picked up = outgoing calls the customer answered · Talk time = answered outgoing + incoming calls · Right now = the position today, whatever the period · numbers open the matching tab</div>';
+}
+function convT(key,rows){return T(key,rows,{color:'var(--good)',val:r=>r.revenue||0,what:'Confirmations',empty:'No confirmations in this view.',cols:[{h:'Confirmed',w:'21%',cls:'r',f:(r,i)=>B(key,i,'all',r.count)},{h:'Pax',w:'11%',cls:'r',f:r=>r.pax||0},{h:'Revenue',w:'22%',cls:'r',f:r=>'<b>'+inr(r.revenue)+'</b>'}]})}
 
 /* ---------- Live pipeline + follow-up discipline ---------- */
 function hotList(){
@@ -418,7 +467,9 @@ $('#evtSel').addEventListener('change',e=>{EVN=e.target.value;loadEvt()});
 /* ---------- loading ---------- */
 const getJ=u=>fetch(API+u+(u.includes('?')?'&':'?')+'deviceId='+encodeURIComponent(id)).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()});
 function fail(sel,what,e){$(sel).innerHTML='<div class="msg err">Could not load '+what+' ('+esc(e.message)+').</div>'}
-function loadPerf(){$('#perfBody').innerHTML='<div class="msg">Loading…</div>';if(DEMO){P=DM.perf;renderPerf();return}getJ('/api/sales-manager?period='+encodeURIComponent(R)+'&division='+encodeURIComponent(DV)).then(d=>{P=d;renderPerf()}).catch(e=>fail('#perfBody','sales manager data',e))}
+var ACSUB={today:'today',yesterday:'yesterday',week:'week',lastWeek:'lastweek',month:'month',lastMonth:'lastmonth'};
+function loadOwn(){ACO=null;PLO=null;if(DEMO)return;var r=R,dv=DV,sub=ACSUB[r];if(sub)getJ('/api/sales-manager-activity?sub='+encodeURIComponent(sub)+'&division='+encodeURIComponent(dv)).then(function(d){if(r===R&&dv===DV){ACO=d;if(P)renderPerf()}}).catch(function(){});getJ('/api/sales-manager-pipeline?division='+encodeURIComponent(dv)).then(function(d){if(r===R&&dv===DV){PLO=d;if(P)renderPerf()}}).catch(function(){})}
+function loadPerf(){$('#perfBody').innerHTML='<div class="msg">Loading…</div>';if(DEMO){P=DM.perf;renderPerf();return}P=null;loadOwn();getJ('/api/sales-manager?period='+encodeURIComponent(R)+'&division='+encodeURIComponent(DV)).then(d=>{P=d;renderPerf()}).catch(e=>fail('#perfBody','sales manager data',e))}
 function loadPipe(){['#pipeBody','#untBody','#discBody'].forEach(x=>$(x).innerHTML='<div class="msg">Loading…</div>');HB=null;if(DEMO){PL=DM.pipe;renderPipe();renderUntSection();renderDisc();return}getJ('/api/sales-manager-pipeline?division='+encodeURIComponent(DV)).then(d=>{PL=d;renderPipe();renderUntSection();renderDisc()}).catch(e=>{fail('#pipeBody','pipeline',e);fail('#untBody','untouched leads',e);fail('#discBody','follow-up data',e)})}
 function loadAct(){$('#actBody').innerHTML='<div class="msg">Loading…</div>';if(DEMO){AC=DM.act;renderAct();return}getJ('/api/sales-manager-activity?sub='+encodeURIComponent(AS)+'&division='+encodeURIComponent(DV)).then(d=>{AC=d;renderAct()}).catch(e=>fail('#actBody','activity',e))}
 
@@ -478,6 +529,7 @@ document.addEventListener('click',e=>{
 document.querySelectorAll('#rng button').forEach(b=>b.onclick=()=>{R=b.dataset.r;document.querySelectorAll('#rng button').forEach(x=>x.classList.toggle('on',x===b));loadPerf()});
 document.querySelectorAll('#dvs button').forEach(b=>b.onclick=()=>{DV=b.dataset.d;document.querySelectorAll('#dvs button').forEach(x=>x.classList.toggle('on',x===b));reloadDv()});
 document.querySelectorAll('#actSub button').forEach(b=>b.onclick=()=>{AS=b.dataset.s;document.querySelectorAll('#actSub button').forEach(x=>x.classList.toggle('on',x===b));loadAct()});
+document.addEventListener('click',function(e){var g=e.target.closest?e.target.closest('[data-go]'):null;if(g&&g.dataset.go&&!g.classList.contains('kp'))showTab(g.dataset.go,true)});
 /* ---------- tabs (each tab loads its data the first time it is opened) ---------- */
 var TABS={overview:{rng:1,dv:1},pipeline:{dv:1},calls:{dv:1},departures:{},events:{},incentives:{dv:1}};
 var TAB_OLD={perf:'overview',pipe:'pipeline',unt:'pipeline',disc:'pipeline',act:'calls',gdep:'departures',evt:'events',inc:'incentives'};
