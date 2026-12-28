@@ -1225,6 +1225,7 @@ html,body{height:100%;background:var(--bg);color:var(--ink);font-family:'Inter',
       </div>
       <div class="mgmt-chart-card" style="margin-top:14px;">
         <div class="mgmt-chart-title" style="margin:0 0 10px;">VR Payment Schedule — <span id="accVrLbl"></span> <span style="font-weight:400;font-size:12px;opacity:.6;">· click any amount's ▸ for its detail</span></div>
+        <div id="accVrChk" style="margin:0 0 10px;font-size:12.5px;"></div>
         <div style="overflow:auto;"><div id="accVrWrap"></div></div>
         <small style="display:block;margin:8px 0 0;opacity:.65;">Only Vendor Reservations that have at least one payment filled in the VR Details and Financials subform (Payment 1 to 5: amount, due date, paid on or status). Actual = vendor Payments sent against those VRs. Expected = their unpaid installments due in the period. Pending and Partially Paid VRs created this financial year.</small>
       </div>
@@ -2918,6 +2919,7 @@ function renderSalesChart(){
 
 // ── Accounts Data (cash flow) ──
 var accData=null, accRange='today', accLoaded=false, accWired=false;
+var accChk=null, accChkMap={}, accChkOnly=false, accChkPoll=null, accChkProg=null, accChkErr='';
 function accEsc(s){return (s||'').toString().replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function openAccounts(){
   if(!accWired){
@@ -2967,7 +2969,7 @@ function loadAccounts(){
   L.style.display='block';E.style.display='none';B.style.display='none';
   fetch(PROXY_BASE+'/api/accounts-cashflow?range='+encodeURIComponent(accRange)+(accRange==='custom'?'&from='+encodeURIComponent(document.getElementById('accFrom').value)+'&to='+encodeURIComponent(document.getElementById('accTo').value):'')+'&deviceId='+encodeURIComponent(getDeviceId()))
     .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
-    .then(function(d){accData=d;accLoaded=true;L.style.display='none';B.style.display='block';renderAccounts();})
+    .then(function(d){accData=d;accLoaded=true;L.style.display='none';B.style.display='block';renderAccounts();if(!accChkPoll&&(!accChk||(Date.now()-new Date(accChk.generatedAt).getTime())>10*60*1000))accLoadChk(false);})
     .catch(function(err){L.style.display='none';E.style.display='block';E.textContent='Could not load cash flow ('+err.message+').';});
 }
 function accNet(o){return (o.inAct+o.inExp)-(o.outAct+o.outExp);}
@@ -3019,14 +3021,14 @@ function accSummary(vr){
 }
 function accBucketDetail(div,kind,mode,vr){
   var d=accData;
-  var rows=(d.rows||[]).filter(function(r){return (div==='Combined'||r.division===div)&&r.kind===kind&&r.mode===mode&&(!vr||r.vr);}).sort(function(a,b){return (a.date||'').localeCompare(b.date||'');});
+  var rows=(d.rows||[]).filter(function(r){return (div==='Combined'||r.division===div)&&r.kind===kind&&r.mode===mode&&(!vr||r.vr)&&(!(vr&&accChkOnly)||accChkMap[r.vrNo]);}).sort(function(a,b){return (a.date||'').localeCompare(b.date||'');});
   var color=kind==='in'?'#1A7A4A':'#C0392B';
-  var title=(div==='Combined'?'All divisions':div)+' · '+(kind==='in'?'Inflow':'Outflow')+' · '+(d.overdue?'Overdue':mode);
+  var title=(div==='Combined'?'All divisions':div)+' · '+(kind==='in'?'Inflow':'Outflow')+' · '+(d.overdue?'Overdue':mode)+(vr&&accChkOnly?' · only VRs needing check':'');
   if(!rows.length)return '<div class="mgmt-msg" style="padding:12px;">No '+title+' movements in this range.</div>';
   var rcv=!!(d.overdue&&kind==='in');
   function rowHtml(r){
     var ref=r.leadRef?(r.link?('<a href="'+r.link+'" target="_blank" rel="noopener">'+accEsc(r.leadRef)+'</a>'):accEsc(r.leadRef)):(r.link?('<a href="'+r.link+'" target="_blank" rel="noopener">open ↗</a>'):'—');
-    return '<tr><td class="met">'+ref+'</td><td class="met">'+(r.vrNo?accEsc(r.vrNo):'—')+'</td><td>'+accEsc(r.name)+'</td><td>'+(r.date||'')+(r.daysLate?' · '+r.daysLate+'d late':'')+'</td><td>'+fmtAmtShort(r.amount)+'</td><td class="met">'+r.division+'</td><td>'+(r.travel||'')+'</td><td>'+(r.returnDate||'')+'</td>'+(rcv?'<td title="from '+(r.quoteFrom||'')+'">'+fmtAmtShort(r.quoteAmount||0)+'</td><td>'+fmtAmtShort(r.received||0)+'</td><td>'+(r.lastReceived||'—')+'</td>':'')+'</tr>';
+    return '<tr><td class="met">'+ref+'</td><td class="met">'+(r.vrNo?accEsc(r.vrNo):'—')+(vr?accChkBadge(r.vrNo):'')+'</td><td>'+accEsc(r.name)+'</td><td>'+(r.date||'')+(r.daysLate?' · '+r.daysLate+'d late':'')+'</td><td>'+fmtAmtShort(r.amount)+'</td><td class="met">'+r.division+'</td><td>'+(r.travel||'')+'</td><td>'+(r.returnDate||'')+'</td>'+(rcv?'<td title="from '+(r.quoteFrom||'')+'">'+fmtAmtShort(r.quoteAmount||0)+'</td><td>'+fmtAmtShort(r.received||0)+'</td><td>'+(r.lastReceived||'—')+'</td>':'')+'</tr>';
   }
   var tot=rows.reduce(function(s,r){return s+(r.amount||0);},0);
   var head='<thead><tr><th colspan="'+(rcv?11:8)+'" style="color:'+color+';font-weight:800;padding:7px 10px;">'+title+' · '+rows.length+' item'+(rows.length===1?'':'s')+'</th></tr><tr><th>Lead Ref No</th><th>VR No</th><th>LEAD / VENDOR NAME</th><th>Date</th><th>Amount</th><th>Division</th><th>Travel Date</th><th>Return Date</th>'+(rcv?'<th>Quote Amount</th><th>Received So Far</th><th>Last Received</th>':'')+'</tr></thead>';
@@ -3039,8 +3041,67 @@ function renderAccounts(){
   document.getElementById('accRangeLbl').textContent=d.rangeLabel||'';
   document.getElementById('accSummaryWrap').innerHTML=accSummary();
   document.getElementById('accVrLbl').textContent=d.rangeLabel||'';
-  document.getElementById('accVrWrap').innerHTML=accSummary(true);
+  accRenderVr();
+  accChkRender();
 }
+// VR Payment Schedule table; keeps the detail rows the user already opened
+function accRenderVr(){
+  var w=document.getElementById('accVrWrap'),open=[];
+  Array.prototype.forEach.call(w.querySelectorAll('tr.acc-detail'),function(tr){if(tr.style.display==='table-row')open.push(tr.id);});
+  w.innerHTML=accSummary(true);
+  open.forEach(function(id){var tr=document.getElementById(id);if(!tr)return;tr.style.display='table-row';var c=w.querySelector('td.acc-cell[data-target="'+id+'"]');if(c)c.classList.add('open');});
+}
+// ── VR data check (read-only): VRs whose payment subform and approved Payments disagree ──
+var ACC_CHK_LBL={PAID_NO_DATE:'Paid without date',PAID_MORE_THAN_PAYMENTS:'Subform Paid more than Payments',PAYMENTS_MORE_THAN_PAID:'Payments more than subform Paid',STATUS_VS_ROWS:'Status does not match payments'};
+function accChkBadge(vrNo){
+  var v=accChkMap[vrNo];if(!v)return '';
+  return ' <span title="'+accEsc(v.issues.map(function(i){return i.text;}).join(' | '))+'" style="background:rgba(192,57,43,.12);color:#C0392B;border-radius:4px;padding:1px 6px;font-size:11px;font-weight:700;cursor:help;white-space:nowrap;">⚠ Check</span>';
+}
+function accLoadChk(refresh){
+  if(accChkPoll){clearTimeout(accChkPoll);accChkPoll=null;}
+  accChkErr='';
+  var tries=0;
+  (function go(first){
+    fetch(PROXY_BASE+'/api/vr-data-check?deviceId='+encodeURIComponent(getDeviceId())+(first&&refresh?'&refresh=1':''))
+      .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
+      .then(function(j){
+        if(j.data){accChk=j.data;accChkMap={};(j.data.vrs||[]).forEach(function(v){accChkMap[v.vrNo]=v;});}
+        if(j.status==='building'){
+          accChkProg={done:j.done||0,total:j.total||0};
+          accChkRender();
+          if(++tries<120)accChkPoll=setTimeout(function(){go(false);},4000);
+          else{accChkErr='taking too long';accChkProg=null;accChkPoll=null;accChkRender();}
+        }else{accChkProg=null;accChkPoll=null;accRenderVr();accChkRender();}
+      })
+      .catch(function(e){accChkProg=null;accChkPoll=null;accChkErr=e.message;accChkRender();});
+  })(true);
+}
+function accChkToggle(){accChkOnly=!accChkOnly;accRenderVr();accChkRender();}
+function accChkCsv(){
+  if(!accChk)return;
+  function q(v){v=(v==null?'':String(v));return '"'+v.replace(/"/g,'""')+'"';}
+  var lines=[['VR No','Lead Ref No','Vendor','Owner','Division','VR Status','Paid in subform','Approved Payments','Difference','What is wrong'].map(q).join(',')];
+  (accChk.vrs||[]).forEach(function(v){lines.push([q(v.vrNo),q(v.leadRef),q(v.vendor),q(v.owner),q(v.division),q(v.status),v.subformPaid,v.paymentsPaid,v.diff,q(v.issues.map(function(i){return i.text;}).join(' | '))].join(','));});
+  var blob=new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='vr-data-check-'+accIstDay(0)+'.csv';document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
+}
+function accChkRender(){
+  var el=document.getElementById('accVrChk');if(!el)return;
+  var bs='padding:4px 11px;border:1px solid #888;border-radius:6px;background:transparent;color:inherit;cursor:pointer;font-weight:700;font-size:12px;margin-right:6px;';
+  var h='';
+  if(accChkErr&&!accChk){h='<span style="color:#C0392B;">VR check could not load ('+accEsc(accChkErr)+').</span> <button style="'+bs+'" onclick="accLoadChk(true)">Retry</button>';}
+  else if(!accChk){h='<span style="opacity:.7;">Checking VRs against Payments'+(accChkProg&&accChkProg.total?' — '+accChkProg.done+' of '+accChkProg.total+' read':'…')+'</span>';}
+  else{
+    var n=accChk.flaggedCount||0,t=Object.keys(accChk.byType||{}).map(function(k){return (ACC_CHK_LBL[k]||k)+': '+accChk.byType[k];}).join(' · ');
+    h='<b>VR data check:</b> '+n+' of '+(accChk.withPaymentRows||0)+' VRs with payment entries (this FY) need a check'+(t?' <span style="opacity:.7;">('+accEsc(t)+')</span>':'')+(accChk.readErrors?' <span style="color:#C0392B;">· '+accChk.readErrors+' VRs could not be read</span>':'')+'<div style="margin-top:6px;">'+
+      '<button style="'+bs+(accChkOnly?'background:var(--orange);color:#fff;border-color:var(--orange);':'')+'" onclick="accChkToggle()">'+(accChkOnly?'Showing only VRs needing check':'Show only VRs needing check')+'</button>'+
+      '<button style="'+bs+'" onclick="accChkCsv()">Download CSV</button>'+
+      '<button style="'+bs+'" onclick="accLoadChk(true)">Refresh check</button>'+
+      (accChkProg?'<span style="opacity:.7;">updating… '+accChkProg.done+' of '+accChkProg.total+'</span>':'<span style="opacity:.6;">as of '+accEsc(new Date(accChk.generatedAt).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}))+'</span>')+'</div>';
+  }
+  el.innerHTML=h;
+}
+
 
 // ══ SALES MANAGER DASHBOARD ══
 var smRangeVal='today', smDivVal='both', smActSub='today', smWired=false;
