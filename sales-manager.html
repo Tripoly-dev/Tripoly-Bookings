@@ -14,6 +14,8 @@ body{min-width:0}
 .nav a:hover{color:var(--ink);border-bottom-color:var(--ink)}
 .nav{gap:26px;font-size:14px}.nav a{cursor:pointer;padding-bottom:6px}.nav a.on{color:var(--ink);border-bottom-color:var(--ink)}
 .tabpane[hidden]{display:none}
+.tabpane[data-tab="calls"] .sect h2,.tabpane[data-tab="departures"] .sect h2,.tabpane[data-tab="events"] .sect h2,.tabpane[data-tab="incentives"] .sect h2{display:none}
+.tabpane[data-tab="calls"] .sect,.tabpane[data-tab="departures"] .sect,.tabpane[data-tab="events"] .sect,.tabpane[data-tab="incentives"] .sect{margin-top:6px}
 .ctl{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .mp{display:flex;gap:6px;flex-wrap:wrap}
 .mp button,.mini button{font:inherit;font-size:13px;font-weight:600;padding:5px 13px;border-radius:999px;border:1px solid var(--line2);background:var(--panel);color:var(--ink2);cursor:pointer}
@@ -39,14 +41,16 @@ body{min-width:0}
 .ph p{font-size:12.5px;color:var(--mute);margin-top:4px}
 .tbl{width:100%;table-layout:fixed;font-size:13px;margin-top:4px;border-collapse:collapse}
 .tbl th{padding:6px 8px;font-size:12px;text-align:left;color:var(--mute);font-weight:700;border-bottom:1px solid var(--line2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tbl td{padding:6px 8px;vertical-align:middle;border-bottom:1px solid var(--line);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tbl td{padding:8px 8px;vertical-align:middle;border-bottom:1px solid var(--line);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tbl .r{text-align:right}.tbl th.r{text-align:right}.tbl .c{text-align:center}.tbl th.c{text-align:center}.tbl .nm{font-weight:700}
 .tbl tr.tot td{font-weight:700;border-top:1px solid var(--ink);border-bottom:0}
 .tbl a{color:var(--ink);font-weight:600}
+:root{--neu:var(--leis)}
 .bar{display:inline-block;height:9px;border-radius:5px;vertical-align:middle;min-width:3px}
-.num{font:inherit;font-weight:700;border:1px solid var(--line2);background:var(--panel);color:var(--ink);border-radius:999px;padding:2px 11px;min-width:42px;cursor:pointer}
-.num.warn{border-color:var(--warn);color:var(--warn)}
-.num.bad{border-color:var(--bad);color:var(--bad)}
+.num{font:inherit;font-weight:700;border:0;background:none;color:var(--ink);padding:2px 0;min-width:0;cursor:pointer;font-variant-numeric:tabular-nums;text-decoration:underline;text-decoration-color:var(--line2);text-decoration-thickness:2px;text-underline-offset:4px}
+.num:hover{text-decoration-color:var(--ink)}
+.num.warn{color:var(--warn)}
+.num.bad{color:var(--bad)}
 .zero{opacity:.35}
 .det{background:var(--panel2);border-radius:8px;padding:6px 10px;margin:6px 0 8px}
 .det h4{font-size:13px;margin:2px 0 4px}
@@ -234,9 +238,9 @@ function renderPerf(){
  $('#perfBody').innerHTML=
   '<div class="kps">'+kp(L.total||0,'Leads created','var(--leis)')+kp((c.total&&c.total.count)||0,'Confirmations','var(--good)')+kp(pct,'Conversion','var(--good)')+kp(inr((c.total&&c.total.revenue)||0),'Revenue','var(--good)')+kp(q.junk||0,'Junk leads','var(--bad)')+kp(q.justExploring||0,'Just exploring','var(--warn)')+'</div>'+
   panel('Leads by owner','Click a number to see the leads · each opens in Zoho CRM · New = still in stage New',
-   T('lo',lo,{color:'var(--leis)',nameW:'24%',cols:[{h:'Leads',w:'12%',cls:'r',f:(r,i)=>B('lo',i,'all',r.count)},{h:'New leads',w:'12%',cls:'r',f:(r,i)=>B('lo',i,'new',r.newLeads,'warn')}],total:{label:'All owners',cells:[sumN(lo,r=>r.count),sumN(lo,r=>r.newLeads)]}}))+
-  '<div class="two">'+panel('Leads by source','',T('src',L.bySource,{color:'var(--leis)',nameW:'34%',cols:[{h:'Leads',w:'16%',cls:'r',f:(r,i)=>B('src',i,'all',r.count)}]}))+
-   panel('Leads by branch','',T('br',L.byBranch,{color:'var(--grp)',nameW:'34%',cols:[{h:'Leads',w:'16%',cls:'r',f:(r,i)=>B('br',i,'all',r.count)}]}))+'</div>'+
+   T('lo',lo,{color:'var(--neu)',nameW:'24%',cols:[{h:'Leads',w:'12%',cls:'r',f:(r,i)=>B('lo',i,'all',r.count)},{h:'New leads',w:'12%',cls:'r',f:(r,i)=>B('lo',i,'new',r.newLeads,'warn')}],total:{label:'All owners',cells:[sumN(lo,r=>r.count),sumN(lo,r=>r.newLeads)]}}))+
+  '<div class="two">'+panel('Leads by source','',T('src',L.bySource,{color:'var(--neu)',nameW:'34%',cols:[{h:'Leads',w:'16%',cls:'r',f:(r,i)=>B('src',i,'all',r.count)}]}))+
+   panel('Leads by branch','',T('br',L.byBranch,{color:'var(--neu)',nameW:'34%',cols:[{h:'Leads',w:'16%',cls:'r',f:(r,i)=>B('br',i,'all',r.count)}]}))+'</div>'+
   '<div class="two">'+panel('Confirmations by owner','',convT('co',c.byOwner))+panel('Confirmations by branch','',convT('cb',c.byBranch))+'</div>';
 }
 function convT(key,rows){return T(key,rows,{color:'var(--good)',val:r=>r.revenue||0,what:'Confirmations',empty:'No confirmations in this view.',cols:[{h:'Confirmed',w:'15%',cls:'r',f:(r,i)=>B(key,i,'all',r.count)},{h:'Pax',w:'9%',cls:'r',f:r=>r.pax||0},{h:'Revenue',w:'17%',cls:'r',f:r=>'<b>'+inr(r.revenue)+'</b>'}]})}
@@ -252,7 +256,7 @@ function renderPipe(){
  const fun=(d.funnel||[]).map(f=>({name:f.stage,count:f.count,items:f.items}));
  const tiles=['0-3','4-7','8-14','15+'].map(k=>'<button data-b="'+k+'" class="'+(HB===k?'on':'')+'"><b style="color:'+(k==='0-3'?'var(--good)':k==='4-7'?'var(--warn)':'var(--bad)')+'">'+(ag[k]||0)+'</b><span>'+k+' days</span></button>').join('');
  $('#pipeBody').innerHTML='<div class="two">'+
-  panel('Pipeline funnel','working stages · click a number to see the leads',T('fun',fun,{color:'var(--leis)',nameW:'32%',nameH:'Stage',what:'Leads in this stage',cols:[{h:'Leads',w:'14%',cls:'r',f:(r,i)=>B('fun',i,'all',r.count)}],limit:20,total:{label:'Working stages',cells:[sumN(fun,r=>r.count)]}}))+
+  panel('Pipeline funnel','working stages · click a number to see the leads',T('fun',fun,{color:'var(--neu)',nameW:'32%',nameH:'Stage',what:'Leads in this stage',cols:[{h:'Leads',w:'14%',cls:'r',f:(r,i)=>B('fun',i,'all',r.count)}],limit:20,total:{label:'Working stages',cells:[sumN(fun,r=>r.count)]}}))+
   panel('Open Hot / Warm · '+(hw.total||0)+' leads','aging since last stage move · click an age to filter · click again to clear','<div class="age" id="age">'+tiles+'</div><div id="hotList">'+hotList()+'</div>')+'</div>';
  document.querySelectorAll('#age button').forEach(b=>b.onclick=()=>{HB=(HB===b.dataset.b)?null:b.dataset.b;SEL.hot=null;document.querySelectorAll('#age button').forEach(x=>x.classList.toggle('on',x.dataset.b===HB));$('#hotList').innerHTML=hotList()});
 }
@@ -327,8 +331,8 @@ function renderAct(){
  const d=AC,cl=d.calls||{};
  $('#actBody').innerHTML='<div class="foot" style="margin:0 0 8px">'+esc(d.label||'')+' · '+d.startDate+(d.startDate!==d.endDate?' → '+d.endDate:'')+(d.computedAt?' · updated '+d.computedAt+' IST':'')+'</div>'+
   '<div class="two">'+actCard('oa','Outgoing · Answered',cl.outAns,'var(--good)','call')+actCard('om','Outgoing · Missed',cl.outMiss,'var(--bad)','call')+'</div>'+
-  '<div class="two">'+actCard('ia','Incoming · Answered',cl.inAns,'var(--leis)','call')+actCard('im','Incoming · Missed',cl.inMiss,'var(--warn)','call')+'</div>'+
-  actCard('qt','Quotes created ('+(DV==='both'?'FIT + GIT':DV.toUpperCase())+')',d.quotes,'#6B46C1','count');
+  '<div class="two">'+actCard('ia','Incoming · Answered',cl.inAns,'var(--good)','call')+actCard('im','Incoming · Missed',cl.inMiss,'var(--warn)','call')+'</div>'+
+  actCard('qt','Quotes created ('+(DV==='both'?'FIT + GIT':DV.toUpperCase())+')',d.quotes,'var(--neu)','count');
 }
 
 /* ---------- Incentives (as stored in CRM) ---------- */
