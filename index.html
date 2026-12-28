@@ -1221,7 +1221,12 @@ html,body{height:100%;background:var(--bg);color:var(--ink);font-family:'Inter',
       <div class="mgmt-chart-card">
         <div class="mgmt-chart-title" style="margin:0 0 10px;">Cash Flow — <span id="accRangeLbl"></span> <span style="font-weight:400;font-size:12px;opacity:.6;">· click any amount's ▸ for its detail</span></div>
         <div style="overflow:auto;"><div id="accSummaryWrap"></div></div>
-        <small style="display:block;margin:8px 0 0;opacity:.65;">Inflows = customer Payments (received = Actual, pending by Expected Date = Expected). Outflows = vendor Payments sent (Actual) + unpaid installments in the Vendor Reservation payment schedule due in the period (Expected); Overdue = unpaid installments due before today. FIT/GIT for Expected/Overdue via the Vendor Reservation layout. Opening/Closing balance to be added later.</small>
+        <small style="display:block;margin:8px 0 0;opacity:.65;" id="accNote1">Inflows = customer Payments (received = Actual, pending by Expected Date = Expected). Outflows = vendor Payments sent (Actual) + unpaid installments in the Vendor Reservation payment schedule due in the period (Expected); Overdue = unpaid installments due before today. FIT/GIT for Expected/Overdue via the Vendor Reservation layout. Opening/Closing balance to be added later.</small>
+      </div>
+      <div class="mgmt-chart-card" style="margin-top:14px;">
+        <div class="mgmt-chart-title" style="margin:0 0 10px;">VR Payment Schedule — <span id="accVrLbl"></span> <span style="font-weight:400;font-size:12px;opacity:.6;">· click any amount's ▸ for its detail</span></div>
+        <div style="overflow:auto;"><div id="accVrWrap"></div></div>
+        <small style="display:block;margin:8px 0 0;opacity:.65;">Only Vendor Reservations that have at least one payment filled in the VR Details and Financials subform (Payment 1 to 5: amount, due date, paid on or status). Actual = vendor Payments sent against those VRs. Expected = their unpaid installments due in the period. Pending and Partially Paid VRs created this financial year.</small>
       </div>
     </div>
   </div>
@@ -2945,7 +2950,7 @@ function accInitCustom(){
   if(!t.value)t.value=accIstDay(0);
 }
 function wireAccExpand(){
-  document.getElementById('accSummaryWrap').addEventListener('click',function(e){
+  ['accSummaryWrap','accVrWrap'].forEach(function(wid){ document.getElementById(wid).addEventListener('click',function(e){
     if(e.target.tagName==='A')return; // let links open
     var cell=e.target.closest?e.target.closest('td.acc-cell'):null;
     if(!cell)return;
@@ -2954,6 +2959,7 @@ function wireAccExpand(){
     var show=(det.style.display==='none'||det.style.display==='');
     det.style.display=show?'table-row':'none';
     cell.classList.toggle('open',show);
+  });
   });
 }
 function loadAccounts(){
@@ -2965,16 +2971,26 @@ function loadAccounts(){
     .catch(function(err){L.style.display='none';E.style.display='block';E.textContent='Could not load cash flow ('+err.message+').';});
 }
 function accNet(o){return (o.inAct+o.inExp)-(o.outAct+o.outExp);}
-function accSummary(){
-  var d=accData;
+function accSummary(vr){
+  var d=accData,pre=vr?'accdetvr-':'accdet-';
   function amtOf(o,kind,mode){ return kind==='in' ? (mode==='Actual'?o.inAct:o.inExp) : (mode==='Actual'?o.outAct:o.outExp); }
   function cell(o,key,kind,mode){
     if(d.overdue&&mode==='Actual') return '';
     var amt=amtOf(o,kind,mode);
     if(Math.round(amt)===0) return '<td>'+fmtAmtShort(amt)+'</td>';
-    return '<td class="acc-cell" data-target="accdet-'+key+'-'+kind+'-'+mode+'"><span class="sx-caret">▸</span> '+fmtAmtShort(amt)+'</td>';
+    return '<td class="acc-cell" data-target="'+pre+key+'-'+kind+'-'+mode+'"><span class="sx-caret">▸</span> '+fmtAmtShort(amt)+'</td>';
   }
   function sumRow(label,o,key){
+    if(vr){
+      var trv='<tr'+((key==='Combined')?' style="font-weight:700;background:var(--bg);"':'')+'><td class="met">'+label+'</td>'+cell(o,key,'out','Actual')+cell(o,key,'out','Expected')+'</tr>';
+      var detv='';
+      [['out','Actual'],['out','Expected']].forEach(function(b){
+        if(Math.round(amtOf(o,b[0],b[1]))===0) return;
+        if(d.overdue&&b[1]==='Actual') return;
+        detv+='<tr class="acc-detail" id="'+pre+key+'-'+b[0]+'-'+b[1]+'" style="display:none;"><td colspan="'+(d.overdue?2:3)+'">'+accBucketDetail(key,b[0],b[1],true)+'</td></tr>';
+      });
+      return trv+detv;
+    }
     var net=accNet(o);
     var netCell='<td class="met" style="color:'+(net>=0?'#1A7A4A':'#C0392B')+';">'+(net>=0?'+':'')+fmtAmtShort(net)+'</td>';
     var cls=(key==='Combined')?' style="font-weight:700;background:var(--bg);"':'';
@@ -2986,29 +3002,35 @@ function accSummary(){
     [['in','Actual'],['in','Expected'],['out','Actual'],['out','Expected']].forEach(function(b){
       if(Math.round(amtOf(o,b[0],b[1]))===0) return;
       if(d.overdue&&b[1]==='Actual') return;
-      dets+='<tr class="acc-detail" id="accdet-'+key+'-'+b[0]+'-'+b[1]+'" style="display:none;"><td colspan="'+(d.overdue?4:6)+'">'+accBucketDetail(key,b[0],b[1])+'</td></tr>';
+      dets+='<tr class="acc-detail" id="'+pre+key+'-'+b[0]+'-'+b[1]+'" style="display:none;"><td colspan="'+(d.overdue?4:6)+'">'+accBucketDetail(key,b[0],b[1])+'</td></tr>';
     });
     return tr+dets;
+  }
+  if(vr){
+    var vo=d.vrOther,hasOtherV=vo&&(vo.outAct||vo.outExp);
+    var headV=d.overdue?'<thead><tr><th>Division</th><th>Out · Overdue</th></tr></thead>':'<thead><tr><th>Division</th><th>Out · Actual</th><th>Out · Expected</th></tr></thead>';
+    var bodyV=sumRow('FIT',d.vrFit||{},'FIT')+sumRow('GIT',d.vrGit||{},'GIT')+(hasOtherV?sumRow('Other',vo,'Other'):'')+sumRow('Combined',d.vrCombined||{},'Combined');
+    return '<table class="mgmt-table">'+headV+'<tbody>'+bodyV+'</tbody></table>';
   }
   var hasOther=d.other&&(d.other.inAct||d.other.inExp||d.other.outAct||d.other.outExp);
   var head=d.overdue?'<thead><tr><th>Division</th><th>In · Overdue</th><th>Out · Overdue</th><th>Net</th></tr></thead>':'<thead><tr><th>Division</th><th>In · Actual</th><th>In · Expected</th><th>Out · Actual</th><th>Out · Expected</th><th>Net</th></tr></thead>';
   var body=sumRow('FIT',d.fit,'FIT')+sumRow('GIT',d.git,'GIT')+(hasOther?sumRow('Other',d.other,'Other'):'')+sumRow('Combined',d.combined,'Combined');
   return '<table class="mgmt-table">'+head+'<tbody>'+body+'</tbody></table>'+(d.overdue?'<div style="font-size:12px;opacity:.7;margin:8px 2px 0;">Overdue (current FY) = customer payments whose expected date has passed and are not Approved, and unpaid vendor installments due before today.</div>':'');
 }
-function accBucketDetail(div,kind,mode){
+function accBucketDetail(div,kind,mode,vr){
   var d=accData;
-  var rows=(d.rows||[]).filter(function(r){return (div==='Combined'||r.division===div)&&r.kind===kind&&r.mode===mode;}).sort(function(a,b){return (a.date||'').localeCompare(b.date||'');});
+  var rows=(d.rows||[]).filter(function(r){return (div==='Combined'||r.division===div)&&r.kind===kind&&r.mode===mode&&(!vr||r.vr);}).sort(function(a,b){return (a.date||'').localeCompare(b.date||'');});
   var color=kind==='in'?'#1A7A4A':'#C0392B';
   var title=(div==='Combined'?'All divisions':div)+' · '+(kind==='in'?'Inflow':'Outflow')+' · '+(d.overdue?'Overdue':mode);
   if(!rows.length)return '<div class="mgmt-msg" style="padding:12px;">No '+title+' movements in this range.</div>';
   var rcv=!!(d.overdue&&kind==='in');
   function rowHtml(r){
     var ref=r.leadRef?(r.link?('<a href="'+r.link+'" target="_blank" rel="noopener">'+accEsc(r.leadRef)+'</a>'):accEsc(r.leadRef)):(r.link?('<a href="'+r.link+'" target="_blank" rel="noopener">open ↗</a>'):'—');
-    return '<tr><td class="met">'+ref+'</td><td>'+accEsc(r.name)+'</td><td>'+(r.date||'')+(r.daysLate?' · '+r.daysLate+'d late':'')+'</td><td>'+fmtAmtShort(r.amount)+'</td><td class="met">'+r.division+'</td><td>'+(r.travel||'')+'</td><td>'+(r.returnDate||'')+'</td>'+(rcv?'<td title="from '+(r.quoteFrom||'')+'">'+fmtAmtShort(r.quoteAmount||0)+'</td><td>'+fmtAmtShort(r.received||0)+'</td><td>'+(r.lastReceived||'—')+'</td>':'')+'</tr>';
+    return '<tr><td class="met">'+ref+'</td><td class="met">'+(r.vrNo?accEsc(r.vrNo):'—')+'</td><td>'+accEsc(r.name)+'</td><td>'+(r.date||'')+(r.daysLate?' · '+r.daysLate+'d late':'')+'</td><td>'+fmtAmtShort(r.amount)+'</td><td class="met">'+r.division+'</td><td>'+(r.travel||'')+'</td><td>'+(r.returnDate||'')+'</td>'+(rcv?'<td title="from '+(r.quoteFrom||'')+'">'+fmtAmtShort(r.quoteAmount||0)+'</td><td>'+fmtAmtShort(r.received||0)+'</td><td>'+(r.lastReceived||'—')+'</td>':'')+'</tr>';
   }
   var tot=rows.reduce(function(s,r){return s+(r.amount||0);},0);
-  var head='<thead><tr><th colspan="'+(rcv?10:7)+'" style="color:'+color+';font-weight:800;padding:7px 10px;">'+title+' · '+rows.length+' item'+(rows.length===1?'':'s')+'</th></tr><tr><th>Lead Ref No</th><th>LEAD / VENDOR NAME</th><th>Date</th><th>Amount</th><th>Division</th><th>Travel Date</th><th>Return Date</th>'+(rcv?'<th>Quote Amount</th><th>Received So Far</th><th>Last Received</th>':'')+'</tr></thead>';
-  var body=rows.map(rowHtml).join('')+'<tr style="font-weight:800;background:'+color+'14;"><td></td><td>Total</td><td></td><td style="color:'+color+';">'+fmtAmtShort(tot)+'</td><td colspan="'+(rcv?6:3)+'"></td></tr>';
+  var head='<thead><tr><th colspan="'+(rcv?11:8)+'" style="color:'+color+';font-weight:800;padding:7px 10px;">'+title+' · '+rows.length+' item'+(rows.length===1?'':'s')+'</th></tr><tr><th>Lead Ref No</th><th>VR No</th><th>LEAD / VENDOR NAME</th><th>Date</th><th>Amount</th><th>Division</th><th>Travel Date</th><th>Return Date</th>'+(rcv?'<th>Quote Amount</th><th>Received So Far</th><th>Last Received</th>':'')+'</tr></thead>';
+  var body=rows.map(rowHtml).join('')+'<tr style="font-weight:800;background:'+color+'14;"><td></td><td></td><td>Total</td><td></td><td style="color:'+color+';">'+fmtAmtShort(tot)+'</td><td colspan="'+(rcv?6:3)+'"></td></tr>';
   return '<table class="mgmt-table" style="margin:4px 0;">'+head+'<tbody>'+body+'</tbody></table>';
 }
 function renderAccounts(){
@@ -3016,6 +3038,8 @@ function renderAccounts(){
   document.getElementById('accSub').textContent=(d.rangeLabel||'')+' · '+(d.overdue?('due before '+(function(){var t=new Date(d.endDate+'T00:00:00Z');t.setUTCDate(t.getUTCDate()+1);return t.toISOString().slice(0,10);})()):(d.startDate+' → '+d.endDate))+(d.truncated?(' · detail capped at '+(d.rows?d.rows.length:0)+' rows'):'');
   document.getElementById('accRangeLbl').textContent=d.rangeLabel||'';
   document.getElementById('accSummaryWrap').innerHTML=accSummary();
+  document.getElementById('accVrLbl').textContent=d.rangeLabel||'';
+  document.getElementById('accVrWrap').innerHTML=accSummary(true);
 }
 
 // ══ SALES MANAGER DASHBOARD ══
