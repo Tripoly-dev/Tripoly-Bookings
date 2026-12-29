@@ -2919,7 +2919,7 @@ function renderSalesChart(){
 
 // ── Accounts Data (cash flow) ──
 var accData=null, accRange='today', accLoaded=false, accWired=false;
-var accChk=null, accChkMap={}, accChkOnly=false, accChkPoll=null, accChkProg=null, accChkErr='';
+var accChk=null, accChkMap={}, accChkOnly=false, accChkPoll=null, accChkProg=null, accChkErr='', accChkIdle=false;
 function accEsc(s){return (s||'').toString().replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function openAccounts(){
   if(!accWired){
@@ -2969,7 +2969,7 @@ function loadAccounts(){
   L.style.display='block';E.style.display='none';B.style.display='none';
   fetch(PROXY_BASE+'/api/accounts-cashflow?range='+encodeURIComponent(accRange)+(accRange==='custom'?'&from='+encodeURIComponent(document.getElementById('accFrom').value)+'&to='+encodeURIComponent(document.getElementById('accTo').value):'')+'&deviceId='+encodeURIComponent(getDeviceId()))
     .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
-    .then(function(d){accData=d;accLoaded=true;L.style.display='none';B.style.display='block';renderAccounts();if(!accChkPoll&&(!accChk||(Date.now()-new Date(accChk.generatedAt).getTime())>10*60*1000))accLoadChk(false);})
+    .then(function(d){accData=d;accLoaded=true;L.style.display='none';B.style.display='block';renderAccounts();if(!accChkPoll)accLoadChk(false);})
     .catch(function(err){L.style.display='none';E.style.display='block';E.textContent='Could not load cash flow ('+err.message+').';});
 }
 function accNet(o){return (o.inAct+o.inExp)-(o.outAct+o.outExp);}
@@ -3057,15 +3057,16 @@ function accChkBadge(vrNo){
   var v=accChkMap[vrNo];if(!v)return '';
   return ' <span title="'+accEsc(v.issues.map(function(i){return i.text;}).join(' | '))+'" style="background:rgba(192,57,43,.12);color:#C0392B;border-radius:4px;padding:1px 6px;font-size:11px;font-weight:700;cursor:help;white-space:nowrap;">⚠ Check</span>';
 }
-function accLoadChk(refresh){
+function accLoadChk(run){
   if(accChkPoll){clearTimeout(accChkPoll);accChkPoll=null;}
   accChkErr='';
   var tries=0;
   (function go(first){
-    fetch(PROXY_BASE+'/api/vr-data-check?deviceId='+encodeURIComponent(getDeviceId())+(first&&refresh?'&refresh=1':''))
+    fetch(PROXY_BASE+'/api/vr-data-check?deviceId='+encodeURIComponent(getDeviceId())+(first&&run?'&run=1':''))
       .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
       .then(function(j){
         if(j.data){accChk=j.data;accChkMap={};(j.data.vrs||[]).forEach(function(v){accChkMap[v.vrNo]=v;});}
+        accChkIdle=(j.status==='idle');
         if(j.status==='building'){
           accChkProg={done:j.done||0,total:j.total||0};
           accChkRender();
@@ -3090,13 +3091,14 @@ function accChkRender(){
   var bs='padding:4px 11px;border:1px solid #888;border-radius:6px;background:transparent;color:inherit;cursor:pointer;font-weight:700;font-size:12px;margin-right:6px;';
   var h='';
   if(accChkErr&&!accChk){h='<span style="color:#C0392B;">VR check could not load ('+accEsc(accChkErr)+').</span> <button style="'+bs+'" onclick="accLoadChk(true)">Retry</button>';}
+  else if(!accChk&&accChkIdle){h='<b>VR data check:</b> not run yet. It reads about 1,500 VRs from Zoho (uses API credits), so it runs only when you ask. <button style="'+bs+'" onclick="accLoadChk(true)">Run check</button>';}
   else if(!accChk){h='<span style="opacity:.7;">Checking VRs against Payments'+(accChkProg&&accChkProg.total?' — '+accChkProg.done+' of '+accChkProg.total+' read':'…')+'</span>';}
   else{
     var n=accChk.flaggedCount||0,t=Object.keys(accChk.byType||{}).map(function(k){return (ACC_CHK_LBL[k]||k)+': '+accChk.byType[k];}).join(' · ');
     h='<b>VR data check:</b> '+n+' of '+(accChk.withPaymentRows||0)+' VRs with payment entries (this FY) need a check'+(t?' <span style="opacity:.7;">('+accEsc(t)+')</span>':'')+(accChk.readErrors?' <span style="color:#C0392B;">· '+accChk.readErrors+' VRs could not be read</span>':'')+'<div style="margin-top:6px;">'+
       '<button style="'+bs+(accChkOnly?'background:var(--orange);color:#fff;border-color:var(--orange);':'')+'" onclick="accChkToggle()">'+(accChkOnly?'Showing only VRs needing check':'Show only VRs needing check')+'</button>'+
       '<button style="'+bs+'" onclick="accChkCsv()">Download CSV</button>'+
-      '<button style="'+bs+'" onclick="accLoadChk(true)">Refresh check</button>'+
+      '<button style="'+bs+'" onclick="accLoadChk(true)" title="Re-reads all VRs from Zoho (uses API credits). Allowed once per hour.">Run check again</button>'+
       (accChkProg?'<span style="opacity:.7;">updating… '+accChkProg.done+' of '+accChkProg.total+'</span>':'<span style="opacity:.6;">as of '+accEsc(new Date(accChk.generatedAt).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}))+'</span>')+'</div>';
   }
   el.innerHTML=h;
