@@ -99,7 +99,7 @@ tr:last-child td{border-bottom:none;}
     <button class="refresh" id="refreshBtn">↻ Refresh</button>
   </div>
   <div class="tabs" id="adminTabs">
-    <button data-t="access" class="on">Access Management</button><button data-t="pend">Pending Requests <span id="pendBadge" style="display:none;background:#B87D00;color:#fff;border-radius:20px;padding:1px 8px;font-size:11px;margin-left:4px;"></span></button><button data-t="bday">Birthdays</button><button data-t="anni">Anniversaries</button>
+    <button data-t="access" class="on">Access Management</button><button data-t="pend">Pending Requests <span id="pendBadge" style="display:none;background:#B87D00;color:#fff;border-radius:20px;padding:1px 8px;font-size:11px;margin-left:4px;"></span></button><button data-t="bday">Birthdays</button><button data-t="anni">Anniversaries</button><button data-t="credits">API Credits</button>
   </div>
   <div id="tabAccess"><div class="card">
     <div class="card-head">
@@ -113,6 +113,7 @@ tr:last-child td{border-bottom:none;}
   <div id="tabPend" style="display:none;"><div class="card"><div class="card-head"><div class="title">Pending Requests</div></div><div id="pendWrap"><div class="empty">Loading…</div></div></div></div>
   <div id="tabBday" style="display:none;"><div class="cel-sub" id="bdaySub"></div><div class="cel-grid" id="bdayGrid"></div></div>
   <div id="tabAnni" style="display:none;"><div class="cel-sub" id="anniSub"></div><div class="cel-grid" id="anniGrid"></div></div>
+  <div id="tabCredits" style="display:none;"><div id="crBody"></div></div>
 </div>
 
 <script>
@@ -152,6 +153,7 @@ function doLogin(){
     });
 }
 
+var adminTab = 'access';
 var tlOptions = [];
 function loadDevices(){
   var wrap = document.getElementById('deviceTableWrap');
@@ -435,15 +437,66 @@ document.getElementById('adminTabs').addEventListener('click',function(e){
   document.getElementById('tabPend').style.display=(t==='pend')?'block':'none';
   document.getElementById('tabBday').style.display=(t==='bday')?'block':'none';
   document.getElementById('tabAnni').style.display=(t==='anni')?'block':'none';
-  document.getElementById('refreshBtn').style.visibility=(t==='access'||t==='pend')?'visible':'hidden';
+  document.getElementById('tabCredits').style.display=(t==='credits')?'block':'none';
+  adminTab=t;
+  document.getElementById('refreshBtn').style.visibility=(t==='access'||t==='pend'||t==='credits')?'visible':'hidden';
+  if(t==='credits') loadCredits();
   if(t==='pend') loadPending();
   if(t==='bday'||t==='anni') loadCelebrations();
 });
 
+
+// ── API Credits tab: the backend's own Zoho API credit use, from its credit meter ──
+var crData=null, crRange='today';
+function crMidnight(ms){ return Math.floor((ms+19800000)/86400000)*86400000-19800000; }
+function crHM(ms){ return new Date(ms+19800000).toISOString().slice(11,16); }
+function crDM(ms){ var d=new Date(ms+19800000).toISOString(); return d.slice(8,10)+'/'+d.slice(5,7); }
+function crNum(n){ return Math.round(n).toLocaleString('en-IN'); }
+function crAll(){ var a=(crData.windows||[]).slice(); if(crData.current) a.push(crData.current); return a; }
+function loadCredits(){
+  var b=document.getElementById('crBody');
+  if(!crData) b.innerHTML='<div class="empty">Loading…</div>';
+  fetch(PROXY_BASE+'/api/admin/zoho-credits',{headers:{'x-admin-password':adminPw}})
+    .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+    .then(function(d){ crData=d; crRender(); })
+    .catch(function(e){ if(!crData) b.innerHTML='<div class="empty">Could not load API credit data ('+escapeHtml(e.message)+').</div>'; });
+}
+function crSum(all,from){ var t=0,c=0; all.forEach(function(w){ if(w.e>from){ t+=w.t; c+=w.c; } }); return {t:t,c:c}; }
+function crRender(){
+  if(!crData) return;
+  var now=crData.now, all=crAll(), mid=crMidnight(now), dayAgo=now-86400000, hourAgo=now-3600000;
+  var sH=crSum(all,hourAgo), sT=crSum(all,mid), sD=crSum(all,dayAgo);
+  function stat(label,v,sub){ return '<div style="flex:1;min-width:170px;background:var(--surface);border:1px solid var(--rule);border-radius:14px;padding:16px 20px;"><div style="font-size:10px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:var(--ink-light);">'+label+'</div><div style="font-family:\'Inter Tight\',sans-serif;font-size:26px;font-weight:800;margin:4px 0 2px;">'+crNum(v.t)+'</div><div style="font-size:12px;color:var(--ink-light);">'+sub+' · '+crNum(v.c)+' calls</div></div>'; }
+  var first=all.length?all[0].s:now;
+  var html='<div style="display:flex;gap:14px;flex-wrap:wrap;margin:0 0 16px;">'+stat('Last hour',sH,'credits')+stat('Today so far',sT,'credits since 00:00 IST')+stat('Last 24 hours',sD,'credits')+'</div>';
+  html+='<div class="cel-sub">These are the dashboard backend\'s own Zoho calls only. Zoho functions, integrations, Tata Tele and other apps show only on Zoho\'s usage page, which also lags up to 15 minutes. Data from '+crDM(first)+' '+crHM(first)+' IST; the last 48 hours are kept and survive deployments. The window in progress is included.</div>';
+  // by cause
+  var from=(crRange==='today')?mid:dayAgo, agg={}, tot=0;
+  all.forEach(function(w){ if(w.e<=from) return; Object.keys(w.l).forEach(function(k){ var a=agg[k]||(agg[k]=[0,0]); a[0]+=w.l[k][0]; a[1]+=w.l[k][1]; tot+=w.l[k][0]; }); });
+  var keys=Object.keys(agg).sort(function(a,b){ return agg[b][0]-agg[a][0]; });
+  var rows=keys.map(function(k){ var share=tot?agg[k][0]/tot*100:0; return '<tr><td>'+escapeHtml(k)+'</td><td style="text-align:right;">'+crNum(agg[k][0])+'</td><td style="text-align:right;">'+crNum(agg[k][1])+'</td><td style="width:34%;"><div style="display:flex;align-items:center;gap:8px;"><div style="height:8px;border-radius:4px;background:var(--orange);width:'+Math.max(2,share)+'%;"></div><span style="font-size:12px;color:var(--ink-light);">'+share.toFixed(1)+'%</span></div></td></tr>'; }).join('');
+  html+='<div class="card" style="margin-bottom:16px;"><div class="card-head"><div class="title">By cause</div><div class="tabs" id="crRange" style="margin:0;border:none;"><button data-r="today"'+(crRange==='today'?' class="on"':'')+'>Today</button><button data-r="24h"'+(crRange==='24h'?' class="on"':'')+'>Last 24 hours</button></div></div>'+
+    (rows?'<table><thead><tr><th>Cause</th><th style="text-align:right;">Credits</th><th style="text-align:right;">Calls</th><th>Share</th></tr></thead><tbody>'+rows+'</tbody></table>':'<div class="empty">No Zoho calls recorded in this period.</div>')+'</div>';
+  // by hour (last 24 h, IST hours)
+  var hours={}, hk=[];
+  all.forEach(function(w){ if(w.e<=dayAgo) return; var h=Math.floor((w.s+19800000)/3600000)*3600000-19800000; var o=hours[h]||(hours[h]={t:0,l:{}}); if(!hours[h].k){ hours[h].k=1; hk.push(h); } o.t+=w.t; Object.keys(w.l).forEach(function(k){ o.l[k]=(o.l[k]||0)+w.l[k][0]; }); });
+  hk.sort(function(a,b){ return b-a; });
+  var mx=0; hk.forEach(function(h){ if(hours[h].t>mx) mx=hours[h].t; });
+  var hrows=hk.map(function(h){ var o=hours[h], top=Object.keys(o.l).sort(function(a,b){ return o.l[b]-o.l[a]; })[0]||'';
+    return '<tr><td style="white-space:nowrap;">'+crDM(h)+' '+crHM(h)+'–'+crHM(h+3600000)+'</td><td style="text-align:right;">'+crNum(o.t)+'</td><td style="width:38%;"><div style="height:8px;border-radius:4px;background:var(--orange);width:'+(mx?Math.max(2,o.t/mx*100):0)+'%;"></div></td><td style="font-size:12px;color:var(--ink-mid);">'+escapeHtml(top)+(top?' ('+crNum(o.l[top])+')':'')+'</td></tr>'; }).join('');
+  html+='<div class="card" style="margin-bottom:16px;"><div class="card-head"><div class="title">By hour, last 24 hours (IST)</div></div>'+(hrows?'<table><thead><tr><th>Hour</th><th style="text-align:right;">Credits</th><th></th><th>Biggest cause (credits)</th></tr></thead><tbody>'+hrows+'</tbody></table>':'<div class="empty">No data yet.</div>')+'</div>';
+  // 15-minute log, newest first
+  var lrows=all.slice().sort(function(a,b){ return b.s-a.s; }).map(function(w){ var det=Object.keys(w.l).sort(function(a,b){ return w.l[b][0]-w.l[a][0]; }).map(function(k){ return escapeHtml(k)+' <b>'+crNum(w.l[k][0])+'</b>'; }).join(' · ');
+    return '<tr><td style="white-space:nowrap;">'+crDM(w.s)+' '+crHM(w.s)+'–'+crHM(w.e)+(w.open?' <span style="color:var(--orange);font-size:11px;">in progress</span>':'')+'</td><td style="text-align:right;">'+crNum(w.t)+'</td><td style="text-align:right;">'+crNum(w.c)+'</td><td style="font-size:12px;color:var(--ink-mid);">'+det+'</td></tr>'; }).join('');
+  html+='<div class="card"><div class="card-head"><div class="title">Every 15-minute window</div></div>'+(lrows?'<table><thead><tr><th>Window (IST)</th><th style="text-align:right;">Credits</th><th style="text-align:right;">Calls</th><th>Credits by cause</th></tr></thead><tbody>'+lrows+'</tbody></table>':'<div class="empty">No data yet.</div>')+'</div>';
+  document.getElementById('crBody').innerHTML=html;
+}
+document.getElementById('crBody').addEventListener('click',function(e){ var b=e.target.closest?e.target.closest('#crRange button'):null; if(!b) return; crRange=b.getAttribute('data-r'); crRender(); });
+
 // Wire up
 document.getElementById('loginBtn').addEventListener('click', doLogin);
 document.getElementById('pw').addEventListener('keydown', function(e){ if(e.key==='Enter') doLogin(); });
-document.getElementById('refreshBtn').addEventListener('click', loadDevices);
+document.getElementById('refreshBtn').addEventListener('click', function(){ if(adminTab==='credits') loadCredits(); else loadDevices(); });
 document.getElementById('logout').addEventListener('click', function(){
   adminPw = '';
   document.getElementById('admin').style.display = 'none';
