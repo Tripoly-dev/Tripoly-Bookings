@@ -1228,7 +1228,7 @@ html,body{height:100%;background:var(--bg);color:var(--ink);font-family:'Inter',
         <div id="accVrAsOf" style="margin:0 0 6px;font-size:12px;opacity:.65;"></div>
         <div id="accVrChk" style="margin:0 0 10px;font-size:12.5px;"></div>
         <div style="overflow:auto;"><div id="accVrWrap"></div></div>
-        <small style="display:block;margin:8px 0 0;opacity:.65;">Only Vendor Reservations that have at least one payment filled in the VR Details and Financials subform (Payment 1 to 5: amount, due date, paid on or status). Actual = vendor Payments sent against those VRs. Expected = their unpaid installments due in the period. Pending and Partially Paid VRs created this financial year.</small>
+        <small style="display:block;margin:8px 0 0;opacity:.65;">All dates: this section does not follow the period above. It lists every Vendor Reservation (any status) that has at least one payment filled in the VR Details and Financials subform (Payment 1 to 5: amount, due date, paid on or status), among the VRs read from Zoho: open VRs (Pending or Partially Paid, created this financial year) and any VR edited since 28 Dec 2026. Expected = every payment that is not marked Paid and has an amount and a due date, past due included (days late shown). Actual = payments marked Paid with a Paid On date from 28 Dec 2026, plus approved vendor Payments dated before 28 Dec 2026. Use it to find payments whose status or date still needs updating.</small>
       </div>
       <div class="mgmt-chart-card" style="margin-top:14px;">
         <div class="mgmt-chart-title" style="margin:0 0 10px;">Future travel — VRs with payment details missing</div>
@@ -2981,8 +2981,10 @@ function loadAccounts(){
     .catch(function(err){L.style.display='none';E.style.display='block';E.textContent='Could not load cash flow ('+err.message+').';});
 }
 function accNet(o){return (o.inAct+o.inExp)-(o.outAct+o.outExp);}
+// Section 2 (VR Payment Schedule) is independent of the period selector: it reads d.vrAll, built by the backend from every VR payment entry.
+function accVrView(){var a=accData&&accData.vrAll;return a?{overdue:false,vrFit:a.fit,vrGit:a.git,vrOther:a.other,vrCombined:a.combined,rows:a.rows||[]}:{overdue:false,vrFit:{},vrGit:{},vrOther:{},vrCombined:{},rows:[]};}
 function accSummary(vr){
-  var d=accData,pre=vr?'accdetvr-':'accdet-';
+  var d=vr?accVrView():accData,pre=vr?'accdetvr-':'accdet-';
   function amtOf(o,kind,mode){ return kind==='in' ? (mode==='Actual'?o.inAct:o.inExp) : (mode==='Actual'?o.outAct:o.outExp); }
   function cell(o,key,kind,mode){
     if(d.overdue&&mode==='Actual') return '';
@@ -3028,11 +3030,11 @@ function accSummary(vr){
   return '<table class="mgmt-table">'+head+'<tbody>'+body+'</tbody></table>'+(d.overdue?'<div style="font-size:12px;opacity:.7;margin:8px 2px 0;">Overdue (current FY) = customer payments whose expected date has passed and are not Approved, and unpaid vendor installments due before today.</div>':'');
 }
 function accBucketDetail(div,kind,mode,vr){
-  var d=accData;
+  var d=vr?accVrView():accData;
   var rows=(d.rows||[]).filter(function(r){return (div==='Combined'||r.division===div)&&r.kind===kind&&r.mode===mode&&(!vr||r.vr)&&(!(vr&&accChkOnly)||accChkMap[r.vrNo]);}).sort(function(a,b){return (a.date||'').localeCompare(b.date||'');});
   var color=kind==='in'?'#1A7A4A':'#C0392B';
   var title=(div==='Combined'?'All divisions':div)+' · '+(kind==='in'?'Inflow':'Outflow')+' · '+(d.overdue?'Overdue':mode)+(vr&&accChkOnly?' · only VRs needing check':'');
-  if(!rows.length)return '<div class="mgmt-msg" style="padding:12px;">No '+title+' movements in this range.</div>';
+  if(!rows.length)return '<div class="mgmt-msg" style="padding:12px;">No '+title+' movements'+(vr?'.':' in this range.')+'</div>';
   var rcv=!!(d.overdue&&kind==='in');
   function rowHtml(r){
     var ref=r.leadRef?(r.link?('<a href="'+r.link+'" target="_blank" rel="noopener">'+accEsc(r.leadRef)+'</a>'):accEsc(r.leadRef)):(r.link?('<a href="'+r.link+'" target="_blank" rel="noopener">open ↗</a>'):'—');
@@ -3048,11 +3050,11 @@ function renderAccounts(){
   document.getElementById('accSub').textContent=(d.rangeLabel||'')+' · '+(d.overdue?('due before '+(function(){var t=new Date(d.endDate+'T00:00:00Z');t.setUTCDate(t.getUTCDate()+1);return t.toISOString().slice(0,10);})()):(d.startDate+' → '+d.endDate))+(d.truncated?(' · detail capped at '+(d.rows?d.rows.length:0)+' rows'):'');
   document.getElementById('accRangeLbl').textContent=d.rangeLabel||'';
   document.getElementById('accSummaryWrap').innerHTML=accSummary();
-  document.getElementById('accVrLbl').textContent=d.rangeLabel||'';
+  document.getElementById('accVrLbl').textContent='All dates';
   (function(){var el=document.getElementById('accVrAsOf');if(!el)return;
     if(!d.vrAsOf){el.textContent='';return;}
     var t=new Date(d.vrAsOf+19800000).toISOString(),mo=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-    el.textContent='VR payment rows last read from Zoho at '+t.slice(11,16)+' IST, '+parseInt(t.slice(8,10),10)+' '+mo[parseInt(t.slice(5,7),10)-1]+' (reused for up to 2 hours; Refresh does not force a new read)';
+    el.textContent='VR payment rows last read from Zoho at '+t.slice(11,16)+' IST, '+parseInt(t.slice(8,10),10)+' '+mo[parseInt(t.slice(5,7),10)-1]+' (reused for up to 2 hours; Refresh does not force a new read)'+(d.vrAll?' · '+(d.vrAll.vrCount||0)+' VRs with payment entries':'')+(d.vrAll&&d.vrAll.actualError?' · approved Payments could not be read, older Actual may be missing':'')+(d.vrAll&&d.vrAll.truncated?' · list cut at 5,000 rows':'');
   })();
   accRenderVr();
   accRenderMissing();
