@@ -1225,9 +1225,17 @@ html,body{height:100%;background:var(--bg);color:var(--ink);font-family:'Inter',
       </div>
       <div class="mgmt-chart-card" style="margin-top:14px;">
         <div class="mgmt-chart-title" style="margin:0 0 10px;">VR Payment Schedule — <span id="accVrLbl"></span> <span style="font-weight:400;font-size:12px;opacity:.6;">· click any amount's ▸ for its detail</span></div>
+        <div id="accVrAsOf" style="margin:0 0 6px;font-size:12px;opacity:.65;"></div>
         <div id="accVrChk" style="margin:0 0 10px;font-size:12.5px;"></div>
         <div style="overflow:auto;"><div id="accVrWrap"></div></div>
         <small style="display:block;margin:8px 0 0;opacity:.65;">Only Vendor Reservations that have at least one payment filled in the VR Details and Financials subform (Payment 1 to 5: amount, due date, paid on or status). Actual = vendor Payments sent against those VRs. Expected = their unpaid installments due in the period. Pending and Partially Paid VRs created this financial year.</small>
+      </div>
+      <div class="mgmt-chart-card" style="margin-top:14px;">
+        <div class="mgmt-chart-title" style="margin:0 0 10px;">Future travel — VRs with payment details missing</div>
+        <div id="accMissSum" style="margin:0 0 8px;font-size:12.5px;"></div>
+        <div id="accMissChips" style="margin:0 0 10px;"></div>
+        <div style="overflow:auto;"><div id="accMissWrap"></div></div>
+        <small style="display:block;margin:8px 0 0;opacity:.65;">Open VRs (Pending or Partially Paid, created this financial year) whose linked Deal travels today or later. <b>No payment entered</b> = nothing is filled in Payment 1 to 5 in the VR Details and Financials subform. <b>Due date missing</b> = a payment has an amount but no due date (payments already marked Paid are left out). Travel date is the Deal's Travel Date; VRs whose Deal has no travel date or no Deal are listed last as "No travel date". Uses the same VR read as the schedule above, so it updates on the same timing.</small>
       </div>
     </div>
   </div>
@@ -3041,7 +3049,13 @@ function renderAccounts(){
   document.getElementById('accRangeLbl').textContent=d.rangeLabel||'';
   document.getElementById('accSummaryWrap').innerHTML=accSummary();
   document.getElementById('accVrLbl').textContent=d.rangeLabel||'';
+  (function(){var el=document.getElementById('accVrAsOf');if(!el)return;
+    if(!d.vrAsOf){el.textContent='';return;}
+    var t=new Date(d.vrAsOf+19800000).toISOString(),mo=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    el.textContent='VR payment rows last read from Zoho at '+t.slice(11,16)+' IST, '+parseInt(t.slice(8,10),10)+' '+mo[parseInt(t.slice(5,7),10)-1]+' (reused for up to 2 hours; Refresh does not force a new read)';
+  })();
   accRenderVr();
+  accRenderMissing();
   accChkRender();
 }
 // VR Payment Schedule table; keeps the detail rows the user already opened
@@ -3050,6 +3064,39 @@ function accRenderVr(){
   Array.prototype.forEach.call(w.querySelectorAll('tr.acc-detail'),function(tr){if(tr.style.display==='table-row')open.push(tr.id);});
   w.innerHTML=accSummary(true);
   open.forEach(function(id){var tr=document.getElementById(id);if(!tr)return;tr.style.display='table-row';var c=w.querySelector('td.acc-cell[data-target="'+id+'"]');if(c)c.classList.add('open');});
+}
+// ── Future travel: open VRs whose payment schedule is incomplete (from d.vrMissing) ──
+var accMissFilter='all';
+function accMissSetFilter(f){accMissFilter=f;accRenderMissing();}
+function accMissDate(iso){if(!iso)return 'No travel date';var m=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];return parseInt(iso.slice(8,10),10)+' '+m[parseInt(iso.slice(5,7),10)-1]+' '+iso.slice(0,4);}
+function accRenderMissing(){
+  var sum=document.getElementById('accMissSum'),chips=document.getElementById('accMissChips'),wrap=document.getElementById('accMissWrap');
+  if(!sum||!wrap)return;
+  var vm=accData&&accData.vrMissing;
+  if(!vm){sum.textContent='';chips.innerHTML='';wrap.innerHTML='';return;}
+  var rows=vm.rows||[];
+  var cnt={all:rows.length,nopay:0,due:0,nodate:0};
+  rows.forEach(function(r){if(r.noPayment)cnt.nopay++;if(r.dueMissing&&r.dueMissing.length)cnt.due++;if(!r.travel)cnt.nodate++;});
+  var shown=rows.filter(function(r){
+    if(accMissFilter==='nopay')return r.noPayment;
+    if(accMissFilter==='due')return r.dueMissing&&r.dueMissing.length;
+    if(accMissFilter==='nodate')return !r.travel;
+    return true;});
+  sum.innerHTML='<b>'+cnt.all+'</b> open VR'+(cnt.all===1?'':'s')+' need attention'+(vm.travelError?' <span style="color:#C0392B;">· travel dates could not be read, so past departures may be included</span>':'');
+  var bs='padding:4px 11px;border:1px solid #888;border-radius:6px;background:transparent;color:inherit;cursor:pointer;font-weight:700;font-size:12px;margin-right:6px;';
+  var on='background:var(--orange);color:#fff;border-color:var(--orange);';
+  chips.innerHTML=[['all','All ('+cnt.all+')'],['nopay','No payment entered ('+cnt.nopay+')'],['due','Due date missing ('+cnt.due+')'],['nodate','No travel date ('+cnt.nodate+')']].map(function(c){
+    return '<button style="'+bs+(accMissFilter===c[0]?on:'')+'" onclick="accMissSetFilter(\''+c[0]+'\')">'+c[1]+'</button>';}).join('');
+  if(!shown.length){wrap.innerHTML='<div style="padding:10px 0;opacity:.7;">'+(rows.length?'Nothing in this filter.':'No VRs with missing payment details for future travel.')+'</div>';return;}
+  var th='style="text-align:left;padding:6px 10px;border-bottom:1px solid var(--rule);font-size:12px;opacity:.7;white-space:nowrap;"',td='style="padding:6px 10px;border-bottom:1px solid var(--rule);font-size:12.5px;vertical-align:top;"';
+  var h='<table style="border-collapse:collapse;width:100%;"><thead><tr><th '+th+'>Travel date</th><th '+th+'>VR No</th><th '+th+'>Deal</th><th '+th+'>Vendor</th><th '+th+'>Division</th><th '+th+'>Status</th><th '+th+'>Missing</th></tr></thead><tbody>';
+  shown.forEach(function(r){
+    var parts=[];
+    if(r.noPayment)parts.push('<span style="background:rgba(192,57,43,.12);color:#C0392B;border-radius:4px;padding:1px 6px;font-size:11px;font-weight:700;white-space:nowrap;">No payment entered</span>');
+    if(r.dueMissing&&r.dueMissing.length)parts.push('<span style="background:rgba(232,97,58,.14);color:#B8470F;border-radius:4px;padding:1px 6px;font-size:11px;font-weight:700;">Due date missing</span> <span style="opacity:.75;">'+r.dueMissing.map(function(x){return 'Payment '+x.n+': ₹'+Number(x.amount).toLocaleString('en-IN');}).join(', ')+'</span>');
+    h+='<tr><td '+td+(r.travel?'':' style="opacity:.6;padding:6px 10px;border-bottom:1px solid var(--rule);font-size:12.5px;"')+'>'+accEsc(accMissDate(r.travel))+'</td><td '+td+'><b>'+accEsc(r.vrNo)+'</b>'+(r.leadRef?'<div style="opacity:.6;font-size:11px;">'+accEsc(r.leadRef)+'</div>':'')+'</td><td '+td+'>'+accEsc(r.deal||'(no deal linked)')+'</td><td '+td+'>'+accEsc(r.vendor)+'</td><td '+td+'>'+accEsc(r.division)+'</td><td '+td+'>'+accEsc(r.status)+'</td><td '+td+'>'+parts.join('<br>')+'</td></tr>';
+  });
+  wrap.innerHTML=h+'</tbody></table>';
 }
 // ── VR data check (read-only): VRs whose payment subform and approved Payments disagree ──
 var ACC_CHK_LBL={PAID_NO_DATE:'Paid without date',PAID_MORE_THAN_PAYMENTS:'Subform Paid more than Payments',PAYMENTS_MORE_THAN_PAID:'Payments more than subform Paid',STATUS_VS_ROWS:'Status does not match payments'};
